@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "git init -q source-tn03 && git -C source-tn03 fetch --depth=1 https://github.com/giakhanh22102004abcd-cmyk/D-n-y-sinh.git ef4b35cd04c91b72fb4f092c3b5e447cd083b2d4 && git -C source-tn03 checkout FETCH_HEAD -- tn03 && mkdir -p dist && cp -R source-tn03/tn03/index.html source-tn03/tn03/luyen-tap.html source-tn03/tn03/assets source-tn03/tn03/data source-tn03/tn03/docs source-tn03/tn03/media source-tn03/tn03/slides dist/",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/tn03",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/tn03/:path*",
+      "destination": "/:path*",
+      "permanent": false
+    }
+  ]
+}
