@@ -1,5 +1,5 @@
 {
   "framework": null,
-  "buildCommand": "git init -q r && cd r && git fetch --depth=1 https://github.com/giakhanh22102004abcd-cmyk/D-n-y-sinh fbd93419407d66ca18d6eda41c5f95a417ade468 && git checkout FETCH_HEAD -- tn03 && cd tn03 && mkdir d && cp -R *.html assets data docs media slides d/",
+  "buildCommand": "git init -q r && cd r && git fetch --depth=1 https://github.com/giakhanh22102004abcd-cmyk/D-n-y-sinh 37653101dc491751a1585edc4a1417169a10cffe && git checkout FETCH_HEAD -- tn03 && cd tn03 && mkdir d && cp -R *.html assets data docs media slides d/",
   "outputDirectory": "r/tn03/d"
 }
