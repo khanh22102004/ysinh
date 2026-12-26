@@ -1,0 +1,107 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index c835f86..86654da 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -391,6 +391,45 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
+     [/./,(q,raw)=>wires(raw)],
+     [/./,'motminh',r=>/(hóc|ép bụng).*(một mình|tự )|(một mình|tự ).*(hóc|ép bụng|cứu)/i.test(r)],
++    [/./,NONE,r=>/(^|\s)(chó|mèo|thú cưng)(\s|$)|lifevac|dechoker|(máy|dụng cụ|thiết bị) hút|(chết|tử vong).*(hóc|năm)|mỗi năm.*(người|ca)/i.test(r)],
++    [/./,'hocthat',r=>/hóc (phải )?(hạt|viên|kẹo|thạch|cơm|thịt|đồ|bánh|trân châu|xu|thức ăn|trái|quả|nho|nhãn)/i.test(r)&&!/khi nào|vì sao/i.test(r)],
++    [/./,'learn',r=>/hướng dẫn (sử dụng|dùng)|cách (sử )?dùng (máy|m1|web|trang)/i.test(r)],
++    [/./,'hocthat',r=>/(ép|vỗ)\s.*(chưa|không|vẫn chưa) (ra|bật|được)(?=[\s?.,]|$)/i.test(r)&&/sao|làm gì|tiếp/i.test(r)&&!/nộm|m1|máy|web|trang|nút|bấm|usb/i.test(r)],
++    [/./,'khongep',r=>/(khi|đang|còn|vẫn) ho\s.*(vỗ|ép)/i.test(r)],
++    [/./,'gpket',r=>/dị vật.*(nằm|ở|kẹt|mắc) (ở )?(đâu|chỗ nào)/i.test(r)],
++    [/./,'sododay',r=>/(bao nhiêu|mấy) (sợi|dây)/i.test(r)&&!/đai|hở|đứt|lỏng/i.test(r)],
++    [/./,'u13',r=>/cần (có |phải có )?(mạng|internet)|(không có|mất|thiếu) (mạng|internet)/i.test(r)],
++    [/./,'apsuat',r=>/đo (được )?áp (suất|lực)/i.test(r)&&!/khác|là gì|vì sao/i.test(r)],
++    [/./,'eptim',r=>/(đo|dùng|tập|luyện)\s.*(ép tim|cpr|ép ngực)/i.test(r)&&!/người thật|thì làm|bầu|thai|nạn nhân|ngừng|người (bị|hóc)/i.test(r)],
++    [/./,'huongdan',r=>/hướng dẫn.*(nào|năm nào|mới nhất|của ai)|(^|\s)(aha|erc|rcuk)\s.*(khác|giống|năm|là gì)/i.test(r)&&!/sử dụng|cách dùng|máy|m1|usb|người hướng dẫn|giáo viên|nối|dây|lắp|cài|web|trang/i.test(r)],
++    [/./,'nhipep',r=>/nhanh hay (ép )?chậm|chậm hay (ép )?nhanh|(mỗi|hai|giữa).*ép.*(cách nhau|bao lâu|nghỉ)/i.test(r)&&!/r\d|usb|đo/i.test(r)],
++    [/./,'datay',r=>/ép.*(dưới|trên|vào) (xương ức|mũi ức|rốn)/i.test(r)&&!/đè|lên xương/i.test(r)],
++    [/./,'mohinh',r=>/(hình|mô hình|cơ thể|phổi|tạng|cơ quan|giải phẫu)\s.*(thật không|hay (là )?(hình )?vẽ|lấy (ở đâu|từ đâu|đâu)|đúng tỉ lệ|đúng tỷ lệ|nam hay nữ|nguồn (ở )?đâu)|cơ hoành.*(bao nhiêu|mấy) (cm|mm|phân|xen|mili)/i.test(r)&&!/m1|máy|phim|video/i.test(r)],
++    [/./,'apsuat',r=>/áp (lực|suất).*(trong|ở) (bụng|phổi|ngực|họng)|khí (thoát|ra|đi ra).*(bao nhiêu|mấy)|bao nhiêu (lít |ml )?khí/i.test(r)],
++    [/./,'m8',r=>/do (tay|người( tập)?|máy) hay (là )?(do )?(tay|người|máy)/i.test(r)],
++    [/./,'haigi',r=>/(vì sao|tại sao|sao|để làm gì).*(cần|phải) (biết|đo|xem).*(lệch|hai bên|trái)|lệch.*(có hại|hại gì|nguy hiểm|ảnh hưởng (gì|đến)|quan trọng)/i.test(r)],
++    [/./,'result',r=>/tổng( lực)? (gần )?(bằng|giống|như)? ?nhau.*(khác|lệch)/i.test(r)&&!/r\d/i.test(r)],
++    [/./,'sample',r=>/(số liệu|mẫu|nhịp|dữ liệu|17)\s.*(ít|nhỏ)(?=[\s?.,]|$)/i.test(r)&&!/nhất|lệch|chịu|trái|phải/i.test(r)],
++    [/./,'origin',r=>/(tệp|file|dữ liệu|số liệu|bản) gốc|số liệu (có |này )*(bị )?(sửa|thật|bịa|giả)/i.test(r)&&!/báo cáo|ở đâu ra|khác/i.test(r)],
++    [/./,'momen',r=>/m[ôo]\s?-?men/i.test(r)],
++    [/./,'lodam',r=>/dầm.*(cái |có )?(lỗ|khoét)|(lỗ|khoét).*dầm/i.test(r)],
++    [/./,'c5',r=>/(ốc|vít|bu ?-?lông)\s.*(cỡ|loại|kích thước|mấy|bao nhiêu)|dung sai/i.test(r)&&!/gen|chạm|chặn|niu|\dn/i.test(r)],
++    [/./,NONE,r=>/in (3d|ba chiều).*(bao lâu|mấy giờ|mấy tiếng)/i.test(r)],
++    [/./,'banve',r=>/bản vẽ|(file|tệp) (in|stl|3d|cad)|(^|\s)stl(?=[\s?.,]|$)/i.test(r)&&!/gen|bản vẽ (nào|của) buồng/i.test(r)],
++    [/./,'k1',r=>/(^|\s)fem(?=[\s?.,]|$)|phần tử hữu hạn|mô phỏng (độ )?(bền|ứng suất)/i.test(r)],
++    [/./,'mica',r=>/(vì sao|tại sao|sao)\s.*mica|mica.*(nhôm|sắt|thép|gỗ)/i.test(r)],
++    [/./,'u4',r=>/đai.*(siết|chặt|căng).*(số|đổi|ảnh hưởng|sai)/i.test(r)],
++    [/./,'troi',r=>/(số|nền|mốc|máy|đo).*trôi|nhiệt độ|để lâu/i.test(r)&&!/dị vật|uống|nóng/i.test(r)],
++    [/./,'manhinh',r=>/màn hình.*(inch|cỡ|to bao|lớn bao|loại gì)|(^|\s)(còi|loa|chuông)(?=[\s?.,]|$)/i.test(r)],
++    [/./,'luudau',r=>/xuất (được |ra )?.*(file|tệp|dữ liệu|csv)/i.test(r)&&!/excel/i.test(r)],
++    [/./,'u1',r=>/cài (đặt )?(phần mềm|app|ứng dụng|driver|gì)|(^|\s)(mac|macbook|linux|windows|win ?1[01])(?=[\s?.,]|$)/i.test(r)],
++    [/./,'author',r=>/tác giả|học lớp (mấy|nào)|ai (là người )?(làm|thực hiện) (ra )?(đề tài|dự án|máy)/i.test(r)&&!/web|trang|phim/i.test(r)],
++    [/./,'giaithuong',r=>/(đạt|được|có) giải|giải (gì|nào|nhất|nhì|ba|thưởng)(?=[\s?.,]|$)/i.test(r)&&!/thích|phẫu|pháp|đáp|quyết/i.test(r)],
++    [/./,'sangche',r=>/sáng chế|độc quyền/i.test(r)],
++    [/./,'ban',r=>/bán (lại|giá|bao nhiêu|được)|giá bán/i.test(r)],
++    [/./,'aidung',r=>/(trường|lớp|thầy|cô) khác.*(làm|dùng|muốn)/i.test(r)],
++    [/./,'ten',r=>/(vì sao|tại sao|sao).*(gọi|tên|đặt).*(m1|tn03)|tn03 (là|nghĩa|viết tắt)|(m1|tn03) (nghĩa là|viết tắt)/i.test(r)],
++    [/./,'method',r=>/máy (này )?đo (cái )?gì/i.test(r)],
+     [/./,'support',r=>/(^|\s)AI (đã |có )?(giúp|làm hộ|làm giúp|viết|hỗ trợ).*(phần|gì|nào|em|bài)/.test(r)&&!/trong máy|trên máy|m1/i.test(r)],
+     [/./,'m18',r=>/(^|\s)AI (dùng|để|có|trong|trên)/.test(r)&&!/ai là ai|báo cáo|khai|quy định|poster|thể lệ|chatgpt|claude|web/i.test(r)||/nơ.?ron|học máy|machine learning|deep learning|huấn luyện (mô hình|ai)|dữ liệu huấn luyện|cây quyết định/i.test(r)],
+     [/./,'lydo',r=>/(vì sao|tại sao|sao|lý do|lí do).*(chọn|làm|nghĩ ra|nghiên cứu) .*(đề tài|dự án|máy này|cái này)|(lý do|lí do) chọn đề tài|tính cấp thiết/i.test(r)],
+@@ -431,7 +470,6 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'vung78',r=>/lệch (bao nhiêu|mấy)( mm| milimét| ly)? (là|thì|mới) (nhiều|lớn|sai|xấu|nặng)|ngưỡng lệch|7,8/i.test(r)],
+     [/./,'cauhoi',r=>/giả thuyết|câu hỏi nghiên cứu|mục tiêu nghiên cứu|vấn đề nghiên cứu/i.test(r)],
+     [/./,'bienso',r=>/biến (độc lập|phụ thuộc|kiểm soát|số)/i.test(r)],
+-    [/./,NONE,r=>/sáng chế/i.test(r)],
+     [/./,'m10',r=>/đối chứng/i.test(r)],
+     [/./,'x10',r=>/nhiễu (là gì|ở đâu|từ đâu)/i.test(r)],
+     [/./,'nhua',r=>/nhựa gì|loại nhựa|petg|(in 3d|nhựa).*(bằng gì|nhựa gì)/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 1fee19e..3249d1e 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -214,14 +214,14 @@
+    return next
+  }
+  const topics=[
+-  ['Bắt đầu',['start','cauhoi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
+-  ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','nomnao','cach26','nhua','nguondien','phanmem','den','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
++  ['Bắt đầu',['start','lydo','cauhoi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
++  ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
+   ['Đọc số liệu',['pair','haiben','vung78','mau','calc','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+-  ['Kiểm chứng',['hanche','saiso','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
++  ['Kiểm chứng',['hanche','saiso','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+-  ['Sử dụng',[...Array.from({length:14},(_,i)=>'u'+(i+1)),'luudau'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+-  ['Cơ khí hỏi',['dayho','toida','chon50','mica','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
++  ['Sử dụng',[...Array.from({length:14},(_,i)=>'u'+(i+1)),'luudau','manguon'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','khongep','nhipep','huongdan','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Cơ khí hỏi',['dayho','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+  // CHAT UI
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 163e9e2..bcc5dd3 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -913,6 +913,19 @@ window.M1_EXTRA.push(...[
+  {"id": "nanggiu", "q": "Máy nặng bao nhiêu, có chống nước không, bền bao lâu?", "keys": ["máy nặng bao nhiêu", "khối lượng máy", "chống nước", "tuổi thọ", "vệ sinh máy"], "answer": "Hồ sơ chưa ghi khối lượng, khả năng chống nước, cách vệ sinh và tuổi thọ, nên em chưa trả lời bằng con số được.", "why": "Có thể đo thêm: cân cả bộ, rồi ép lặp nhiều lần và xem mốc 0 có trôi không. Phần đã tính là độ bền của hai gối khi lực lệch.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]], "next": ["k1", "mica", "toida"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
+  {"id": "manguon", "q": "Mã nguồn và chương trình nạp cho mạch ở đâu?", "keys": ["mã nguồn", "source code", "firmware", "chương trình arduino"], "answer": "Chương trình dò dây do-day.ino tải ngay trong mục Dò dây. Chương trình đo bản R57 chưa đưa lên web.", "why": "do-day.ino chỉ dùng để tìm sợi dây hở và chưa chạy thử trên máy thật.", "refs": [["Mở mục Dò dây", "?xem=day#cau-tao"], ["Cách nối USB", "docs/gpt-usb.html"]], "next": ["sododay", "phanmem", "tailieu"], "source": ["Mở mục Dò dây", "?xem=day#cau-tao"]},
+  {"id": "khongep", "q": "Khi nào thì không ép bụng?", "keys": ["khi nào không ép bụng", "còn ho được", "lúc nào không nên ép"], "answer": "Còn ho, nói hoặc thở được thì chưa ép, bảo họ ho tiếp. Trẻ dưới 1 tuổi thì vỗ lưng và ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực. Đã bất tỉnh thì ép tim.", "why": "Không ho, không nói được thì gọi 115 ngay. Người đã được ép bụng nên đi khám.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "y6", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
++ {"id": "haigi", "q": "Vì sao cần biết lực lệch trái hay phải?", "keys": ["ép lệch có hại gì", "lệch có nguy hiểm không", "cần biết bên lệch"], "answer": "Lực dồn về một bên thì tay dễ đè lên bờ sườn, gan hoặc lách, và phần đẩy lên phổi yếu đi. Nhìn số hai bên, người tập biết cần đưa nắm tay về giữa bụng.", "why": "Đây là lý do về cơ học và giải phẫu. Hồ sơ chưa có nghiên cứu cho biết lệch bao nhiêu milimét thì có hại.", "refs": [["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"], ["Kết quả 17 nhịp", "#du-lieu"]], "next": ["vung78", "lechben", "y5"], "source": ["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"]},
++ {"id": "mohinh", "q": "Hình cơ thể 3D lấy từ đâu, có đúng tỉ lệ không?", "keys": ["nguồn hình 3d", "hình giải phẫu lấy ở đâu", "bodyparts3d"], "answer": "Cơ quan, xương và mạch máu lấy từ BodyParts3D, bộ dữ liệu cơ thể người trưởng thành do Nhật Bản công bố. Vị trí đã so với atlas Netter. Mức di chuyển khi ép là minh họa, không phải số đo.", "why": "Dự án có làm mượt, tô màu và vẽ thêm vài phần nhỏ như niêm mạc, mỡ, mạc treo ruột. Danh sách chỗ đã sửa nằm ở trang nguồn.", "refs": [["Nguồn và phần đã sửa", "docs/tai-lieu-tham-khao.html#co-the-3d"], ["Xem cơ thể 3D", "?xem=nguoi#cau-tao"]], "next": ["gphoanh", "gpphoi", "limits"], "source": ["Nguồn và phần đã sửa", "docs/tai-lieu-tham-khao.html#co-the-3d"]},
++ {"id": "nhipep", "q": "Ép nhanh hay chậm, mỗi lần cách nhau bao lâu?", "keys": ["ép nhanh hay chậm", "khoảng cách giữa hai lần ép"], "answer": "Mỗi lần là một cú ép dứt khoát, vào trong và lên trên, nhả ra rồi mới ép lần sau. Sau tối đa 5 lần thì quay lại vỗ lưng.", "why": "Hồ sơ không đặt số giây giữa hai lần ép. Trên nộm, M1 cho xem lại từng cú: lúc lực tăng, lúc cao nhất và lúc nhả.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["Xem 3D · Ép vào và lên", "?xem=nhip&phan=ep#cau-tao"]], "next": ["hocthat", "y9", "vonhanh"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
++ {"id": "huongdan", "q": "Web theo hướng dẫn sơ cứu nào?", "keys": ["hướng dẫn mới nhất", "theo hướng dẫn nào", "aha 2025"], "answer": "Hướng dẫn năm 2025 của Resuscitation Council UK và American Heart Association. Cả hai đều dạy xen kẽ 5 lần vỗ lưng và 5 lần ép bụng.", "why": "Báo cáo tháng 11 còn trích bản AHA 2020 và ERC 2021. Web dùng bản 2025 vì mới hơn.", "refs": [["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"], ["Mở thẻ bốn bước", "?115=1#tong-quan"]], "next": ["hocthat", "khongep", "y6"], "source": ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]},
++ {"id": "momen", "q": "Mômen là gì?", "keys": ["mô men", "mômen lực", "cân bằng mômen"], "answer": "Mômen là lực nhân với khoảng cách tới điểm tựa. Giống bập bênh, ngồi càng xa thì kéo càng mạnh. M1 so mômen hai bên để biết lực dồn về đâu.", "why": "Mỗi gối cách tâm 13 mm. Độ lệch bằng 13 × (F₂ − F₁) chia cho (F₁ + F₂), đơn vị mm. Số âm là lệch trái.", "refs": [["Xem sơ đồ lực", "?giaithich=co-hoc#tong-quan"], ["Mục 2.3.2 · IIIa", "docs/bao-cao.pdf#page=6"]], "next": ["calc", "cach26", "x4"], "source": ["Xem sơ đồ lực", "?giaithich=co-hoc#tong-quan"]},
++ {"id": "lodam", "q": "Vì sao dầm đo có lỗ ở giữa?", "keys": ["lỗ trên dầm", "dầm khoét lỗ"], "answer": "Khoét lỗ thì chỗ đó mỏng đi, nên dầm cong tập trung đúng nơi dán lá đo. Nhờ vậy lực nhỏ cũng làm điện trở đổi được.", "why": "Khi bị ép, dầm chỉ cong rất ít. Hình 3D vẽ phóng đại cho dễ thấy.", "refs": [["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"]], "next": ["cau", "c6", "k1"], "source": ["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"]},
++ {"id": "banve", "q": "Bản vẽ và tệp in 3D ở đâu?", "keys": ["bản vẽ kỹ thuật", "file in 3d", "tệp stl"], "answer": "Ảnh lắp ráp và kích thước 26 mẫu chi tiết nằm trong tệp Lắp ráp và kích thước. Tệp in STL chưa đưa lên web.", "why": "Mô hình M1 dạng GLB tải được để xem, không dùng để in hay gia công.", "refs": [["Lắp ráp và kích thước", "docs/lap-rap.pdf"], ["Tải mô hình GLB", "assets/M1.glb"]], "next": ["nhua", "c4", "c5"], "source": ["Lắp ráp và kích thước", "docs/lap-rap.pdf"]},
++ {"id": "troi", "q": "Để lâu số có trôi không, nhiệt độ có ảnh hưởng không?", "keys": ["số bị trôi", "trôi nền", "nhiệt độ"], "answer": "Trong 30 giây không tải, nền trôi không quá 0,096 N. Em chưa thử để lâu hơn hay ở nhiệt độ khác, nên trước mỗi buổi cần trừ bì lại.", "why": "Bản ghi ngày 21/12 có 5.998 mẫu, tổng lực trung bình −0,039 N, độ lệch chuẩn 0,287 N.", "refs": [["Hình 9 · IIIa", "docs/bao-cao.pdf#page=9"]], "next": ["u4", "x10", "saiso"], "source": ["Hình 9 · IIIa", "docs/bao-cao.pdf#page=9"]},
++ {"id": "manhinh", "q": "Màn hình bao nhiêu inch, có còi không?", "keys": ["kích thước màn hình", "còi báo", "loa"], "answer": "Màn hình màu TFT 3,5 inch. Máy có còi 5 V, tắt sẵn để đỡ ồn khi tập.", "why": "", "refs": [["Mục 3.1.2 · BC-TN03", "docs/bc-tn03.pdf#page=7"], ["Xem 3D · Màn hình", "?xem=m1&phan=man#cau-tao"]], "next": ["den", "pt6", "c3"], "source": ["Mục 3.1.2 · BC-TN03", "docs/bc-tn03.pdf#page=7"]},
++ {"id": "giaithuong", "q": "Đề tài đã đạt giải chưa?", "keys": ["đạt giải gì", "được giải chưa"], "answer": "Hồ sơ trên web chưa ghi giải nào. Kỳ thi cấp tỉnh diễn ra từ ngày 08 đến 10/01/2027.", "why": "", "refs": [["Tiến độ dự án", "#tien-do"], ["Công văn 5455", "docs/quy-dinh/cv-5455.pdf"]], "next": ["thoigian", "result", "author"], "source": ["Tiến độ dự án", "#tien-do"]},
++ {"id": "sangche", "q": "Đã đăng ký sáng chế chưa?", "keys": ["bằng sáng chế", "đăng ký sáng chế", "độc quyền"], "answer": "Hồ sơ không ghi việc đăng ký sáng chế. Báo cáo có dẫn các bằng và mẫu hữu ích về luyện ép bụng đã có ở Hoa Kỳ và Trung Quốc.", "why": "", "refs": [["Tài liệu tham khảo · IIIa", "docs/bao-cao.pdf#page=15"]], "next": ["timoi", "sosanh", "c1"], "source": ["Tài liệu tham khảo · IIIa", "docs/bao-cao.pdf#page=15"]},
++ {"id": "eptim", "q": "M1 có đo ép tim được không?", "keys": ["đo ép tim", "dùng cho cpr"], "answer": "Chưa. M1 gắn ở bụng nộm và mới thử cho ép bụng. Muốn đo ép tim phải làm lại chỗ gắn, dải lực và cách đọc, rồi thử từ đầu.", "why": "Theo thiết kế, khoảng 420 N thì bu lông chặn chạm, từ đó số hiện thấp hơn lực thật.", "refs": [["Mục 2.2 · IIIa", "docs/bao-cao.pdf#page=4"]], "next": ["nomnao", "toida", "k2"], "source": ["Mục 2.2 · IIIa", "docs/bao-cao.pdf#page=4"]},
++ {"id": "ten", "q": "TN03 và M1 là gì?", "keys": ["tn03 là gì", "vì sao gọi là m1", "tên m1"], "answer": "TN03 là tên của dự án trong hồ sơ. M1 là tên mô-đun đo, gồm cụm hai gối đo gắn lên bụng nộm và hộp hiển thị.", "why": "", "refs": [["Xem máy M1", "?xem=m1#cau-tao"]], "next": ["start", "method", "truong"], "source": ["Xem máy M1", "?xem=m1#cau-tao"]},
+  {"id": "nhua", "q": "Ngàm in 3D bằng nhựa gì?", "keys": ["nhựa in 3d", "petg", "in 3d"], "answer": "Nhựa PETG, lớp in 0,20 mm, độ đặc 40%. Bản tháng 11 có 11 chi tiết in, gồm ngàm dẫn hướng và ống chặn quanh bu lông.", "why": "Tấm đế và tấm ép là mica cắt laser, dày 5 mm.", "refs": [["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"], ["Mục 4.1 · BC-TN03", "docs/bc-tn03.pdf#page=10"]], "next": ["c5", "mica", "hardware"], "source": ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"]},
+  {"id": "truong", "q": "Trường nào thực hiện dự án?", "keys": ["trường nào làm", "đơn vị dự thi", "trường hỗ trợ"], "answer": "Đơn vị dự thi là Trường THPT Chuyên Lê Khiết. Trường Cao đẳng Y tế Đặng Thùy Trâm hỗ trợ thực hành.", "why": "", "refs": [["Trang chính", "#tong-quan"], ["Hỗ trợ và công cụ đã dùng", "docs/the-le.html#khai-bao"]], "next": ["author", "support", "thoigian"], "source": ["Trang chính", "#tong-quan"]},
+  {"id": "tailieu", "q": "Báo cáo, poster và slide ở đâu?", "keys": ["poster ở đâu", "báo cáo ở đâu", "slide ở đâu", "in báo cáo", "tải báo cáo"], "answer": "Vào mục Tài liệu. Có báo cáo IIIa 15 trang, báo cáo tháng 11, poster và 14 slide, xem được ngay trên web.", "why": "", "refs": [["Tài liệu dự án", "#tai-lieu"], ["Báo cáo IIIa", "docs/bao-cao.pdf"], ["Poster", "docs/poster.pdf"]], "next": ["u11", "photos", "cauhoi"], "source": ["Tài liệu dự án", "#tai-lieu"]},
