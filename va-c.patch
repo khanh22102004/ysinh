@@ -1,0 +1,114 @@
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index cc546d8..331a1e6 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -30,7 +30,7 @@
+ .kpApp .kpDoc{margin-top:12px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:16px;line-height:1.4}.kpDoc.ok{background:#e4f4ee;color:#00574f}.kpDoc.bad{background:#fdecea;color:#a1221b}.kpNghi{display:grid;gap:2px;margin-top:8px}.kpNghi button{display:flex;align-items:center;gap:12px;min-height:46px;padding:5px 10px;border:1px solid #efc9c5;border-radius:11px;background:#fff;text-align:left;font-weight:600;font-size:15.5px}.kpNghi button:hover{border-color:#b3261e}.kpApp .kpCach a{color:#00685f;font-weight:600}
+ .kpDay details em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;color:#0a7a54}.kpDay details em.err{color:#b3261e}.kpApp .kpPhu{margin-top:8px;min-height:44px;border:0;background:none;font-weight:600;font-size:15px;color:#00685f}.kpApp .kpPhu:hover{text-decoration:underline}
+ .kpApp .kpGo[disabled]{opacity:.7;cursor:default}
+-.kpApp .kpGo,.kpNav .main{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border:0;border-radius:12px;background:var(--t);color:#fff;font-weight:600;font-size:16px}.kpApp .kpGo:hover,.kpNav .main:hover{background:#00574f}.kpGo{margin-top:auto!important;flex:none}.kpList~.kpNguon{margin:2px 0 10px}
++.kpApp .kpGo,.kpNav .main{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border:0;border-radius:12px;background:var(--t);color:#fff;font-weight:600;font-size:16px}.kpApp .kpGo:hover,.kpNav .main:hover{background:#00574f}.kpGo{margin-top:auto!important;flex:none}@media(min-width:861px){.kpCard>.kpGo[data-tour]{position:sticky;bottom:0;z-index:1;box-shadow:0 22px 0 #fff,0 -12px 14px #fff}}.kpList~.kpNguon{margin:2px 0 10px}
+ .kpWhere{display:flex;align-items:center;justify-content:space-between}.kpWhere button{display:flex;align-items:center;gap:3px;min-height:36px;padding:4px 10px 4px 0;border:0;background:none;font-weight:600;font-size:15px;color:#00685f}.kpWhere b{font-weight:600;font-size:14.5px;color:var(--m);font-variant-numeric:tabular-nums}
+ .kpBar{height:3px;margin-top:8px;border-radius:2px;background:#e6edf4;flex:none}.kpBar i{display:block;height:100%;border-radius:2px;background:var(--t)}
+ .kpRay{display:grid;grid-template-columns:repeat(var(--n,9),1fr);gap:4px;margin-top:8px;flex:none}.kpRay button{aspect-ratio:1;max-height:36px;width:100%;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:#edf4f4;box-shadow:none;font-weight:600;font-size:14.5px;color:#4a5d78;font-variant-numeric:tabular-nums}.kpRay button:hover{background:#d9eae8;color:#00574f}.kpRay [aria-current]{background:var(--t);color:#fff}.kpRay [aria-current]:hover{background:var(--t);color:#fff}
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index e7e5fd0..f42969d 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -15,16 +15,13 @@ body>header .bar .openAsk{color:#0b675f;background:none;box-shadow:none;border:0
+ body>header .bar .openAsk:hover{color:#fff}
+ @media (min-width:941px) and (max-width:1260px){
+  body>header .bar{width:94vw}
+- body>header .bar #nav{gap:1.4vw}
++ body>header .bar #nav{gap:1.35vw;margin:0 auto 0 14px}
+  body>header .bar #nav a{font-size:13px}
+  body>header .bar .actions{gap:7px}
+  .searchKey kbd{display:none}
+- body>header .bar .openTalk{padding:0 10px}
+-}
+-@media (min-width:941px) and (max-width:1110px){
++ body>header .bar .actions .small.openTalk{display:inline-flex;padding:0 11px}
+  header .bar .searchKey span{display:none}
+  body>header .bar .searchKey{padding:0 10px}
+- body>header .bar .actions .openAsk{display:none}
+ }
+ @media(max-width:940px){
+  .bar #nav a.mobileProgress{display:flex}
+diff --git a/tn03/assets/talk.css b/tn03/assets/talk.css
+index 855a8ad..455645d 100644
+--- a/tn03/assets/talk.css
++++ b/tn03/assets/talk.css
+@@ -39,7 +39,7 @@ body:has(#stage.solo) #resumeDeck{right:calc(min(39vw,458px) + 25px)}
+ #slides #micInfo{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;background:#07192df2;color:#e4fbff;border:1px solid #1f8c97;padding:12px 15px;font-size:13px;line-height:1.5;border-radius:10px;box-shadow:0 6px 18px #0002}
+ #slides .talkMain{display:flex;min-width:0;overflow:hidden;position:relative}
+ #slidePane{min-width:0;flex:1;display:grid;place-items:center;position:relative;grid-template-rows:minmax(0,1fr)}
+-#slidePic{width:100%;height:100%;object-fit:contain;touch-action:pan-y;user-select:none}
++#slidePic,#slideVe,#slideVe svg{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:pan-y;user-select:none}#slidePic[hidden],#slideVe[hidden]{display:none}#slideVe svg{display:block}
+ #notesPanel{width:clamp(290px,28vw,520px);flex-shrink:0;background:#f4f8ff;color:#1d3655;overflow:auto;padding:22px 24px;overscroll-behavior:contain}
+ #slides .noteTop{justify-content:space-between;color:#096761;font-size:12px;letter-spacing:.09em}
+ #slides .noteTop button{min-height:29px;padding:5px;color:#174270;background:#e4edfb}
+diff --git a/tn03/assets/talk.js b/tn03/assets/talk.js
+index 616e92c..d1abbef 100644
+--- a/tn03/assets/talk.js
++++ b/tn03/assets/talk.js
+@@ -16,7 +16,7 @@
+  '<div id="talkTimer"><button data-talk="time" title="Bấm giờ cho bài 5 phút" aria-label="Bắt đầu tính giờ">'+icon('Play')+'<b id="talkElapsed">00:00</b></button>'+act('clear','RotateCcw','','Đặt lại đồng hồ')+'</div>'+
+  '<button id="talkMic" data-talk="mic" aria-pressed="false" title="Thử mức âm thanh tại máy. Không ghi âm hoặc phát ra loa.">'+mic+'<span id="micLabel">Thử mic</span><meter aria-label="Mức âm thanh" id="micLevel" min="0" max="100" value="0"></meter></button>'+
+  act('notes','NotebookPen','Lời nói','Lời thuyết trình (N)')+act('clean','Eye','','Chỉ hiện slide (H)')+act('screen','Expand','','Toàn màn hình (F)')+act('close','X','','Đóng bài thuyết trình')+'</div>'+
+- '<div class="talkMain"><div id="slidePane"><button id="cleanBack" hidden data-talk="clean" aria-label="Hiện thanh công cụ (H)" title="Hiện thanh công cụ (H)">'+icon('Menu')+'</button><img id="slidePic" alt="" draggable="false"><div id="micInfo" role="status" hidden></div></div>'+
++ '<div class="talkMain"><div id="slidePane"><button id="cleanBack" hidden data-talk="clean" aria-label="Hiện thanh công cụ (H)" title="Hiện thanh công cụ (H)">'+icon('Menu')+'</button><img id="slidePic" alt="" draggable="false"><div id="slideVe" hidden></div><div id="micInfo" role="status" hidden></div></div>'+
+  '<aside id="notesPanel" hidden><div class="noteTop"><b id="sectionType"></b>'+act('notes','X','','Ẩn lời nói')+'</div><h2 id="talkTitle"></h2><p id="words"></p><p id="speakerHint"></p><small>Lời nói hiển thị trên màn hình này. Bấm N để ẩn khi chiếu.</small></aside></div>'+
+  '<div class="talkFoot"><div id="pageTools">'+act('prev','ChevronLeft','','Slide trước')+'<b id="which" aria-live="polite"></b>'+act('next','ChevronRight','','Slide tiếp theo')+'</div><div id="demoTools">'+instruments.map(a=>act(...a)).join('')+
+  '<a href="luyen-tap.html" target="_blank" rel="noopener">'+icon('CircleHelp')+'54 câu hỏi</a></div></div><div id="talkProgress"></div></div>';
+@@ -25,7 +25,7 @@
+  function display(n){
+    now=Math.max(0,Math.min(slides.length-1,n));
+    const s=slides[now];
+-   choose.value=String(now);img.alt=s.title;img.src='slides/'+s.img;
++   choose.value=String(now);img.alt=s.title;const ve=s.ve?.(),oVe=$('#slideVe');img.hidden=!!ve;oVe.hidden=!ve;if(ve)oVe.innerHTML=ve;else img.src='slides/'+s.img;
+    $('#which').textContent=pad(now+1)+' / '+slides.length;get('prev').disabled=now===0;get('next').disabled=now===slides.length-1;
+    $('#talkProgress').style.width=((now+1)*100/slides.length)+'%';
+    $('#sectionType').textContent=now<10?'BÀI THI  ·  5 PHÚT':'PHẢN BIỆN  ·  '+pad(now-9);
+@@ -33,7 +33,7 @@
+    $('#speakerHint').textContent=notesExtra[now]||'Mở slide này khi giám khảo hỏi về nội dung trên.';
+    for(const [id] of instruments)get(id).classList.toggle('nen',nen[now]?.[0]===id);
+    panel.scrollTop=0;
+-   if(slides[now+1])new Image().src='slides/'+slides[now+1].img;
++   if(slides[now+1]&&!slides[now+1].ve)new Image().src='slides/'+slides[now+1].img;
+  }
+  function setNotes(v){
+    cues=v;panel.hidden=!v;get('notes').setAttribute('aria-pressed',String(v));
+@@ -146,6 +146,7 @@
+    else if(deck.classList.contains('clean')&&Math.abs(x)<10&&Math.abs(y)<10)display(now+(e.clientX<innerWidth*.33?-1:1));
+  };
+  img.onpointercancel=()=>down=null;
++ Object.assign($('#slideVe'),{onpointerdown:img.onpointerdown,onpointerup:img.onpointerup,onpointercancel:img.onpointercancel});
+  function openRoute(){if(location.hash==='#thuyet-trinh')show();else if(deck.open)finish()}
+  window.addEventListener('hashchange',openRoute);openRoute()
+ })();
+diff --git a/tn03/slides/deck.js b/tn03/slides/deck.js
+index bb6e7b6..bec7827 100644
+--- a/tn03/slides/deck.js
++++ b/tn03/slides/deck.js
+@@ -70,3 +70,21 @@ window.DECK=[
+     "img": "14.webp"
+   }
+ ];
++// Slide 3 và 6 vẽ thẳng trên trang để cùng mã màu với mô hình: trái xanh dương, phải xanh lá, tổng lực màu cam.
++(()=>{
++ const T='#2463d8',P='#0f9a76',C='#e8620e',M='#0a2a40',X='#3b5468',khung=(ten,ruot)=>`<svg viewBox="0 0 1440 810" role="img" aria-label="${ten}"><rect width="1440" height="810" fill="#fff"/><g fill="${M}">${ruot}</g></svg>`,
++  chu=(x,y,co,dam,t,them='')=>`<text x="${x}" y="${y}" font-size="${co}" font-weight="${dam}" ${them}>${t}</text>`,to=(m,t)=>`<tspan fill="${m}">${t}</tspan>`,
++  tia=(x,y1,y2,m)=>{const d=y2>y1?1:-1;return `<path d="M${x} ${y1}V${y2-d*16}" stroke="${m}" stroke-width="6"/><path d="M${x-12} ${y2-d*20}h24l-12 ${d*20}z" fill="${m}"/>`;};
++ DECK[2].ve=()=>khung('Tính vị trí hợp lực từ hai số đo',chu(73,113,54,700,'Tính vị trí hợp lực từ hai số đo')
++  +`<path d="M447 236V492" stroke="#7b8d9c" stroke-width="2" stroke-dasharray="7 6"/><rect x="110" y="329" width="674" height="28" rx="4" fill="#12324a"/><rect x="110" y="470" width="674" height="16" rx="3" fill="#93a4b1"/><rect x="250" y="440" width="80" height="30" rx="4" fill="${T}"/><rect x="564" y="440" width="80" height="30" rx="4" fill="${P}"/>`
++  +tia(290,434,364,T)+tia(604,434,364,P)+tia(509,222,326,C)+`<path d="M449 300H507M457 294l-8 6 8 6M499 294l8 6-8 6" fill="none" stroke="${M}" stroke-width="2.4"/>`
++  +chu(478,284,24,600,'eₓ','text-anchor="middle"')+chu(533,254,25,700,'Hợp lực quy đổi',`fill="${C}"`)+chu(110,310,23,600,'Tấm nhận tải')+chu(312,412,29,700,'F₁',`fill="${T}"`)+chu(626,412,29,700,'F₂',`fill="${P}"`)
++  +chu(290,520,25,700,'Gối trái',`fill="${T}" text-anchor="middle"`)+chu(290,550,22,500,'−13 mm',`fill="${T}" text-anchor="middle"`)+chu(447,520,22,600,'0','text-anchor="middle"')+chu(604,520,25,700,'Gối phải',`fill="${P}" text-anchor="middle"`)+chu(604,550,22,500,'+13 mm',`fill="${P}" text-anchor="middle"`)
++  +chu(878,226,30,600,'Tổng lực',`fill="${X}"`)+chu(876,296,56,700,to(C,'F')+' = '+to(T,'F₁')+' + '+to(P,'F₂'))+chu(878,398,30,600,'Độ lệch ngang (mm)',`fill="${X}"`)+chu(876,466,46,700,'eₓ = 13 × ('+to(P,'F₂')+' − '+to(T,'F₁')+') / '+to(C,'F'))
++  +chu(73,652,28,400,'Mỗi gối cách tâm 13 mm. Khi tấm ép gần cân bằng, dấu của eₓ cho biết bên chịu tải lớn hơn.')+chu(73,720,33,700,'eₓ '+to(T,'âm khi lệch trái')+', bằng 0 ở tâm và '+to(P,'dương khi lệch phải')+'.'));
++ DECK[5].ve=()=>{const R=SAMPLE_TN03.rows,y=v=>221+(6-v)*23.5,b=1236/R.length;
++  return khung('14 nhịp lệch trái, 3 nhịp lệch phải',chu(73,113,54,700,to(T,'14 nhịp lệch trái')+', '+to(P,'3 nhịp lệch phải'))+chu(73,176,27,400,'Độ lệch ngang tại đỉnh lực (mm)',`fill="${X}"`)+chu(1362,176,27,600,'Tổng lực trung bình 80,12 N','text-anchor="end"')
++  +[6,4,2,0,-2,-4,-6,-8].map(v=>`<path d="M126 ${y(v)}H1362" stroke="${v?'#dfe7ee':'#51687a'}" stroke-width="2"/>`+chu(112,y(v)+8,22,400,String(v).replace('-','−'),`text-anchor="end" fill="${X}"`)).join('')
++  +R.map((r,i)=>{const x=126+b*(i+.5),h=y(r.e)-y(0),d=h>0?1:-1,k=Math.min(5,Math.abs(h)/2);return `<path fill="${r.e<0?T:P}" d="M${x-22} ${y(0)}V${y(r.e)-d*k}q0 ${d*k} ${k} ${d*k}h${44-2*k}q${k} 0 ${k} ${-d*k}V${y(0)}z"/>`+chu(x,590,21,400,r.id,`text-anchor="middle" fill="${X}"`);}).join('')
++  +chu(73,672,33,700,'Cả 17 nhịp đều ghi nhận tiếp xúc ở bụng tại đỉnh.')+chu(73,730,27,400,'Riêng R09, kênh phải giảm xuống −1,02 N khi nhả tay. Em giữ nhịp này để kiểm tra.',`fill="${X}"`));};
++})();
