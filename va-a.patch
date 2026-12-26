@@ -1,0 +1,138 @@
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index d7aeda2..1fee19e 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -401,6 +401,20 @@
+  });
+  root.addEventListener('pointerdown',e=>{if(!e.target.closest('.askFoot'))matches.hidden=true;if(!e.target.closest('.askSide'))get('.askSide').classList.remove('expanded')});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-ask]'))openQA()});
++ // Ô tìm kiếm chung hỏi nhờ kho câu trả lời này. Dùng bộ tra riêng để không đụng cuộc hỏi đáp đang mở.
++ const traCuu=makeM1Guide({all,byid,orig,readRows,fmt,adc,wires});
++ window.M1Ask={
++  tim(q){
++   traCuu.reset();const r=traCuu.resolve(q),dau=r&&r.q&&(!['limits','start','camon'].includes(r.id)||/m1|dự án|an toàn|người thật/i.test(q))?[r]:[];
++   // gõ có dấu thì chữ có dấu phải thật sự nằm trong câu trả lời, để "trẻ" không ra "trễ"
++   const tho=q.toLowerCase().normalize('NFC').trim(),codau=/[^\x00-\x7f]/.test(tho),tu=tho.split(/\s+/).filter(w=>w.length>2),chua=x=>(x.q+' '+(x.keys||[]).join(' ')+' '+x.answer+' '+(x.why||'')).toLowerCase().normalize('NFC');
++   const them=traCuu.ranked(q).filter(s=>s.score>=.6&&(!codau||tu.every(w=>chua(s.item).includes(w)))).map(s=>s.item);
++   const trung=x=>byid[x.id].q.toLowerCase().normalize('NFC').includes(tho)?0:1;
++   if(r?.rows)return [{id:'',q:r.q}];
++   return [...new Map([...dau,...them].filter(x=>x.id&&byid[x.id]&&x.id!=='camon').map(x=>[x.id,{id:x.id,q:byid[x.id].q}])).values()].sort((a,b)=>trung(a)-trung(b)).slice(0,3)
++  },
++  hoi(q,id){openQA();reply(q,id?byid[id]:undefined)}
++ };
+  const routeQA=()=>{if(location.hash==='#hoi-dap')openQA();else if(root.open){viewer.close();root.close()}};
+  window.addEventListener('hashchange',routeQA);
+  root.addEventListener('close',()=>{if(location.hash==='#hoi-dap')history.replaceState(null,'',location.pathname+location.search+'#tong-quan')});
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index 4b20ec1..517bfdb 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -10,7 +10,7 @@
+  box.innerHTML=`
+   <div class="mfBar">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>
+-   <input type="text" role="combobox" aria-label="Tìm trên trang M1" placeholder="Tìm video, mô hình, tài liệu…" aria-controls="mfOptions" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus>
++   <input type="text" role="combobox" aria-label="Tìm trên trang M1" placeholder="Tìm hoặc hỏi: gan, giắc 1, R17…" aria-controls="mfOptions" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus>
+    <button type="button" class="mfClear" hidden>Xóa</button>
+    <button type="button" class="mfClose" aria-label="Đóng tìm kiếm">${icon('X')}</button>
+   </div>
+@@ -25,7 +25,7 @@
+  function add(title,tag,symbol,target,keywords='',options={}){
+    if(destinations.has(target)||!title)return;
+    destinations.add(target);
+-   index.push({title,tag,symbol,target,...options,name:normal(title),more:normal(tag+' '+keywords)})
++   index.push({title,tag,symbol,target,...options,name:normal(title),more:normal(tag+' '+keywords),tho:(' '+title+' '+tag+' '+keywords).toLowerCase().normalize('NFC')})
+  }
+  const entries=[
+    ['Giới thiệu dự án M1','Dự án','House','#tong-quan','trang chủ TN03 đo lực ép bụng sơ cứu hóc dị vật tổng quan'],
+@@ -91,8 +91,14 @@
+      const download=a.hasAttribute('download');
+      add(title,tag,download?'Download':ref?'BookOpen':'FileText',href,terms,{download,newTab:a.target==='_blank'})
+    }
++   // Từng bộ phận, bước ép, lỗi ép và sợi dây trong khung 3D, lấy cùng dữ liệu với hình.
++   const KP=window.KP_DATA||{},chu=h=>String(h||'').replace(/<[^>]*>/g,' ');
++   for(const [k,ten,tu] of [['nhip','Một nhịp ép 3D','bước'],['sai','Ép sai 3D','lỗi ép sai'],['nguoi','Cơ thể 3D','giải phẫu cơ thể'],['m1','Máy M1 3D','bộ phận linh kiện']])
++     for(const p of KP[k]?.phan||[])add(k==='sai'?'Ép sai: '+p.ten.toLowerCase():p.ten,ten,k==='nguoi'?'Orbit':k==='m1'?'Boxes':'Hand','?xem='+k+'&phan='+p.id+'#cau-tao',[tu,chu(p.cau),chu(p.so),KHAC[p.id]||''].join(' '));
++   for(const w of window.M1_DAY?.day||[])add(w.ten,w.noi,'Focus','?xem=day&phan='+w.id+'#cau-tao',['dò dây sợi dây',w.ma||'',w.id,w.duoi?'dây '+w.duoi.ten:'',w.viec,w.ho].join(' '));
+    indexed=true
+  }
++ const KHAC={yeu:'ép yếu không đủ lực ép nhẹ',lech:'lệch bên lệch trái lệch phải ép lệch',manh:'ép mạnh quá tay chấn thương',huong:'sai hướng ép xiên',cho:'sai chỗ đặt tay cao xương sườn mũi ức',vo:'vỗ nhanh',tay:'đặt tay ở đâu mũi ức rốn vị trí tay',bat:'bật ra ho',goc:'mpu6050 imu góc nghiêng',doc:'hx711 loadcell',dam:'loadcell gối đo cảm biến lực',cham:'fsr',esp:'esp32 chip vi điều khiển',man:'tft lcd','gan-lach':'gan lách',hong:'miệng họng'};
+  let selected=-1,opener;
+  function highlight(i,scroll=true){
+    if(selected>=0)list.children[selected]?.setAttribute('aria-selected','false');
+@@ -120,13 +126,19 @@
+      }
+      return rank/words.length
+    };
+-   const rows=query?index.map(row=>[row,score(row)]).filter(([,rank])=>rank>=0)
+-      .sort((a,b)=>b[1]-a[1]).map(([row])=>row):index.slice(0,8);
+-   count.textContent=query?(rows.length?rows.length+' kết quả':'Chưa tìm thấy kết quả'):'Truy cập nhanh';
++   // Chữ khớp cả dấu thì lên trước: "gan" ra lá gan chứ không ra "gắn", "giá" không ra "giải phẫu".
++   const goc=' '+input.value.toLowerCase().normalize('NFC').trim(),codau=/[^\x00-\x7f]/.test(goc),dauChu=row=>row.tho.includes(goc)?15:codau?-30:0;
++   const xep=query?index.map(row=>[row,score(row)]).filter(([,rank])=>rank>=0).map(([row,rank])=>[row,rank+dauChu(row)]).sort((a,b)=>b[1]-a[1]):[];
++   // Câu trả lời có sẵn trong Hỏi về M1 đứng ngay sau những mục khớp cả cụm chữ.
++   const dap=query.length>1?(window.M1Ask?.tim(input.value)||[]).map(({id,q})=>({title:q,tag:'Câu trả lời',symbol:'CircleHelp',target:'hoi',id})):[];
++   if(query.length>2)dap.push({title:'Hỏi “'+input.value.trim()+'”',tag:'Hỏi về M1',symbol:'CircleHelp',target:'hoi',cuoi:input.value.trim()});
++   const chac=xep.filter(([,rank])=>rank>=65).slice(0,8),con=xep.filter(([,rank])=>rank<65);
++   const rows=query?[...chac.map(([row])=>row),...dap.filter(r=>!r.cuoi),...con.map(([row])=>row),...dap.filter(r=>r.cuoi)]:index.slice(0,8);
++   count.textContent=query?(rows.length>(query.length>2?1:0)?rows.length-(query.length>2?1:0)+' kết quả':'Chưa có mục nào khớp'):'Truy cập nhanh';
+    clear.hidden=!input.value;empty.hidden=!!rows.length;
+    list.replaceChildren();selected=-1;
+    rows.forEach((row,i)=>{
+-     const link=/^[#?]/.test(row.target)||row.newTab||row.download||row.target.includes('/')||row.target.endsWith('.html');
++     const link=row.target!=='hoi'&&/^[#?]/.test(row.target)||row.newTab||row.download||row.target.includes('/')||row.target.endsWith('.html');
+      const el=document.createElement(link?'a':'button');
+      if(link){
+        el.setAttribute('href',row.target);
+@@ -143,7 +155,9 @@
+      el.querySelector('strong').textContent=row.title;el.querySelector('small').textContent=row.tag;
+      el.addEventListener('click',()=>{
+        box.close();
+-       if(row.target==='usb'){
++       if(row.target==='hoi'){
++         window.M1Ask.hoi(row.cuoi||row.title,row.id)
++       }else if(row.target==='usb'){
+          toStation();window.Live.openUSB()
+        }else if(row.target==='practice'||row.target.startsWith('mode:')){
+          openModel(row.target)
+diff --git a/tn03/docs/giai-phau-m1.html b/tn03/docs/giai-phau-m1.html
+index b344d81..0390758 100644
+--- a/tn03/docs/giai-phau-m1.html
++++ b/tn03/docs/giai-phau-m1.html
+@@ -5,17 +5,19 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="Đọc hình cắt dọc vùng họng trong phim 3D của TN03. Phân biệt thở, nuốt, ho và số đo lực trên nộm M1.">
+ <title>Đường thở và đường nuốt · TN03 M1</title>
++<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/trang.css?v=gp2">
+ <style>
+-:root{--ink:#132e44;--body:#2b465b;--sea:#006858;--line:#d4e1e7;--paper:#fff;--ground:#f1f6f8;font:100%/1.65 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--body);background:var(--ground);scroll-padding-top:1rem}
++:root{--ink:#132e44;--body:#2b465b;--sea:#006858;--line:#d4e1e7;--paper:#fff;--ground:#f1f6f8;font-size:100%;color:var(--body);background:var(--ground);scroll-padding-top:84px}
+ *{box-sizing:border-box}
+-body{margin:0}
++body{margin:0;line-height:1.65;color:var(--body);background:var(--ground)}
++.tBar nav{padding:0;border:0;flex-wrap:nowrap}.tBar.tBar{padding:0;background:#fff}
+ main{margin:clamp(0px,3vw,34px) auto;background:var(--paper);max-width:960px;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+ header,nav,section,footer{padding-inline:clamp(19px,5vw,60px)}
+-header{padding-block:clamp(26px,4vw,43px);background:#102d43;color:#edf7ff}
+-.mark{font-size:.82rem;color:#95f1db;font-weight:700;letter-spacing:.09em}
++header{padding-block:clamp(26px,4vw,40px) 6px}
++.mark{font-size:.86rem;color:var(--sea);font-weight:600}
+ h1,h2,h3,p,ol,dl,dt,dd{margin:0}
+ h1,h2,h3{line-height:1.27;text-wrap:balance}
+-h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.34em 0 .32em;letter-spacing:-.035em;color:#fff}
++h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.34em 0 .32em;letter-spacing:-.035em;color:var(--ink)}
+ h2{font-size:clamp(1.25rem,3vw,1.7rem);margin-bottom:.65em;color:var(--ink);letter-spacing:-.021em}
+ strong,dt{color:var(--ink);font-weight:700}
+ p,dd,li{text-wrap:pretty;overflow-wrap:anywhere}
+@@ -180,9 +182,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,video:focus-visibl
+ <link rel="stylesheet" href="../assets/anatomy.css?v=nap45">
+ </head>
+ <body>
++<header class="tBar"><div class="tWrap"><a class="tBrand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav aria-label="Trang liên quan"><a href="../?xem=nguoi#cau-tao">Cơ thể 3D</a><a href="../giai-phau.html">Trang giải phẫu</a><a href="doi-chieu-tho-nuot.html">Khi thở, khi nuốt</a></nav><a class="tBack" href="../#tai-lieu">Tài liệu</a></div></header>
+ <main id="dau">
+ <header>
+-<div class="mark">TN03 &nbsp; / &nbsp; M1 &nbsp; · &nbsp; GIẢI PHẪU 3D</div>
++<div class="mark">Phim giải phẫu 3D</div>
+ <h1>Đường thở và đường nuốt</h1>
+ <p>Từ ổ miệng, không khí và thức ăn cùng đi qua hầu miệng. Đến hầu thanh quản, hai đường tách ra. Trên hình, hãy tìm khí quản ở phía trước và thực quản ở phía sau.</p>
+ </header>
