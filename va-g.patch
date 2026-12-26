@@ -1,0 +1,113 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index cec556d..0a44a35 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -391,8 +391,8 @@ function render(reset=true){
+      <div class="eyebrow"><span></span> TN03 &nbsp; / &nbsp; VẬT LÝ KỸ THUẬT</div>
+      <h1>Đo lực ép bụng<br>trên nộm với <em>M1</em></h1>
+      <p>Khi tập sơ cứu hóc dị vật, lực ép dồn về bên nào? Hai cảm biến dưới tấm ép đo riêng lực bên trái và bên phải.</p>
+-     <div class="actions"><button class="btn blue" data-film="0">${icon('Play')} Xem tổng quan <span>1:40</span></button><button class="btn" data-epnom>${icon('Hand')} Ép nộm 3D</button></div>
+-     <div class="firstLinks"><a href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a><a href="?xem=sai#cau-tao">${icon('Hand')} Ép sai thì sao?</a><a href="?xem=day#cau-tao">${icon('Focus')} Dò dây</a></div>`:index===6?intro.dataset.home:'<div class="eyebrow"><span></span> PHỤ LỤC IIIa <b>/</b> MỤC 2.2</div><h1>Cấu tạo cụm ép <em>M1</em></h1><p>Chọn tên cụm trên mô hình để xoay riêng từng bộ phận và đối chiếu với ảnh thật. Kéo thanh trượt để dừng ở bất kỳ bước nào.</p><div class="actions">'+button('gallery','Ảnh trên nộm','Images','btn blue')+'<a class="btn" href="assets/M1.glb?v=m1nam" download>'+icon('Download')+'Tải GLB</a></div>';
++     <div class="actions"><button class="btn blue" data-film="0">${icon('Play')} Xem tổng quan <span>1:40</span></button><a class="btn" href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a></div>
++     <div class="firstLinks"><a href="?xem=sai#cau-tao">${icon('Hand')} Ép sai thì sao?</a><a href="?xem=m1#cau-tao">${icon('Boxes')} Máy M1</a><a href="?xem=day#cau-tao">${icon('Focus')} Dò dây</a></div>`:index===6?intro.dataset.home:'<div class="eyebrow"><span></span> PHỤ LỤC IIIa <b>/</b> MỤC 2.2</div><h1>Cấu tạo cụm ép <em>M1</em></h1><p>Chọn tên cụm trên mô hình để xoay riêng từng bộ phận và đối chiếu với ảnh thật. Kéo thanh trượt để dừng ở bất kỳ bước nào.</p><div class="actions">'+button('gallery','Ảnh trên nộm','Images','btn blue')+'<a class="btn" href="assets/M1.glb?v=m1nam" download>'+icon('Download')+'Tải GLB</a></div>';
+    if(index===1){
+      intro.querySelector('h1').innerHTML=nov?'Cụm ép và <em>SideDock 05</em>':'Cấu tạo mô-đun <em>M1</em>';
+      intro.querySelector('.eyebrow').innerHTML=nov?'<span></span>BC-TN03 <b>/</b> MỤC 3.1':'<span></span>PHỤ LỤC IIIa <b>/</b> MỤC 2.2';
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 6f6a7af..c835f86 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -391,10 +391,30 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
+     [/./,(q,raw)=>wires(raw)],
+     [/./,'motminh',r=>/(hóc|ép bụng).*(một mình|tự )|(một mình|tự ).*(hóc|ép bụng|cứu)/i.test(r)],
++    [/./,'support',r=>/(^|\s)AI (đã |có )?(giúp|làm hộ|làm giúp|viết|hỗ trợ).*(phần|gì|nào|em|bài)/.test(r)&&!/trong máy|trên máy|m1/i.test(r)],
++    [/./,'m18',r=>/(^|\s)AI (dùng|để|có|trong|trên)/.test(r)&&!/ai là ai|báo cáo|khai|quy định|poster|thể lệ|chatgpt|claude|web/i.test(r)||/nơ.?ron|học máy|machine learning|deep learning|huấn luyện (mô hình|ai)|dữ liệu huấn luyện|cây quyết định/i.test(r)],
++    [/./,'lydo',r=>/(vì sao|tại sao|sao|lý do|lí do).*(chọn|làm|nghĩ ra|nghiên cứu) .*(đề tài|dự án|máy này|cái này)|(lý do|lí do) chọn đề tài|tính cấp thiết/i.test(r)],
++    [/./,'khokhan',r=>/khó khăn|trở ngại|thất bại|bài học|rút kinh nghiệm|khó nhất|vất vả/i.test(r)&&!/còn lại|người tập|người học/i.test(r)],
++    [/./,'tieptheo',r=>/(bước|việc|hướng|giai đoạn) (tiếp|phát triển|kế tiếp)|(làm|phát triển) (gì )?tiếp|thêm (thời gian|kinh phí|tiền)|trong tương lai|sắp tới/i.test(r)&&!/gen|vỗ|ép|hóc|115|slide|nhịp/i.test(r)],
++    [/./,'cvla',r=>/(độ lệch chuẩn|hệ số biến thiên|(^|\s)cv)(\s(và|hay)\s.*)?\s(là gì|nghĩa|là sao)/i.test(r)],
++    [/./,'thongke',r=>/thống kê|p.?value|giá trị p(?=[\s?.,]|$)|t-test|anova|khoảng tin cậy|kiểm định giả thuyết/i.test(r)],
++    [/./,'cau',r=>/wheatstone|cầu (điện trở|cân bằng)|mạch cầu/i.test(r)],
++    [/./,'khongep',r=>/(khi nào|lúc nào|trường hợp nào|bao giờ).*(không|chưa|đừng).*ép|(ho|nói|thở) (được|ra)\s.*ép/i.test(r)&&!/không (ho|nói|thở)|chưa (ho|nói)|hở|m1|máy/i.test(r)],
++    [/./,'y5',r=>/(ép|cứu) (bụng )?xong.*(viện|khám|bác sĩ)|sau khi (được )?ép.*(viện|khám)|(cần|có|phải) (đi|đến|tới) (bệnh )?viện/i.test(r)],
++    [/./,'m19',r=>/đạo đức|đồng thuận|hội đồng y/i.test(r)],
++    [/./,'m11',r=>/(mỗi|một|1) giây (đo|ghi|lấy|đọc|được)|(mấy|bao nhiêu) (lần|mẫu|dòng) (mỗi|một|trong|trên) ?(một |1 )?giây/i.test(r)],
++    [/./,'c5',r=>/(cảm biến|dầm|gối|máy).*(quá tải|đè quá)|quá tải.*(sao|thế nào|hỏng)/i.test(r)&&!/hệ số/i.test(r)],
++    [/./,'c9',r=>/đo (được )?góc/i.test(r)&&!/lỗi|hỏng|vì sao/i.test(r)],
++    [/./,'c14',r=>/linh kiện.*(mua|đâu)/i.test(r)],
++    [/./,'manguon',r=>/mã nguồn|source code|github|firmware|\.ino|chương trình (nạp|ở đâu)|tải code|code ở đâu/i.test(r)],
++    [/./,'nguondien',r=>/(bao lâu|mấy tiếng|mấy giờ).*(sạc|pin)|(một|mấy) lần sạc|sạc (pin|bao|mấy)/i.test(r)],
++    [/./,'y4',r=>/bao nhiêu (n|niutơn|niuton|newton|kg|lực).*(dị vật|bật ra)|lực.*bao nhiêu.*(dị vật|bật ra)/i.test(r)],
++    [/./,'saiso',r=>/độ chính xác.*(bao nhiêu|mấy|phần trăm|%)/i.test(r)&&!/(^|\s)AI(\s|$)|phân loại/.test(r)],
++    [/./,'m16',r=>/lặp lại (được )?(không|chưa|ra sao|thế nào)|độ lặp lại/i.test(r)],
+     [/./,'sododay',r=>/sơ đồ (dây|chân|mạch|nối)|bảng dây|dây (màu )?(gì|nào) nối/i.test(r)],
+     [/./,'y6',r=>/em b[eé]|sơ sinh|nhũ nhi/i.test(r)],
+     [/./,'xuongca',r=>/xương cá|hóc xương/i.test(r)],
+-    [/./,'hocthat',r=>/ngất|xỉu|tím tái|bất tỉnh|ngừng thở|ép tim|ấn tim|hồi sinh tim|(ép|vỗ)( bụng| lưng)? (mấy|bao nhiêu) (lần|cái|phát)/i.test(r)&&!/nhịp|m1|máy/i.test(r)],
++    [/./,'hocthat',r=>/ngất|xỉu|tím tái|bất tỉnh|ngừng thở|ép tim|ấn tim|hồi sinh tim|(ép|vỗ)( bụng| lưng)? (mấy|bao nhiêu) (lần|cái|phát)|không (ho|nói|thở) (được|nổi).*(làm gì|làm sao|xử)/i.test(r)&&!/nhịp|m1|máy/i.test(r)],
+     [/./,'y5',r=>/(gan|lách|dạ dày|ruột|động mạch|nội tạng|xương sườn).*(bị sao|bị gì|vỡ|rách|dập|gãy|tổn thương|nguy)/i.test(r)],
+     [/./,'gpnap',r=>/nắp thanh/i.test(r)],
+     [/./,'gpkhi',r=>/khí quản|thực quản/i.test(r)],
+@@ -410,7 +430,8 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'trelon',r=>/(bé|trẻ|cháu|con) ([2-9]|1[0-7]|trên (1|một)) tuổi|trẻ (nhỏ |em )?bị hóc/i.test(r)&&!/dưới/i.test(r)],
+     [/./,'vung78',r=>/lệch (bao nhiêu|mấy)( mm| milimét| ly)? (là|thì|mới) (nhiều|lớn|sai|xấu|nặng)|ngưỡng lệch|7,8/i.test(r)],
+     [/./,'cauhoi',r=>/giả thuyết|câu hỏi nghiên cứu|mục tiêu nghiên cứu|vấn đề nghiên cứu/i.test(r)],
+-    [/./,NONE,r=>/biến (độc lập|phụ thuộc)|sáng chế/i.test(r)],
++    [/./,'bienso',r=>/biến (độc lập|phụ thuộc|kiểm soát|số)/i.test(r)],
++    [/./,NONE,r=>/sáng chế/i.test(r)],
+     [/./,'m10',r=>/đối chứng/i.test(r)],
+     [/./,'x10',r=>/nhiễu (là gì|ở đâu|từ đâu)/i.test(r)],
+     [/./,'nhua',r=>/nhựa gì|loại nhựa|petg|(in 3d|nhựa).*(bằng gì|nhựa gì)/i.test(r)],
+@@ -435,7 +456,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(vo|rach|dap|ton thuong) (gan|lach|da day|noi tang|ruot)\b|\bgay (xuong )?suon\b/,'y5'],
+     [/\b(cho tre|tre (nho|duoi|so sinh|bi|ep|thi)|em be|so sinh)\b/,'y6',r=>!/trễ/i.test(r)],
+     [/\b(luc|ep) bao nhieu.*\b(an toan|du|dung|vua)\b|\bbao nhieu (n|niuton|newton) (la |thi )?(du|dung|an toan|vua)\b|\bluc bao nhieu\b.*\ban toan\b/,'y4'],
+-    [/\b(ve sinh|lau chui|khu khuan|chong nuoc|vo nuoc|tuoi tho|nang bao nhieu|khoi luong|dung duoc (may|bao nhieu) (lan|nam))\b/,NONE,r=>!/hồ sơ|đơn/i.test(r)],
++    [/\b(ve sinh|lau chui|khu khuan|chong nuoc|vo nuoc|tham nuoc|rua duoc|tuoi tho|nang bao nhieu|can nang|khoi luong|dung duoc (may|bao nhieu) (lan|nam))\b/,'nanggiu',r=>!/hồ sơ|đơn|quả cân|người|bệnh nhân/i.test(r)],
+     [/\b(lech|nghieng|don|xa tam)\b.*\b(nhieu|it|lon|nho|manh|nang) nhat\b|\b(can( bang)?|deu|giua|gan (tam|giua)) nhat\b|\b(ben|goi) (trai|phai)\b.*\b(lon|cao|manh|nhieu|it|nho|thap|yeu) nhat\b|\b(lon|cao|manh|nhieu|it|nho|thap|yeu) nhat\b.*\b(ben|goi) (trai|phai)\b/,extremes,r=>!/136|cặp|trung vị|gen/i.test(r)],
+     [/\b(vi sao|tai sao|sao)\b.*\b(lech|nghieng|don)\b.*\btrai\b|\b(toan|deu|da so|phan lon|hau het)\b.*\b(lech|nghieng|don)\b.*\btrai\b/,'m8'],
+     [/\btrung binh\b.*\b(ben|goi|trai|phai|lech)\b|\blech trung binh\b|\b(ca )?17 nhip\b.*\bben nao\b/,q=>/lech/.test(q)?{...byid.haiben,answer:'Trung bình 17 nhịp lệch trái 3,19 mm. Gối trái 49,69 N, gối phải 30,43 N.'}:/(ben|goi) (trai|phai)/.test(q)?{...byid.haiben,answer:'Trung bình 17 nhịp, gối trái chịu 49,69 N và gối phải chịu 30,43 N.'}:byid.haiben],
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index eba9e92..7b46b93 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -279,3 +279,5 @@ body:not(.inspecting):not(.beam) #stage:not(.large):not(.epActive):not(.solo) .t
+ }
+ /* Màn hình lớn, tivi, máy chiếu Full HD: mở rộng khung để hình và chữ to hơn */
+ @media(min-width:1700px){.wrap,body>header .bar{width:min(1500px,84vw)}#m1Directory .wrap{max-width:1340px}}
++/* Không để một chữ rơi xuống dòng cuối */
++.intro p,.kpCard p,.kpHoi dd,.kpStory p{text-wrap:pretty}
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 44537d0..163e9e2 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -903,6 +903,16 @@ window.M1_EXTRA.push(...[
+  {"id": "xuongca", "q": "Hóc xương cá có ép bụng không?", "keys": ["hóc xương", "mắc xương cá"], "answer": "Còn thở, nói và ho được thì không ép bụng, nên đi khám để lấy xương. Chỉ vỗ lưng và ép bụng khi không ho, không nói, không thở được.", "why": "Ép bụng dùng cho đường thở bị bịt. Xương mắc ở họng mà vẫn thở được là trường hợp khác.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["hocthat", "mochong", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "vung78", "q": "Lệch bao nhiêu thì gọi là nhiều?", "keys": ["ngưỡng lệch", "7,8 mm", "vùng theo dõi"], "answer": "Dự án quy ước vùng theo dõi là ±7,8 mm. Cả 17 nhịp nằm trong vùng này, lệch nhiều nhất là R17 với 7,58 mm.", "why": "Đây là mốc theo dõi do dự án đặt, chưa dùng để chấm đạt hay không đạt.", "refs": [["Mục 4.2 · IIIa", "docs/bao-cao.pdf#page=12"], ["Biểu đồ 17 nhịp", "#du-lieu"]], "next": ["haiben", "m8", "lechben"], "source": ["Mục 4.2 · IIIa", "docs/bao-cao.pdf#page=12"]},
+  {"id": "cauhoi", "q": "Câu hỏi nghiên cứu của đề tài là gì?", "keys": ["câu hỏi nghiên cứu", "giả thuyết", "mục tiêu nghiên cứu", "vấn đề nghiên cứu"], "answer": "Khi hai nhịp ép có tổng lực gần bằng nhau, đo riêng hai bên có cho thấy lực dồn về hai phía khác nhau không? Kết quả là có: R03 và R10 chỉ chênh 4,94 N nhưng cách nhau 11,45 mm.", "why": "Báo cáo tháng 11 còn nêu ba giả thuyết về ngàm dẫn hướng, chống vỗ nhanh và hiệu quả luyện tập. Giả thuyết về người học chưa được thử.", "refs": [["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"], ["Mục 2.2 · BC-TN03", "docs/bc-tn03.pdf#page=5"]], "next": ["pair", "result", "hanche"], "source": ["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"]},
++ {"id": "bienso", "q": "Biến độc lập, biến phụ thuộc là gì?", "keys": ["biến độc lập", "biến phụ thuộc", "biến số", "biến kiểm soát", "thiết kế thí nghiệm"], "answer": "Ở phép thử Wi-Fi, điều thay đổi là bật hay tắt Wi-Fi. Điều đo được là số lần F₂ sụt dưới −0,9 N và độ dao động của F₂. Giữ nguyên hai điều: không ép và mỗi pha 5 giây.", "why": "Với 17 nhịp ép, M1 đo F₁ và F₂ ở đỉnh rồi tính tổng lực và độ lệch. Lực tay không đặt trước nên đây là loạt quan sát, chưa có nhóm đối chứng. Báo cáo không có mục biến số riêng, phần này xếp lại từ Mục 3.1 và 3.2.", "refs": [["Mục 3.1 · IIIa", "docs/bao-cao.pdf#page=8"], ["Kết quả 17 nhịp", "#du-lieu"]], "next": ["m10", "cauhoi", "hanche"], "source": ["Mục 3.1 · IIIa", "docs/bao-cao.pdf#page=8"]},
++ {"id": "lydo", "q": "Vì sao em chọn đề tài này?", "keys": ["lý do chọn đề tài", "vì sao chọn đề tài", "tính cấp thiết"], "answer": "Tập trên nộm, nút dị vật bật ra là xong, nhưng người học không biết tay mình dồn lực sang bên nào. Em muốn nhìn thấy điều đó, nên làm M1 để đo riêng lực hai bên.", "why": "Hóc dị vật cần được cứu ngay tại chỗ, nên phải tập từ trước. Trong một khảo sát 492 người lớn ở Thâm Quyến, 94,1% đã nghe về thủ thuật Heimlich nhưng chỉ 27,6% từng được tập huấn.", "refs": [["Mục 1.1 · IIIa", "docs/bao-cao.pdf#page=3"], ["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"]], "next": ["cauhoi", "timoi", "method"], "source": ["Mục 1.1 · IIIa", "docs/bao-cao.pdf#page=3"]},
++ {"id": "khokhan", "q": "Khó khăn lớn nhất là gì, em xử lý ra sao?", "keys": ["khó khăn", "thất bại", "bài học rút ra", "trở ngại"], "answer": "Khó nhất là chọn cách đo lực. Cảm biến màng ép mạnh thì bão hòa, thanh trượt thì kẹt khi đẩy xiên. Em chuyển sang hai dầm đo dưới một tấm cứng, nhờ vậy biết được bên lệch.", "why": "Lần khác, bật Wi-Fi làm kênh phải sụt âm 48 lần trong 5 giây, tắt Wi-Fi thì hết. Vì vậy M1 truyền số đo qua cáp USB.", "refs": [["Mục 2.1 · IIIa", "docs/bao-cao.pdf#page=4"], ["Mục 3.1 · IIIa", "docs/bao-cao.pdf#page=8"], ["Quá trình thử và sửa", "docs/hanh-trinh.html"]], "next": ["c2", "m10", "hanche"], "source": ["Mục 2.1 · IIIa", "docs/bao-cao.pdf#page=4"]},
++ {"id": "tieptheo", "q": "Bước tiếp theo của đề tài là gì?", "keys": ["hướng phát triển", "bước tiếp theo", "làm gì tiếp"], "answer": "Ba việc, làm theo thứ tự: sửa đầu cắm cảm biến góc, hiệu chuẩn hai gối bằng quả cân, rồi thử với nhiều người tập có người chấm độc lập.", "why": "Hiệu chuẩn xong mới có sai số để công bố. Khi đó số đo mới dùng được để đánh giá người tập.", "refs": [["Việc cần làm tiếp", "#tien-do"], ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"]], "next": ["saiso", "m19", "hanche"], "source": ["Việc cần làm tiếp", "#tien-do"]},
++ {"id": "thongke", "q": "Em dùng thống kê gì cho 17 nhịp?", "keys": ["kiểm định thống kê", "p value", "thống kê mô tả", "khoảng tin cậy"], "answer": "Chỉ có thống kê mô tả: trung bình, trung vị, độ lệch chuẩn, nhỏ nhất và lớn nhất. Tổng lực trung bình 80,12 N, độ lệch chuẩn 12,25 N. Em chưa làm kiểm định nên không có giá trị p.", "why": "17 nhịp nằm trong cùng một loạt thử, chưa có hai nhóm để so sánh. Độ lệch chuẩn ở đây nói các lần ép khác nhau bao nhiêu, không phải sai số của máy.", "refs": [["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"], ["Kết quả 17 nhịp", "#du-lieu"]], "next": ["sample", "cvla", "pairs"], "source": ["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]},
++ {"id": "cvla", "q": "Độ lệch chuẩn và hệ số biến thiên là gì?", "keys": ["độ lệch chuẩn là gì", "cv là gì", "hệ số biến thiên là gì"], "answer": "Độ lệch chuẩn cho biết các số đo tản ra quanh trung bình bao nhiêu. Hệ số biến thiên, viết tắt là CV, bằng độ lệch chuẩn chia cho trung bình, tính theo phần trăm.", "why": "Ví dụ, tổng lực của 17 nhịp có trung bình 80,12 N và độ lệch chuẩn 12,25 N, nên CV khoảng 15,3%. Con số này nói các lần ép khác nhau, không phải sai số của máy.", "refs": [["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]], "next": ["thongke", "m16", "saiso"], "source": ["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]},
++ {"id": "cau", "q": "Cầu Wheatstone là gì?", "keys": ["cầu wheatstone", "cầu điện trở", "mạch cầu"], "answer": "Bốn điện trở nối thành một vòng, trong đó có lá đo dán trên dầm. Khi dầm cong, điện trở đổi rất ít. Cầu biến phần đổi đó thành điện áp nhỏ để HX711 đọc.", "why": "Mỗi dầm của M1 có bốn dây: hai dây cấp điện cho cầu, hai dây đưa điện áp về mạch đọc.", "refs": [["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"], ["Xem 3D · Dò dây", "?xem=day#cau-tao"]], "next": ["c7", "c6", "sododay"], "source": ["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"]},
++ {"id": "nanggiu", "q": "Máy nặng bao nhiêu, có chống nước không, bền bao lâu?", "keys": ["máy nặng bao nhiêu", "khối lượng máy", "chống nước", "tuổi thọ", "vệ sinh máy"], "answer": "Hồ sơ chưa ghi khối lượng, khả năng chống nước, cách vệ sinh và tuổi thọ, nên em chưa trả lời bằng con số được.", "why": "Có thể đo thêm: cân cả bộ, rồi ép lặp nhiều lần và xem mốc 0 có trôi không. Phần đã tính là độ bền của hai gối khi lực lệch.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]], "next": ["k1", "mica", "toida"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
++ {"id": "manguon", "q": "Mã nguồn và chương trình nạp cho mạch ở đâu?", "keys": ["mã nguồn", "source code", "firmware", "chương trình arduino"], "answer": "Chương trình dò dây do-day.ino tải ngay trong mục Dò dây. Chương trình đo bản R57 chưa đưa lên web.", "why": "do-day.ino chỉ dùng để tìm sợi dây hở và chưa chạy thử trên máy thật.", "refs": [["Mở mục Dò dây", "?xem=day#cau-tao"], ["Cách nối USB", "docs/gpt-usb.html"]], "next": ["sododay", "phanmem", "tailieu"], "source": ["Mở mục Dò dây", "?xem=day#cau-tao"]},
++ {"id": "khongep", "q": "Khi nào thì không ép bụng?", "keys": ["khi nào không ép bụng", "còn ho được", "lúc nào không nên ép"], "answer": "Còn ho, nói hoặc thở được thì chưa ép, bảo họ ho tiếp. Trẻ dưới 1 tuổi thì vỗ lưng và ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực. Đã bất tỉnh thì ép tim.", "why": "Không ho, không nói được thì gọi 115 ngay. Người đã được ép bụng nên đi khám.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "y6", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "nhua", "q": "Ngàm in 3D bằng nhựa gì?", "keys": ["nhựa in 3d", "petg", "in 3d"], "answer": "Nhựa PETG, lớp in 0,20 mm, độ đặc 40%. Bản tháng 11 có 11 chi tiết in, gồm ngàm dẫn hướng và ống chặn quanh bu lông.", "why": "Tấm đế và tấm ép là mica cắt laser, dày 5 mm.", "refs": [["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"], ["Mục 4.1 · BC-TN03", "docs/bc-tn03.pdf#page=10"]], "next": ["c5", "mica", "hardware"], "source": ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"]},
+  {"id": "truong", "q": "Trường nào thực hiện dự án?", "keys": ["trường nào làm", "đơn vị dự thi", "trường hỗ trợ"], "answer": "Đơn vị dự thi là Trường THPT Chuyên Lê Khiết. Trường Cao đẳng Y tế Đặng Thùy Trâm hỗ trợ thực hành.", "why": "", "refs": [["Trang chính", "#tong-quan"], ["Hỗ trợ và công cụ đã dùng", "docs/the-le.html#khai-bao"]], "next": ["author", "support", "thoigian"], "source": ["Trang chính", "#tong-quan"]},
+  {"id": "tailieu", "q": "Báo cáo, poster và slide ở đâu?", "keys": ["poster ở đâu", "báo cáo ở đâu", "slide ở đâu", "in báo cáo", "tải báo cáo"], "answer": "Vào mục Tài liệu. Có báo cáo IIIa 15 trang, báo cáo tháng 11, poster và 14 slide, xem được ngay trên web.", "why": "", "refs": [["Tài liệu dự án", "#tai-lieu"], ["Báo cáo IIIa", "docs/bao-cao.pdf"], ["Poster", "docs/poster.pdf"]], "next": ["u11", "photos", "cauhoi"], "source": ["Tài liệu dự án", "#tai-lieu"]},
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 0850177..e62bd79 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -20,6 +20,7 @@
+ <h1>Bạn trình chiếu bằng cách nào?</h1>
+ <p><b>Có máy M1</b> · <a href="../#theo-doi">Mở trạm đo</a> trên Chrome hoặc Edge ở máy tính. Kết nối USB và kiểm tra nhãn nguồn trước khi ép thử trên nộm. <a href="../docs/gpt-usb.html">Xem cách nhận từng nhịp và hỏi GPT</a>.</p>
+ <p><b>Chưa có máy</b> · Mở <a href="../#thuyet-trinh">14 trang trình chiếu</a> hoặc <a href="../#du-lieu">xem 17 nhịp đã lưu</a>. Thử tìm R03 và R10 để thấy hai nhịp có tổng lực gần nhau nhưng lực dồn về hai phía.</p>
++<p><b>Gian trưng bày</b> · Mở <a href="../?xem=nhip#cau-tao">Một nhịp ép</a>, bấm nút toàn màn hình ở góc trên khung 3D rồi chọn <b>Tự chạy liên tục</b>. Trang lần lượt chiếu Một nhịp ép, Ép sai, Máy M1, Cơ thể rồi quay vòng. Màn hình không tự tắt. Chạm vào hình để dừng.</p>
+ <p class="tip"><b>Nhìn vào mã nhịp</b> · U01, U02… thuộc phiên USB. R01–R17 là dữ liệu trên nộm ngày 21/12/2026. Các số đo chưa xác lập mức lực an toàn trên người.</p>
+ <details>
+ <summary>Điều khiển bài thuyết trình và chuyển cảnh</summary>
