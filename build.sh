@@ -2,12 +2,14 @@
 # Vercel chạy tệp này để dựng trang TN03.
 # 1. Lấy mã nguồn trong kho D-n-y-sinh, đúng phiên bản ghi ở PHIEN_BAN.
 # 2. Chép các tệp của bản nâng cấp 26/12/2026 đè lên.
-# 3. Gom các tệp cần đưa lên web vào thư mục r/tn03/d.
+# 3. Vá những chỗ sửa thêm sau đó: vá 1 nằm ngay dưới đây, các bản vá sau là tệp va-2.patch, va-3.patch trong kho này.
+# 4. Gom các tệp cần đưa lên web vào thư mục r/tn03/d.
 set -e
 
 PHIEN_BAN=b91c318c32d8f120e8f2adffc16684db33c0e497
 KHO=${KHO:-https://github.com/giakhanh22102004abcd-cmyk/D-n-y-sinh}
-GOI=$(pwd)/nang-cap-26-12.tar.gz
+GOC=$(pwd)
+GOI=$GOC/nang-cap-26-12.tar.gz
 
 if [ ! -f "$GOI" ]; then
   echo "Thiếu tệp nang-cap-26-12.tar.gz. Hãy tải tệp này lên cùng build.sh." >&2
@@ -20,6 +22,22 @@ cd r
 git fetch -q --depth=1 "$KHO" "$PHIEN_BAN"
 git checkout -q FETCH_HEAD -- tn03
 tar -xzf "$GOI"
+
+# Vá 1, ngày 26/12/2026.
+# Rê chuột lên nút trong khung 3D: chữ giữ màu trắng, không đổi sang xanh dương.
+cat >> tn03/assets/kham-pha.css <<'CSS'
+.kpApp .kpGo:hover,.kpNav .main:hover,.kpTop button:hover,.kpAngle button:hover{color:#fff}
+button.kpKhac:hover{color:#00574f}
+CSS
+# Bước 8 lùi góc nhìn để thấy trọn hộp máy. Bước 9 nhấc nhãn "Trung bình" lên khỏi các cột.
+sed -i 's/v:\[-\.66,\.17,1180,-84,1086,160\]/v:[-.66,.17,1290,-100,1086,160]/' tn03/assets/kham-pha-nhip.js
+sed -i 's/at(396,1100+80\.12\*3\.2,20)/at(380,1100+80.12*3.2+58,20)/' tn03/assets/kham-pha-nhip.js
+
+for v in "$GOC"/va-*.patch; do
+  [ -f "$v" ] || continue
+  git apply --whitespace=nowarn "$v"
+  echo "Đã áp $(basename "$v")"
+done
 
 cd tn03
 mkdir d
