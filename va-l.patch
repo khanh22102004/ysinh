@@ -1,0 +1,25 @@
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index 23a115e..c1d9bf0 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -152,7 +152,7 @@
+    S.touch();
+   }
+   // rest() cất hết các phần thêm vào. Phần nào vẫn đang cần thì phải cho hiện lại, kể cả khi độ mờ của nó không đổi
+-  const mac=()=>{for(const n of E.vat.nodes)dress(n);};
++  const mac=()=>{for(const n of E.vat.nodes){dress(n);n.lastFade=NaN;}};
+   E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z});S.user=false;};
+   const shifted=p=>({x:p.view.x+p.boom[0],y:p.view.y+p.boom[1],z:p.view.z+p.boom[2]});
+   E.focus=(set,at)=>{E.group=set;wish();if(at){S.go(at);S.setHome(at);}S.touch();};
+diff --git a/tn03/assets/kham-pha-nguoi.js b/tn03/assets/kham-pha-nguoi.js
+index 6a6c8f5..6d9fa6e 100644
+--- a/tn03/assets/kham-pha-nguoi.js
++++ b/tn03/assets/kham-pha-nguoi.js
+@@ -113,6 +113,7 @@
+   let bo=null,cho=null;const B={tools,root,nodes:[...list],parts,kit};tools.layBo=()=>cho||(cho=KP.boDoc(E,B).then(q=>bo=q).catch(e=>{cho=null;throw e;}));
+   return Object.assign(B,{flat:true,shadows:false,aspect:.98,gan:.84,limits:{minDist:150,maxDist:3600},home:{yaw:.52,pitch:.05,dist:2320,x:0,y:1282,z:0},apartView:{yaw:.0,pitch:.08,dist:3305,x:0,y:1290,z:0},
+    async moBo(){const q=await tools.layBo();for(const n of q.nodes)if(!B.nodes.includes(n))B.nodes.push(n);},
++   tat:n=>!!bo&&bo.nodes.includes(n),   // nửa da và mặt cắt chỉ dành cho chế độ bổ dọc, chế độ đó tự bật lại bằng bo() ngay dưới
+    bo:(n,sel)=>bo?bo.hien(n.key,ID[sel]):[0,1],boView:sel=>bo.nhin(ID[sel]),
+    rest(){pose({});dots.visible=false;if(bo){bo.bat(false);bo.tint(0);for(const n of bo.nodes)n.group.visible=false;}tools.bo=dots.material.depthTest=false;food.visible=false;hot(0);for(const n of list){n.group.position.set(0,0,0);n.group.scale.setScalar(1);n.group.rotation.set(0,0,0);}},
+    frame(t,sel,bad,b){const mo=!!bo&&E.mode==='bo';if(bo){bo.bat(mo);tools.bo=mo;dots.material.depthTest=mo&&Math.sin(E.S.view.yaw)<-.02;if(!mo)bo.tint(0);}
