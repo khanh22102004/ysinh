@@ -1,0 +1,87 @@
+diff --git a/tn03/assets/cinema.css b/tn03/assets/cinema.css
+index f606553..6923f2f 100644
+--- a/tn03/assets/cinema.css
++++ b/tn03/assets/cinema.css
+@@ -115,3 +115,5 @@
+ @media(min-width:771px){.cinema .filmTabs button{flex:0 1 auto}}
+ @media(max-width:770px){.cinema .filmTabs{display:flex;max-width:100%;overflow-x:auto;flex-wrap:nowrap}.cinema .filmTabs button{flex:none;white-space:nowrap;min-width:115px}}
+ .nvFooter{flex-wrap:wrap}
++/* Safari vẽ ô chọn theo kiểu riêng, chữ sáng trên nền trắng. Tự vẽ để màu nào cũng đọc được. */
++.cinema .filmUnder select{-webkit-appearance:none;appearance:none;padding-right:27px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfe0f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px}
+diff --git a/tn03/assets/duo.css b/tn03/assets/duo.css
+index cad6ca9..ea57642 100644
+--- a/tn03/assets/duo.css
++++ b/tn03/assets/duo.css
+@@ -36,3 +36,5 @@ body:has(#duoM1[open]){overflow:hidden}
+  #duoM1 .duoTools button{font-size:12px;padding:5px 7px;min-width:32px}
+  .duoDelta{padding:8px;margin-top:8px}
+ }
++/* Safari vẽ ô chọn theo kiểu riêng, chữ sáng trên nền trắng. Tự vẽ để màu nào cũng đọc được. */
++.duoCard select{-webkit-appearance:none;appearance:none;padding-right:27px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfe0f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px}
+diff --git a/tn03/assets/stage3d.js b/tn03/assets/stage3d.js
+index 02d00f6..cd84172 100644
+--- a/tn03/assets/stage3d.js
++++ b/tn03/assets/stage3d.js
+@@ -39,15 +39,17 @@
+    }
+    if(narrow){window.Stage3D.apart(pts,29);for(const [l,x,y] of pts)l.el.style.transform=`translate(-50%,-50%) translate(${clamp(x,14,W-14).toFixed(1)}px,${clamp(y,14,H-14).toFixed(1)}px)`;}
+   }
++  // Máy yếu: đo nhịp vẽ trong lúc hình đang chạy. Dưới 24 hình mỗi giây thì vẽ đúng độ phân giải màn hình, chưa đủ thì thôi vẽ lại bóng đổ.
++  let nac=0,cham=0,chay=false;const NET=[9,1,1],doNhip=ms=>{if(!chay||ms>1500||navigator.webdriver)return;cham=ms>42?cham+(ms>150?2:1):Math.max(0,cham-2);if(cham<22||nac>1)return;cham=0;nac++;if(nac===2)r.shadowMap.autoUpdate=false;else size();};
+   function frame(t){
+-   raf=0;if(!alive)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;let move=false;
++   raf=0;if(!alive)return;doNhip(t-last);const dt=Math.min(.05,(t-last)/1000||.016);last=t;let move=false;
+    for(const k in goal){const d=goal[k]-view[k];if(Math.abs(d)>(k==='yaw'||k==='pitch'?1e-4:.02)){view[k]+=d*(1-Math.exp(-dt*9));move=true;}else view[k]=goal[k];}
+-   const run=tick?tick(dt,t/1000):false;if(dirty||move||run){paint();drawLabels();o.after&&o.after();}dirty=false;if(move||run)ask();
++   const run=tick?tick(dt,t/1000):false;if(dirty||move||run){paint();drawLabels();o.after&&o.after();}dirty=false;chay=!!(move||run);if(chay)ask();
+   }
+   function ask(){ if(!raf&&alive){raf=requestAnimationFrame(frame);} }
+   function touch(){ dirty=true;ask(); }
+   function size(){
+-   const b=host.getBoundingClientRect();W=Math.max(1,b.width);H=Math.max(1,b.height);r.setPixelRatio(Math.min(window.devicePixelRatio||1,W<700?2:1.75));r.setSize(W,H,false);cam.aspect=W/so()/H;
++   const b=host.getBoundingClientRect();W=Math.max(1,b.width);H=Math.max(1,b.height);r.setPixelRatio(Math.min(window.devicePixelRatio||1,W<700?2:1.75,NET[nac]));r.setSize(W,H,false);cam.aspect=W/so()/H;
+    const want=o.aspect||1.6;fit=Math.max(1,want/cam.aspect);cam.updateProjectionMatrix();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);host.classList.toggle('s3Narrow',W<(o.narrow||620));touch();
+   }
+   // một ngón xoay ngang, hai ngón phóng, trang vẫn cuộn dọc được
+diff --git a/tn03/assets/talk.css b/tn03/assets/talk.css
+index cf27d7b..30c07f7 100644
+--- a/tn03/assets/talk.css
++++ b/tn03/assets/talk.css
+@@ -110,3 +110,5 @@ body:has(#stage.solo) #resumeDeck{right:calc(min(39vw,458px) + 25px)}
+  #slides .talkHead{padding-inline:6px;gap:3px}
+  #slides .talkHead button{padding:6px}
+ }
++/* Safari vẽ ô chọn theo kiểu riêng, chữ sáng trên nền trắng. Tự vẽ để màu nào cũng đọc được. */
++#slides #choosePage{-webkit-appearance:none;appearance:none;padding-right:27px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bfe0f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px}
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 85ab260..50f11ae 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -24,7 +24,8 @@
+  </div>
+  <a class="photo" href="../docs/bao-cao.pdf#page=4"><img src="../assets/photos/setup.webp" alt="Đai giữ cụm đo trên bụng nộm, dây cáp nối đến hộp hiển thị."><span>Ảnh thật · Xem Hình 2 ↗</span></a>
+ </section>
+-<p>Để xem đủ bảy bước, mở <a href="../?v=lung46#quy-trinh">phim thực hành dài 1 phút</a>. Nút <b>Tìm kiếm</b> trên thanh đầu trang nhận cả từ không dấu. Có thể nhấn <b>Ctrl + K</b> hoặc <b>⌘ + K</b> rồi gõ “tru bi”, “giai phau” hoặc “ho so”.</p>
++<p>Để xem đủ bảy bước, mở <a href="../?v=lung46#quy-trinh">phim thực hành dài 1 phút</a>. Nút <b>Tìm kiếm</b> trên thanh đầu trang nhận cả từ không dấu. Có thể nhấn <b>Ctrl + K</b> hoặc <b>⌘ + K</b> rồi gõ “gan”, “giắc 1” hoặc cả một câu hỏi.</p>
++<div class="namCho"><a href="../?xem=nhip#cau-tao"><b>Một nhịp ép</b><span>Chín bước, từ lúc hóc đến lúc dị vật bật ra.</span></a><a href="../?xem=sai#cau-tao"><b>Ép sai</b><span>Sáu lỗi, mỗi lỗi đặt cạnh một nhịp đúng.</span></a><a href="../?xem=m1#cau-tao"><b>Máy M1</b><span>14 bộ phận, xem từng phần chuyển động.</span></a><a href="../?xem=day#cau-tao"><b>Dò dây</b><span>32 sợi. Sợi nào hở, hình chỉ đúng sợi đó.</span></a><a href="../#theo-doi"><b>Theo dõi</b><span>Cắm USB là thấy lực hai bên trên hình.</span></a></div>
+ <div class="guideGrid">
+ <section id="phan-3">
+  <h2>M1 được thử và sửa như thế nào?</h2>
+@@ -127,7 +128,7 @@
+  <ol>
+   <li>Trên máy tính, đóng Serial Monitor rồi cắm cáp dữ liệu vào cổng USB-C UART/COM. Dùng Chrome hoặc Edge mở <a href="../#theo-doi">Theo dõi</a>.</li>
+   <li>Chọn <b>Kết nối USB</b> rồi chọn cổng <b>USB Single Serial</b>. Trang dùng sẵn 921600 baud, tự gọi M1 bản R57 và bật số đo. Máy chạy chương trình khác thì mở <b>Cách kết nối</b> để chọn tốc độ và định dạng.</li>
+-  <li>Gá lên nộm, bỏ tải, kiểm tra điểm không. Khi thấy nhãn USB trực tiếp và bộ đếm mẫu tăng, thử ép và nhả. Bấm <b>P</b> để chiếu. Một mũi tên thể hiện tổng lực. Hai mũi tên thể hiện hai kênh riêng.</li>
++  <li>Gá lên nộm, bỏ tải, kiểm tra điểm không. Khi thấy nhãn USB trực tiếp và bộ đếm mẫu tăng, thử ép và nhả. Mũi tên xanh dương là bên trái, xanh lá là bên phải. Hình thoi cam chạy về bên chịu lực nhiều hơn. Mỗi nhịp nhả tay xong được ghi số N ngay trên đỉnh đồ thị. Bấm <b>P</b> để chiếu.</li>
+   <li>Cuối phiên, bấm <b>Dừng phiên</b> rồi <b>Lưu CSV</b>. Các mã U01, U02… thuộc phiên USB. Các mã R01–R17 thuộc báo cáo.</li>
+  </ol>
+  <p>Trang đã được thử bằng cổng mô phỏng. Cần kiểm tra lại với bo M1 thật. Nếu nhận bản tin 11 cột cũ, xác nhận thứ tự và đơn vị trước khi dùng.</p>
+diff --git a/tn03/docs/reader.css b/tn03/docs/reader.css
+index 5317099..3392fca 100644
+--- a/tn03/docs/reader.css
++++ b/tn03/docs/reader.css
+@@ -124,3 +124,4 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px;font-si
+  h1,h2,h3,summary{break-after:avoid}
+  tr,li,figure,.finding,.intro{break-inside:avoid}
+ }
++.namCho{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin:24px 0 8px}.namCho a{display:block;padding:16px 18px;border:1px solid var(--rule);border-radius:14px;background:#fff;text-decoration:none;font-weight:400;font-size:15px;line-height:1.5;color:var(--ink)}.namCho b{display:block;margin-bottom:4px;font-size:17px;color:var(--teal)}.namCho a:hover{border-color:var(--teal);color:var(--deep);text-decoration:none}
