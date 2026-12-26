@@ -1,0 +1,257 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index 0a44a35..3d294ff 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -64,7 +64,7 @@ function gallery(idx,back=null){
+  modal('Ảnh thực tế · '+(photo+1)+' / '+photos.length,'<div class="photoframe"><img src="assets/photos/'+p.file+'" alt="'+p.title+'"></div><div class="gallerytext"><button data-do="prev" aria-label="Ảnh trước">'+icon('ChevronLeft')+'</button><div><h3>'+p.title+'</h3><p>'+p.note+'</p></div><button data-do="next" aria-label="Ảnh sau">'+icon('ChevronRight')+'</button></div><div class="row"><button class="link" '+(back===null?'data-do="close"':'data-part="'+back+'"')+'>'+icon('ArrowLeft')+'Quay lại</button>'+(p.source?'<a href="'+p.source+'" class="link" target="_blank" rel="noopener">Chú thích gốc ↗</a>':'')+'<a class="link" href="assets/photos/'+p.file+'" download>'+icon('Download')+'Tải ảnh</a></div>','wide')
+ }
+ function title(h,desc='',extra=''){
+- return '<div class="head"><div><h2>'+h+'</h2>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+extra+'</div>';
++ return '<div class="head"><div><h2'+(h.includes('<em>')?' role="heading" aria-level="1"':'')+'>'+h+'</h2>'+(desc?'<p>'+desc+'</p>':'')+'</div>'+extra+'</div>';
+ }
+ function button(name,label,ic,cl='small'){return '<button class="'+cl+'" data-do="'+name+'">'+icon(ic)+label+'</button>'}
+ function sourceTag(){return source?'<div class="status"><span>'+icon('FileSpreadsheet')+' Đang xem '+text(source)+' trên máy này</span>'+button('sample','Về bản gốc','RotateCcw')+'</div>':''}
+@@ -145,7 +145,7 @@ function mountReport(){
+ const duoButton='<button type="button" class="btn" data-duo aria-haspopup="dialog">'+icon('Activity')+'So sánh lực 3D</button>';
+ function results(){
+  const d=data,n=d.rows.length,s=d.stats,vi=v=>v.toLocaleString('vi-VN');
+- return sourceTag()+title('Kết quả '+n+' nhịp ép trên nộm','Đo ngày '+d.pressDate,'<div class="actions">'+duoButton+button('import','Nhập Excel','Upload')+button('csv','Xuất CSV','Download')+'</div>')+bangNhip()+
++ return sourceTag()+title('Kết quả '+n+' nhịp ép <em>trên nộm</em>','Đo ngày '+d.pressDate,'<div class="actions">'+duoButton+button('import','Nhập Excel','Upload')+button('csv','Xuất CSV','Download')+'</div>')+bangNhip()+
+  '<article class="panel explainer"><h3>So hai nhịp bất kỳ</h3><div id="compare"></div><details><summary>Cách tính và giới hạn</summary><ul class="nhipCach"><li>Tổng lực F = F₁ + F₂. Điểm đặt lực eₓ = '+vi(d.arm)+' × (F₂ − F₁) / F, tính từ giữa tấm. Số âm là lệch trái, số dương là lệch phải.</li><li>Đây là chỗ hợp lực của hai gối, chưa phải vị trí bàn tay.</li><li>Trong '+s.pairs+' cặp nhịp, '+s.near+' cặp chênh tổng lực không quá '+vi(Number(d.x.limit))+' N, và '+s.opp+' cặp trong số đó lệch về hai phía. Các cặp dùng chung nhịp nên đây chỉ là thống kê mô tả.</li><li>Bảng 6 làm tròn từng cột nên tổng có thể chênh 0,01 N.</li></ul></details></article>'+
+  '<section class="twocol more"><article class="panel"><h3>Wi-Fi có làm nhiễu số đo?</h3><p>Số lần lực bên phải tụt dưới '+fmt(d.threshold,1)+' N trong '+vi(d.duration)+' giây, khi không ai ép. Đo ngày '+d.wifiDate+'.</p>'+
+  d.wi.map((v,i)=>'<div class="barwi"><span>'+['Tắt','Tắt, trừ bì','Bật','Tắt lại'][i]+'</span><div><i style="width:'+v/Math.max(1,...d.wi)*100+'%"></i></div><b>'+v+'</b></div>').join('')+
+@@ -155,7 +155,7 @@ const when=s=>new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',da
+ function historyPage(){
+  let lines=HISTORY_TN03.map((m,i)=>'<article><time>'+m.date+'</time><div><h3>'+m.title+'</h3><p>'+m.text+'</p>'+(m.date==='22/12/2026'?'<a class="link" href="docs/tien-do-22-12.pdf">Báo cáo tiến độ ↗</a> · <a class="link" href="docs/chi-phi.html">Tra đơn hàng ↗</a>':i===4?'<button class="link" data-photo="0">Xem ảnh lắp thử '+icon('ArrowUpRight')+'</button>':'')+'</div></article>').join('');
+  let notes=appState.entries.map((o,i)=>'<article><time>'+o.date.split('-').reverse().join('/')+'</time><div><h3>'+text(o.title)+'</h3><p style="white-space:pre-wrap">'+text(o.body)+'</p><button data-edit="'+i+'" class="link">Chỉnh sửa</button></div></article>').join('');
+- return title('Hành trình nghiên cứu','Từ câu hỏi đầu tiên ngày 10/03 đến hồ sơ ngày 22/12/2026.','<a class="btn blue" href="docs/cap-nhat.html">Xem ảnh và minh chứng '+icon('ArrowRight')+'</a>')+
++ return title('Hành trình <em>nghiên cứu</em>','Từ câu hỏi đầu tiên ngày 10/03 đến hồ sơ ngày 22/12/2026.','<a class="btn blue" href="docs/cap-nhat.html">Xem ảnh và minh chứng '+icon('ArrowRight')+'</a>')+
+  '<div class="panel timeline">'+lines+'</div><details class="beginMore" '+(notes?'open':'')+'><summary>Ghi nhật ký trên máy này</summary>'+title('Ghi chép cá nhân','Ghi chép lưu trong trình duyệt này. Nhật ký nghiên cứu cần người hướng dẫn xác nhận định kỳ theo <a href="docs/the-le.html#khai-bao">Điều 14 và quy định chuyển tiếp</a>. Không nhập tên, thông tin cá nhân hay dữ liệu sức khỏe của người tham gia.',backupButtons())+(notes?button('add','Ghi nhật ký','Plus','btn blue'):'')+
+  (notes?'<div class="panel timeline">'+notes+'</div>':'<button class="panel empty" data-do="add">'+icon('NotebookPen')+'Ghi lại thử nghiệm tiếp theo</button>')+'</details>'
+ }
+@@ -190,7 +190,7 @@ function progress(){
+  });
+  const done=tasks.filter((_,i)=>appState.done[i]).length,total=tasks.length;
+  const formItems=forms.map((title,i)=>({title:'0'+(i+1)+' · '+title,deadline:''}));
+- return sourceTag()+title('Từ nghiên cứu đến dự thi','Nhật ký từ 10/03/2026. Lịch thi cấp tỉnh từ 08 đến 10/01/2027 theo Công văn 5455.','<a class="small" href="docs/cap-nhat.html">Hành trình qua ảnh '+icon('ArrowRight')+'</a>')+
++ return sourceTag()+title('Từ nghiên cứu <em>đến dự thi</em>','Nhật ký từ 10/03/2026. Lịch thi cấp tỉnh từ 08 đến 10/01/2027 theo Công văn 5455.','<a class="small" href="docs/cap-nhat.html">Hành trình qua ảnh '+icon('ArrowRight')+'</a>')+
+  '<div class="pastStrip"><a href="#nhat-ky"><b>Tháng 3–4</b>Thử hai cách đo</a><a href="#nhat-ky"><b>Tháng 5–10</b>Thiết kế khung và mạch</a><a href="docs/bc-tn03.pdf"><b>Tháng 11</b>Lắp máy lên nộm</a><a href="#du-lieu"><b>21/12/2026</b>Ghi 17 nhịp ép</a></div>'+
+  '<section class="projectCheck panel"><h2>Đang ở đâu?</h2><div class="projectStates"><div><h3>Đã có bản để xem</h3><p><a href="docs/bao-cao.pdf" target="_blank" rel="noopener">Báo cáo IIIa</a>, <a href="docs/minh-chung.html">bảng minh chứng</a>, <a href="docs/poster.pdf">poster</a>, <a href="#thuyet-trinh">14 slide</a>, <a href="luyen-tap.html">54 câu phản biện</a> và <a href="docs/tien-do-22-12.pdf" target="_blank" rel="noopener">báo cáo tiến độ 22/12</a>.</p></div><div><h3>Kết quả trên nộm</h3><p>M1 đã ghi <a href="#du-lieu">17 nhịp qua USB</a>. Cả 17 nhịp đều có cảnh báo cảm biến góc nên chưa dùng góc nghiêng để đánh giá thao tác.</p></div><div><h3>Cần làm tiếp</h3><p>Hiệu chuẩn hai gối bằng quả cân chuẩn, sửa đầu cắm cảm biến góc, và có người chấm độc lập khi đánh giá người tập.</p></div></div></section>'+
+  '<details class="beginMore"><summary>Phần phát triển thêm và việc cần kiểm chứng</summary><article class="panel tasks"><h3>Kiểm tra máy trên web</h3><p>Trạm kiểm tra đã chạy thử tình huống mất kết nối với dữ liệu mô phỏng. Khi dùng M1 thật, cần <a href="docs/ket-noi-m1.pdf">đối chiếu cổng và hai kênh đo</a>. Vùng tô trên 3D chỉ gợi ý nơi kiểm tra. Nếu mất tín hiệu USB, web chưa thể kết luận dây nào đứt hay bo nào hỏng.</p><h3>Hiệu chuẩn và đánh giá</h3><p>Kiểm tra đầu nối cảm biến góc và đặt tải đã biết lên hai gối đo. Dự án đã thử chạy một cây quyết định trên bo. Để đánh giá độ chính xác, cần thêm các lượt tập do người chấm độc lập đánh giá. <a href="docs/tien-do-22-12.pdf#page=3">Xem báo cáo trang 3</a>.</p><h3>Phương án Gen2</h3><p>Dự toán điện tử là 943.000 đ. Hồ sơ chưa ghi nhận đơn mua riêng cho Gen2. <a href="docs/chi-phi.html#gen2">Xem căn cứ chi phí</a>.</p></article></details>'+
+@@ -201,7 +201,7 @@ function progress(){
+ // Reuse the same film index, player and chapters as the project and slide deck.
+ function videoRoom(){
+  return `<section class="videoRoom" aria-labelledby="videoTitle">
+-  <div class="flowHead"><h1 id="videoTitle">Phòng video</h1><button data-do="gallery">${icon('Images')} Ảnh thực tế</button></div>
++  <div class="flowHead"><h1 id="videoTitle">Phòng <em>video</em></h1><button data-do="gallery">${icon('Images')} Ảnh thực tế</button></div>
+   <div class="filmFeature">
+     ${filmCover(0)}
+     <div class="keyTimes">
+@@ -303,7 +303,7 @@ function docs(){
+  const bars=[['Trái',r.f1],['Phải',r.f2]].map(([side,n])=>
+    '<div class="libBar"><span>'+side+'</span><i aria-hidden="true"><i style="width:'+100*n/r.total+'%"></i></i><b>'+fmt(n)+' N</b></div>').join('');
+  return '<section class="m1Library" aria-labelledby="libTitle">'+
+-  '<div class="libraryHeading"><h1 id="libTitle">Tài liệu dự án</h1><a href="docs/huong-dan.html">'+icon('BookOpen')+' Hướng dẫn xem M1</a></div>'+
++  '<div class="libraryHeading"><h1 id="libTitle">Tài liệu <em>dự án</em></h1><a href="docs/huong-dan.html">'+icon('BookOpen')+' Hướng dẫn xem M1</a></div>'+
+   '<div class="libRead"><div class="libMenu"><h2>Tìm trong tài liệu</h2>'+
+   '<div class="libSearch"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></svg>'+
+   '<input data-doc-search type="search" aria-label="Tìm trong tài liệu" placeholder="Tìm báo cáo, phim, linh kiện…" autocomplete="off" spellcheck="false">'+
+diff --git a/tn03/assets/clarity.css b/tn03/assets/clarity.css
+index f526ef3..a9ec227 100644
+--- a/tn03/assets/clarity.css
++++ b/tn03/assets/clarity.css
+@@ -26,7 +26,7 @@
+    color:var(--cl-link);font-size:12px;letter-spacing:.085em;line-height:1.5
+  }
+  .intro .eyebrow span{height:1px;background:var(--cl-link);position:relative}
+- .intro .eyebrow span:after,.milestones time:before,#view .head h2:before,.clipLabel small:before{
++ .intro .eyebrow span:after,.milestones time:before,.clipLabel small:before{
+    content:"";display:inline-block;height:6px;width:6px;background:currentColor;border-radius:50%;flex:none
+  }
+  .intro .eyebrow span:after{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+@@ -42,8 +42,10 @@
+  .intro .extras button,.intro .extras a{font-size:13px;font-weight:600;text-align:left;line-height:1.4;min-height:31px}
+  .intro .extras .icon{color:var(--cl-link)}
+  .intro .extras button:hover,.intro .extras a:hover{color:var(--cl-link);text-decoration:underline;text-underline-offset:4px}
+- #view>.head h2{display:flex;align-items:center;gap:10px;color:var(--cl-ink);line-height:1.35}
+- #view>.head h2:before{height:8px;width:8px;background:#008576;box-shadow:0 0 0 4px var(--cl-pale)}
++ /* Đầu trang nào cũng cùng cỡ, cùng chỗ với trang Cấu tạo, để đổi mục không bị nhảy. */
++ #view>.head h2,#view .videoRoom h1,#view .libraryHeading h1{font-size:clamp(28px,2.75vw,37px);line-height:1.16;letter-spacing:-.035em;color:var(--cl-ink);margin:0}
++ body:not(.kpOn) #hero[hidden]+#view{margin-top:22px}
++ #view>.head h2 em,#view .videoRoom h1 em,#view .libraryHeading h1 em{font-style:normal;color:var(--cl-link)}
+  #view>.head p{line-height:1.65;font-size:15px}
+  #view>.actions a.small{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  #view .panel,#view .record{border-color:var(--cl-stroke)}
+diff --git a/tn03/assets/directory.css b/tn03/assets/directory.css
+index 3424a30..5d69c5f 100644
+--- a/tn03/assets/directory.css
++++ b/tn03/assets/directory.css
+@@ -1,7 +1,7 @@
+ /* TN03 project directory */
+ #m1Directory{display:block;background:#eff2f5;color:#46515f;--hair:#cfd7df;border-top:1px solid var(--hair);font-size:13px;line-height:1.55;padding:0 0 max(22px,env(safe-area-inset-bottom))}
+ .beam #m1Directory{display:none}
+-#m1Directory .wrap{max-width:1120px}
++#m1Directory .wrap{max-width:1248px}
+ #m1Directory :is(a,button){display:inline-flex;align-items:center;gap:4px;padding:4px 0;line-height:1.55;color:inherit;font:inherit;text-align:left;justify-content:flex-start}
+ #m1Directory :is(a,button):is(:hover,:focus-visible){color:#00665d;text-decoration:underline;text-underline-offset:3px}
+ .directoryTitle,.directoryTitle a,.directoryAuthor,.directoryContact,#m1Directory .gkCredit{display:flex;align-items:center}
+diff --git a/tn03/assets/goals.js b/tn03/assets/goals.js
+index dd9e63a..efe200b 100644
+--- a/tn03/assets/goals.js
++++ b/tn03/assets/goals.js
+@@ -7,7 +7,7 @@
+  const wrap=(ask,answer,body,end='')=>'<section class="goal" aria-label="Điều cần nhớ"><div class="goalSay"><small>'+ask+'</small><strong>'+answer+'</strong>'+end+'</div>'+body+'</section>';
+  const steps=list=>'<ol class="goalSteps">'+list.map(([title,note,pic],i)=>'<li>'+(pic?'<img src="assets/photos/'+pic+'.webp" alt="" loading="lazy">':'')+'<b>'+(i+1)+'</b><span><strong>'+title+'</strong>'+note+'</span></li>').join('')+'</ol>';
+  const facts=list=>'<ul class="goalFacts">'+list.map(([big,note,tone=''])=>'<li class="'+tone+'"><strong>'+big+'</strong><span>'+note+'</span></li>').join('')+'</ul>';
+- const days=()=>Math.ceil((Date.parse('2027-01-08T07:00:00+07:00')-Date.now())/864e5);
++ const days=()=>Date.UTC(2027,0,8)/864e5-Math.floor((Date.now()+7*36e5)/864e5); // đếm theo ngày trên lịch Việt Nam
+  const pages={
+   2:()=>{
+    const n=data.rows.length,left=data.rows.filter(r=>r.e<0).length,right=data.rows.filter(r=>r.e>0).length,more=left>=right?['trái',left]:['phải',right],[a,b]=data.pair;
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index 783b009..23a115e 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -151,12 +151,14 @@
+     const on=v.only?v.only(n):n.only;if(on)a=on.includes(E.sel)?1:0;if(n.context&&E.mode==='apart'||v.tat&&v.tat(n,E.sel))a=0;if(E.mode==='bo'&&v.bo)[g,a]=v.bo(n,E.sel);n.want.g=g;n.want.a=a;}
+    S.touch();
+   }
++  // rest() cất hết các phần thêm vào. Phần nào vẫn đang cần thì phải cho hiện lại, kể cả khi độ mờ của nó không đổi
++  const mac=()=>{for(const n of E.vat.nodes)dress(n);};
+   E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z});S.user=false;};
+   const shifted=p=>({x:p.view.x+p.boom[0],y:p.view.y+p.boom[1],z:p.view.z+p.boom[2]});
+   E.focus=(set,at)=>{E.group=set;wish();if(at){S.go(at);S.setHome(at);}S.touch();};
+-  E.select=(i,fast)=>{E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();E.view(i,fast);S.touch();};
+-  E.setMode=m=>{if(m!==E.mode&&(m==='bo'||E.mode==='bo')){E.vat.rest();E.kit.off();E.untag();}E.mode=m;wish();E.view(E.sel);};
+-  E.setBad=b=>{E.bad=b;E.clock=reduce?E.clock:0;E.vat.rest();E.kit.off();E.untag();const p=E.vat.parts[E.sel];if(p&&p.viewBad)S.go(b?p.viewBad:p.view);S.touch();};
++  E.select=(i,fast)=>{E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();mac();E.view(i,fast);S.touch();};
++  E.setMode=m=>{if(m!==E.mode&&(m==='bo'||E.mode==='bo')){E.vat.rest();E.kit.off();E.untag();}E.mode=m;wish();mac();E.view(E.sel);};
++  E.setBad=b=>{E.bad=b;E.clock=reduce?E.clock:0;E.vat.rest();mac();E.kit.off();E.untag();const p=E.vat.parts[E.sel];if(p&&p.viewBad)S.go(b?p.viewBad:p.view);S.touch();};
+   // cỡ chữ và nút trên hình khi mở toàn màn hình
+   E.scale=k=>{E.k=k;for(const g of E.tags.values())g.w=0;for(const l of labels)l.width=0;if(E.vat)E.view(E.sel,true);S.touch();};
+   E.play=on=>{E.playing=on;S.touch();};E.turnSelf=on=>{E.spin=on;S.touch();};
+diff --git a/tn03/assets/library.css b/tn03/assets/library.css
+index 49c255b..adb885b 100644
+--- a/tn03/assets/library.css
++++ b/tn03/assets/library.css
+@@ -4,8 +4,6 @@
+  --library-deep:#0f3047;
+  --library-rule:#d5e2e9;
+  color:var(--library-deep);
+- margin-inline:auto;
+- max-width:1100px;
+ }
+ .libStart,.libRead{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(24px,3vw,46px)}
+ .libStart{align-items:center;background:#fff;border:1px solid var(--library-rule);border-radius:22px;overflow:hidden;padding:16px;box-shadow:0 7px 24px #183d6010}
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index 7b46b93..ced2676 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -83,9 +83,7 @@ body.m1Start .intro .firstLinks:has([data-use-m1]){display:flex;align-items:cent
+ .m1Start #view>.beginMore{margin-block:0}
+ .m1Start #view>.beginMore summary{line-height:1.55}
+ .m1Start .beginMore[open]{padding-bottom:26px!important}
+-.videoRoom,.m1Library{padding-top:12px}
+ .videoRoom .flowHead:first-child{margin:0 0 26px}
+-.videoRoom h1,.libraryHeading h1{font-size:clamp(29px,3.2vw,42px);margin:0;letter-spacing:-.045em}
+ .filmFeature{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(0,1fr);align-items:center;gap:clamp(22px,3.4vw,52px);margin-bottom:38px}
+ .filmFeature .coverArt{aspect-ratio:1.83}
+ .filmFeature .coverCopy{display:none}
+@@ -94,14 +92,13 @@ body.m1Start .intro .firstLinks:has([data-use-m1]){display:flex;align-items:cent
+ .keyTimes h2{font-size:clamp(20px,2vw,26px);margin:0 0 7px}
+ .keyTimes p{margin-bottom:15px;font-size:14px}
+ .keyTimes button{display:flex;align-items:center;gap:14px;text-align:left;font-size:15px;line-height:1.4;min-height:47px;width:100%;border-top:1px solid #d2e0e6;font-weight:500}
+-.keyTimes button span{color:#00665e;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
++.keyTimes button span{min-width:41px;color:#00665e;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
+ .keyTimes button .icon{width:14px;height:16px;flex:none;margin-left:auto;color:#00685f}
+ .keyTimes button:hover{color:#00685f;background:#e6f1f2}
+ .videoRoom .overviewFilms{grid-template-columns:1fr 1fr}
+ .videoRoom .flowHead h2{font-size:23px}
+ .roomLinks{border-bottom:0;padding-bottom:0}
+ .videoRoom .coverArt{aspect-ratio:2.35}
+-.libraryHeading{border-bottom:1px solid #d2dfe7;padding-bottom:22px;margin-bottom:28px}
+ .m1Library .libRead{margin-top:12px}
+ .libraryHeading a{font-size:14px}
+ .cinema .filmTabs button:only-child{display:none}
+@@ -141,7 +138,8 @@ body.m1Start .intro .firstLinks:has([data-use-m1]){display:flex;align-items:cent
+  .guideLinks{margin-top:24px;gap:12px;display:grid;grid-template-columns:1fr 1fr}
+  .guideLinks>*{justify-content:flex-start}
+  .guideLinks>*+*{border:0}
+- .roomLinks{display:grid;gap:16px}
++ .roomLinks{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}
++ #view>.head .actions [data-duo]{display:none}
+  .m1Start .projectResults{margin-top:25px}
+  .m1Start .readScope{font-size:13px;line-height:1.65}
+  .m1Start .beginMore>summary{font-size:15px}
+@@ -278,6 +276,6 @@ body:not(.inspecting):not(.beam) #stage:not(.large):not(.epActive):not(.solo) .t
+  body.m1Start:not(.beam) #hero #stage.loads:not(.large):not(.epActive){height:clamp(440px,60dvh,520px)}
+ }
+ /* Màn hình lớn, tivi, máy chiếu Full HD: mở rộng khung để hình và chữ to hơn */
+-@media(min-width:1700px){.wrap,body>header .bar{width:min(1500px,84vw)}#m1Directory .wrap{max-width:1340px}}
++@media(min-width:1700px){.wrap,body>header .bar{width:min(1500px,84vw)}#m1Directory .wrap{max-width:1500px}}
+ /* Không để một chữ rơi xuống dòng cuối */
+ .intro p,.kpCard p,.kpHoi dd,.kpStory p{text-wrap:pretty}
+diff --git a/tn03/assets/start.css b/tn03/assets/start.css
+index 0a1d4f4..c468cba 100644
+--- a/tn03/assets/start.css
++++ b/tn03/assets/start.css
+@@ -27,7 +27,7 @@
+ .beginMore>.method:first-of-type,.beginMore>.nomPanel,.beginMore>.readM1{margin-top:8px}
+ .readScope{font-size:14px;color:#385267;line-height:1.7;margin:22px auto 0}
+ .readScope a{font-weight:600;color:#00675f;margin-right:8px}
+-.pastStrip{flex-wrap:wrap;margin:20px 0;background:#fff;border:1px solid var(--cl-stroke);border-radius:18px}
++.pastStrip{align-items:flex-start;flex-wrap:wrap;margin:20px 0;background:#fff;border:1px solid var(--cl-stroke);border-radius:18px}
+ .pastStrip a{flex:1 1 22%;padding:20px;font-size:14px;color:#374f66}
+ .pastStrip b{display:block;color:#00675f;font-size:15px;margin-bottom:5px}
+ .pastStrip a:hover{background:#edf9f6}
+@@ -66,11 +66,9 @@
+ .watchHeader h2 a{display:inline-flex;gap:8px;align-items:center;color:inherit}
+ .watchHeader h2 a:hover{color:var(--cl-link)}
+ .watchHeader h2 a .icon{width:18px;height:18px}
+-.videoRoom{max-width:1080px;margin:auto}
+ .videoBack{display:inline-flex;gap:7px;align-items:center;color:var(--cl-link);font-size:14px;font-weight:600}
+ .videoBack .icon{width:17px}
+ .videoRoom .watchHeader{margin:18px 0 8px}
+-.videoRoom h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em}
+ .videoRoom p{font-size:15px;color:var(--cl-copy)}
+ .videoRoom .clipGrid{margin:24px 0}
+ .videoPractice{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;border-top:1px solid var(--cl-stroke);padding-top:23px}
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index 76e8e24..0533883 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -21,9 +21,9 @@
+  <h1>Hồ sơ dự thi M1</h1>
+  <p>Vật lý kỹ thuật · Dự án cá nhân theo bảng tra cứu TN03. Đơn vị dự thi cần xác nhận với bản đăng ký.</p>
+  <a href="#ho-so" class="go">Kiểm tra hồ sơ &nbsp; ↓</a> <a class="jump" href="#tieu-chi">20 tiêu chí chấm</a></div>
+- <aside><span>Đơn vị dự thi nộp trước</span><time datetime="2026-12-24T17:00:00+07:00">17:00 · 24/12/2026</time>
+- <span>Giờ Việt Nam · Nhận từ 20/12</span><hr>
+- <b>Thi cấp tỉnh &nbsp; 08–10/01/2027</b>
++ <aside><span>Thi cấp tỉnh</span><time datetime="2027-01-08">08–10/01/2027</time>
++ <span>Địa điểm chờ Sở thông báo</span><hr>
++ <b>Hạn nộp hồ sơ đã qua: <time datetime="2026-12-24T17:00:00+07:00" style="all:unset;white-space:nowrap">17:00 ngày 24/12/2026</time></b>
+  <a href="quy-dinh/cv-5455.pdf#page=1">Công văn 5455 · trang 1 ↗</a></aside>
+ </section>
+ <div class="jumpbar" aria-label="Mục lục" role="navigation">
+@@ -31,7 +31,7 @@
+ </div>
+ <section id="doi-chieu">
+  <div class="caption">Đối chiếu ngày 23/12/2026</div>
+- <h2>Ba việc cần làm rõ trước khi gửi</h2>
++ <h2>Ba việc cần làm rõ trước ngày thi</h2>
+  <div class="topThree">
+  <article><span>01 &nbsp; SỐ LIỆU</span><h3>17 nhịp ép trên nộm</h3><p>Bản IIIb cũ ghi 17 người, 6 tệp và 347.253 dòng. Ở Hình 6 của IIIa, đánh giá người học mới là kế hoạch. Tạm để riêng các thông tin về người tham gia cho đến khi có hồ sơ gốc.</p><a href="bao-cao.pdf#page=7">Xem IIIa trang 7 ↗</a></article>
+  <article><span>02 &nbsp; MINH CHỨNG</span><h3>Ai đã làm việc gì?</h3><p>Đối chiếu bản duyệt, nhật ký từng tháng, tệp đo và phần việc của học sinh. Kê rõ người hỗ trợ, công cụ số và AI đã dùng cho web, mô phỏng, phim và poster.</p><a href="#khai-bao">Rà phần hỗ trợ ↓</a></article>
+diff --git a/tn03/luyen-tap.html b/tn03/luyen-tap.html
+index a3cbdab..a511023 100644
+--- a/tn03/luyen-tap.html
++++ b/tn03/luyen-tap.html
+@@ -7,7 +7,7 @@
+ <title>TN03 · Luyện trả lời phản biện</title>
+ <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/trang.css?v=gp2">
+ <style>
+-.lDau{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding:28px 0 18px}.lDau h1{font-size:clamp(26px,3vw,38px)}.lDau em{font-style:normal;color:var(--blue)}
++.lDau{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;flex-wrap:wrap;padding:28px 0 18px}.lDau h1{font-size:clamp(28px,2.75vw,37px);letter-spacing:-.035em}.lDau em{font-style:normal;color:var(--blue)}
+ .who{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:15px;background:#fff}
+ .who button{display:flex;align-items:baseline;gap:7px;min-height:44px;padding:8px 16px;border:0;border-radius:11px;background:none;font-weight:600;font-size:15.5px;white-space:nowrap}.who span{font-size:13.5px;font-weight:500;color:var(--mute)}.who button:hover{background:#eef6f5}
+ .who [aria-pressed=true]{background:var(--blue);color:#fff}.who [aria-pressed=true] span{color:#cdece7}
