@@ -1,0 +1,89 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 77cd7e4..5d41409 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -389,23 +389,39 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+   const NONE={};
+   const natural=[
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
++    // Khó thở vì nguyên nhân khác thì không ép bụng, kể cả trẻ em.
++    [/./,'khacnguyen',r=>(/đuối nước|chết đuối|sặc nước.*(bơi|hồ|biển|sông|suối|ao)|(xốc|dốc) nước|hen (suyễn|phế quản)|cơn hen|dị ứng|phản vệ|đau tim|nhồi máu|đột quỵ|co giật|động kinh|ngộ độc|ngạt (khói|khí)/i.test(r)||/\b(duoi nuoc|chet duoi|hen suyen|di ung|dau tim|dot quy|co giat|ngo doc)\b/i.test(r))&&!/m1|máy|nộm/i.test(r)],
+     // Trẻ em và người có thai xét trước hết: trẻ dưới 1 tuổi tuyệt đối không ép bụng. Không rõ tuổi thì trả lời cả hai trường hợp.
+     [/./,(q,raw)=>{
+-      const r=String(raw);
+-      if(!/hóc|sặc|nghẹn|ép|vỗ|nuốt|cứu/i.test(r)||/nộm|m1|máy|bài tập|nghiên cứu|con (người|số|dấu|vật|đường)/i.test(r))return null;
+-      if(/(^|\s)(bầu|thai|thai phụ|sản phụ)(?=[\s?.,]|$)/i.test(r))return {...byid.y6,answer:'Có thai tháng cuối thì ép ngực thay cho ép bụng. Gọi 115, vỗ lưng 5 cái rồi ép ngực 5 cái, lặp lại. Còn ho được thì để người đó ho tiếp. Bất tỉnh thì ép tim.'};
+-      if(!/(^|\s)(trẻ|bé|cháu|con|sơ sinh|nhũ nhi)(?=[\s?.,]|$)/i.test(r))return null;
+-      if(/nuốt/i.test(r)&&!/hóc|nghẹn|không (ho|nói|thở)/i.test(r))return byid.nuotvat;
+-      const be={...byid.y6,answer:'Trẻ dưới 1 tuổi: không ép bụng. Gọi 115, vỗ lưng 5 cái rồi ấn ngực 5 cái, lặp lại tới khi dị vật ra. Trẻ lịm đi thì ép tim.'};
+-      if(/dưới (1|một|12|mười hai) (tuổi|tháng)|sơ sinh|nhũ nhi|mới (sinh|đẻ)|em bé/i.test(r))return be;
+-      const chu={một:1,hai:2,ba:3,bốn:4,năm:5,sáu:6,bảy:7,tám:8,chín:9,mười:10},so=x=>Number(x)||chu[x.toLowerCase()]||0;
+-      const D='(\\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)',tuoi=r.match(new RegExp(D+' ?tuổi','i')),thang=r.match(new RegExp(D+' ?tháng','i'));
+-      if(!tuoi&&thang)return so(thang[1])>=12?byid.trelon:be;
+-      return tuoi||/hóc|sặc|nghẹn/i.test(r)?byid.trelon:null;
++      // Sơ cứu cho trẻ em, người có thai, người bụng quá lớn: xét trước mọi luật khác vì ép nhầm bụng có thể gây hại.
++      const r=String(raw).normalize('NFC').toLowerCase();
++      const p=r.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
++      const goTron=r.split(/[^\p{L}\d]+/u).filter(Boolean).map(w=>/[^\x00-\x7f]/.test(w)?'-':w).join(' '); // chỉ giữ chữ gõ không dấu
++      const co=(dau,tron)=>dau.test(r)||tron.test(goTron);
++      if(!co(/hóc|sặc|nghẹn|ép|vỗ|nuốt|cứu/,/\b(hoc|sac|nghen|ep|vo lung|nuot|cuu)\b/)||co(/(^|\s)máy(?=[\s?.,!]|$)/,/\bmay(?! ?(thang|tuoi))\b/)||/\b(nom|m1|bai tap|nghien cuu|con (nguoi|so|dau|vat|duong))\b/.test(p))return null;
++      const hoc=co(/hóc|sặc|nghẹn/,/\b(hoc|sac|nghen)\b/),ngucThayBung='ép ngực thay cho ép bụng. Gọi 115, vỗ lưng 5 cái rồi ép ngực 5 cái, lặp lại. Còn ho được thì để người đó ho tiếp. Bất tỉnh thì ép tim.';
++      if(co(/(^|\s)(bầu|thai|sản phụ)(?=[\s?.,!]|$)/,/\b(bau|mang thai|co thai|thai phu|san phu)\b/))return {...byid.y6,answer:'Có thai tháng cuối thì '+ngucThayBung};
++      const chu={mot:1,hai:2,ba:3,bon:4,tu:4,nam:5,lam:5,sau:6,bay:7,tam:8,chin:9},so=s=>{const [a,b]=s.split('muoi').map(x=>chu[x.trim()]||0);return /\d/.test(s)?+s:s.includes('muoi')?(a||1)*10+b:a};
++      const N='((?:(?:hai|ba|bon|nam|sau|bay|tam|chin) )?muoi(?: (?:mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin))?|\\d+|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin)',tim=k=>{const m=p.match(new RegExp('\\b(?:(\\d+) (?:den |toi |hay |hoac )?)?'+N+' ?'+k+'\\b'));return m?Math.min(so(m[2]),m[1]?+m[1]:99):null};
++      const tuoi=tim('tuoi'),thang=tim('thang');
++      const mayTuoi=/\b(may|bao nhieu) (tuoi|thang)\b/.test(p)&&/\bep bung\b/.test(p);
++      const tre=mayTuoi||co(/(^|\s)(trẻ|bé|cháu|con|nhóc|đứa nhỏ|em nhỏ|sơ sinh|nhũ nhi|mẫu giáo|mầm non)(?=[\s?.,!]|$)/,/\b(tre|be|chau|con|nhoc|dua nho|em nho|so sinh|nhu nhi|mau giao|mam non)\b/);
++      if(!tre&&!(hoc&&(thang!==null||tuoi!==null&&tuoi<16))){
++        return hoc&&co(/béo|mập|bụng (to|bự)/,/\b(beo|map|bung (to|bu))\b/)||/\b(khong|ko) (om|vong) (duoc|het|vua|qua|noi|xue)\b/.test(p)?{...byid.y6,answer:'Ôm không vòng qua bụng được thì '+ngucThayBung}:null;
++      }
++      if(tuoi>=16)return hoc?byid.hocthat:null;
++      if(/\bnuot\b/.test(p)&&!hoc&&!/\bkhong (ho|noi|tho)\b/.test(p))return byid.nuotvat;
++      const be={...byid.y6,answer:'Trẻ dưới 1 tuổi: không ép bụng. Còn khóc, còn ho được thì để bé ho tiếp. Nếu không thì gọi 115, vỗ lưng 5 cái rồi ấn ngực 5 cái, lặp lại tới khi dị vật ra. Bé lịm đi thì ép tim.'};
++      if(/\b(duoi|chua|gan|sap|nho hon)( \w+){0,2} (1|mot|12|muoi hai) ?(tuoi|thang)\b|\b(tuan|ngay) tuoi\b/.test(p)||tuoi===0)return be;
++      if(tuoi===null&&(thang!==null?thang<12:/\b(so sinh|nhu nhi|moi (sinh|de)|em be|nua tuoi|con bu|dang bu|bu (me|binh)|thoi noi|day thang|tap bo|(moi|vua|chua) biet (bo|lat|ngoi)|chua biet di|chua moc rang|\d+ tuan)\b/.test(p)))return be;
++      if(!hoc&&/\bep tim\b/.test(p))return null;
++      return tuoi!==null||thang!==null||hoc||co(/ép bụng|vỗ lưng|cứu/,/\b(ep bung|vo lung|cuu)\b/)?byid.trelon:null;
+     }],
+     [/./,'nuotvat',r=>/nuốt (phải |nhầm |trúng )?.*(xu|pin|nam châm|đồ chơi|viên bi|tăm|đinh|kim)(?=[\s?.,]|$)/i.test(r)&&!/hóc|không (ho|nói|thở)/i.test(r)],
+     [/./,'saukhi',r=>/(dị vật|đồ ăn|miếng .*) (đã )?(ra|bật ra|văng ra) (rồi|xong)|(hết|khỏi) hóc (rồi )?.*(làm|sao|gì)|sau khi (dị vật )?(bật )?ra/i.test(r)&&!/m1|máy|nộm|phim|khám|viện/i.test(r)],
+     [/./,'taptren',r=>/(tập|đeo|gắn|thử)\s.*(lên|trên|với|cho) (người|bạn|em|nhau)(?=[\s?.,]|$)/i.test(r)&&!/đã|chưa|người lớn|nộm/i.test(r)],
++    [/./,'dayho',r=>/(cắm|nối|đấu) (nhầm |sai |lộn )?dây|dây.*(cắm|nối|đấu)? ?(nhầm|sai|lộn) (chỗ|chân|cổng|vị trí)/i.test(r)&&/báo|biết|phát hiện|nhận ra/i.test(r)],
++    [/./,'y2',r=>/(máy|m1)\s.*(biết|báo|nhận ra|phát hiện)\s.*(xương|sườn|mũi ức|đặt tay|tay đặt|(sai|đúng) (chỗ|vị trí))/i.test(r)&&!/dây|cảm biến|gối|lệch|gắn/i.test(r)],
+     [/./,'datcao',r=>/ép (ngay |lên |vào |đúng |trúng )*(mũi ức|xương ức|mỏm|xương sườn|bờ sườn)/i.test(r)],
+     [/./,'hocthat',r=>/(gục|quỵ|lịm)(?=[\s?.,]|$)|(ông|bà|cụ|người (già|cao tuổi|lớn))\s.*(hóc|sặc|nghẹn)/i.test(r)&&!/m1|máy|nộm|một mình/i.test(r)],
+     [/./,(q,raw)=>wires(raw)],
+@@ -471,6 +487,8 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'m16',r=>/lặp lại (được )?(không|chưa|ra sao|thế nào)|độ lặp lại/i.test(r)],
+     [/./,'sododay',r=>/sơ đồ (dây|chân|mạch|nối)|bảng dây|dây (màu )?(gì|nào) nối/i.test(r)],
+     [/./,'y6',r=>/em b[eé]|sơ sinh|nhũ nhi/i.test(r)],
++    [/./,'y4',r=>/ép (bụng )?(cần |phải |nên |tốn )*(bao nhiêu|mấy) (lực|cân|kg|ký|n|niutơn|newton)(?=[\s?.,]|$)|(ép|lực) (bụng )?(phải |nên )?(mạnh|nhẹ) (bao nhiêu|cỡ nào|chừng nào|tới đâu|đến đâu)/i.test(r)&&!/m1|máy|nhịp|r\d/i.test(r)],
++    [/./,'huongdan',r=>/(vì sao|tại sao|sao (lại|phải)|có nên|cần gì).*vỗ lưng|vỗ lưng.*(tụt|sâu|trước|lỗi thời|có đúng|có cần)/i.test(r)&&!/m1|máy|nộm/i.test(r)],
+     [/./,'xuongca',r=>/xương cá|hóc xương/i.test(r)],
+     [/./,'hocthat',r=>/ngất|xỉu|tím tái|bất tỉnh|ngừng thở|ép tim|ấn tim|hồi sinh tim|(ép|vỗ)( bụng| lưng)? (mấy|bao nhiêu) (lần|cái|phát)|không (ho|nói|thở) (được|nổi).*(làm gì|làm sao|xử)/i.test(r)&&!/nhịp|m1|máy/i.test(r)],
+     [/./,'y5',r=>/(gan|lách|dạ dày|ruột|động mạch|nội tạng|xương sườn).*(bị sao|bị gì|vỡ|rách|dập|gãy|tổn thương|nguy)/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index b525c2f..4ee5260 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -220,7 +220,7 @@
+   ['Kiểm chứng',['hanche','saiso','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+   ['Sử dụng',[...Array.from({length:14},(_,i)=>'u'+(i+1)),'luudau','manguon'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','nhipep','huongdan','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+   ['Cơ khí hỏi',['dayho','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 30c2b2a..7d27ff6 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -915,6 +915,7 @@ window.M1_EXTRA.push(...[
+  {"id": "khongep", "q": "Khi nào thì không ép bụng?", "keys": ["khi nào không ép bụng", "còn ho được", "lúc nào không nên ép"], "answer": "Còn ho, nói hoặc thở được thì chưa ép, bảo họ ho tiếp. Trẻ dưới 1 tuổi thì vỗ lưng và ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực. Đã bất tỉnh thì ép tim.", "why": "Không ho, không nói được thì gọi 115 ngay. Người đã được ép bụng nên đi khám.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "y6", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "saukhi", "q": "Dị vật ra rồi thì làm gì tiếp?", "keys": ["dị vật ra rồi", "hết hóc rồi", "sau khi hết hóc"], "answer": "Cho người đó ngồi nghỉ, xem đã thở và nói bình thường chưa. Đã được ép bụng thì nên đi khám. Còn ho kéo dài, khó nuốt hoặc thấy vướng ở họng thì phải đi khám ngay.", "why": "Ép bụng có thể làm tổn thương bên trong mà lúc đầu chưa thấy rõ.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["y5", "hocthat", "khongep"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "taptren", "q": "Tập ép bụng lên bạn hay đeo M1 lên người được không?", "keys": ["tập ép lên bạn", "đeo m1 lên người", "thử ép trên người"], "answer": "Không. Ép thật lên người khỏe có thể làm tổn thương nội tạng. Chỉ ép thật trên nộm, và M1 chỉ gắn lên nộm.", "why": "Với bạn cùng tập, chỉ luyện cách đứng, chỗ đặt tay và gọi 115, không ép.", "refs": [["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"], ["Tổng quan 37 ca biến chứng, 2022", "https://doi.org/10.5847/wjem.j.1920-8642.2022.038"]], "next": ["y5", "nomnao", "limits"], "source": ["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"]},
++ {"id": "khacnguyen", "q": "Đuối nước, hen hay dị ứng khó thở có ép bụng không?", "keys": ["đuối nước", "chết đuối", "hen suyễn"], "answer": "Không. Ép bụng chỉ để đẩy dị vật đang bịt đường thở. Đuối nước, hen, dị ứng khó thở hay đau ngực thì gọi 115 ngay. Không còn thở thì hồi sinh tim phổi. Người đuối nước cần thổi ngạt sớm.", "why": "Ép bụng không đưa được nước ra khỏi phổi người đuối nước mà còn làm chậm việc thổi ngạt.", "refs": [["Wilderness Medical Society, 2024", "https://wms.imiscloud.com/magazine/1503/2024-Drowning-Summary/default.aspx"], ["Hội Chữ thập đỏ Mỹ, hội đồng khoa học", "https://www.redcross.org/content/dam/redcross/Health-Safety-Services/scientific-advisory-council/Scientific%20Advisory%20Council%20ADVISORY%20-%20Drowning%20and%20Abdominal%20Thrusts.pdf"]], "next": ["hocthat", "khongep", "trelon"], "source": ["Wilderness Medical Society, 2024", "https://wms.imiscloud.com/magazine/1503/2024-Drowning-Summary/default.aspx"]},
+  {"id": "nuotvat", "q": "Nuốt phải đồng xu, pin cúc áo mà vẫn thở được thì sao?", "keys": ["nuốt đồng xu", "nuốt pin", "nuốt nam châm"], "answer": "Còn thở, nói và ho được thì không ép bụng. Đưa đi bệnh viện khám, không gây nôn. Pin cúc áo hoặc nam châm thì đi cấp cứu ngay, đừng chờ có triệu chứng.", "why": "Pin và nam châm có thể gây hại nặng bên trong dù lúc đầu chưa thấy gì. Nếu không ho, không nói, không thở được thì xử trí như người bị hóc.", "refs": [["Healthdirect Australia", "https://www.healthdirect.gov.au/swallowed-object-treatments"], ["Bệnh viện Great Ormond Street, NHS", "https://www.gosh.nhs.uk/conditions-and-treatments/conditions-we-treat/button-batteries-using-them-safely/"]], "next": ["hocthat", "trelon", "xuongca"], "source": ["Healthdirect Australia", "https://www.healthdirect.gov.au/swallowed-object-treatments"]},
+  {"id": "haigi", "q": "Vì sao cần biết lực lệch trái hay phải?", "keys": ["ép lệch có hại gì", "lệch có nguy hiểm không", "cần biết bên lệch"], "answer": "Lực dồn về một bên thì tay dễ đè lên bờ sườn, gan hoặc lách, và phần đẩy lên phổi yếu đi. Nhìn số hai bên, người tập biết cần đưa nắm tay về giữa bụng.", "why": "Đây là lý do về cơ học và giải phẫu. Hồ sơ chưa có nghiên cứu cho biết lệch bao nhiêu milimét thì có hại.", "refs": [["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"], ["Kết quả 17 nhịp", "#du-lieu"]], "next": ["vung78", "lechben", "y5"], "source": ["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"]},
+  {"id": "mohinh", "q": "Hình cơ thể 3D lấy từ đâu, có đúng tỉ lệ không?", "keys": ["nguồn hình 3d", "hình giải phẫu lấy ở đâu", "bodyparts3d"], "answer": "Cơ quan, xương và mạch máu lấy từ BodyParts3D, bộ dữ liệu cơ thể người trưởng thành do Nhật Bản công bố. Vị trí đã so với atlas Netter. Mức di chuyển khi ép là minh họa, không phải số đo.", "why": "Dự án có làm mượt, tô màu và vẽ thêm vài phần nhỏ như niêm mạc, mỡ, mạc treo ruột. Danh sách chỗ đã sửa nằm ở trang nguồn.", "refs": [["Nguồn và phần đã sửa", "docs/tai-lieu-tham-khao.html#co-the-3d"], ["Xem cơ thể 3D", "?xem=nguoi#cau-tao"]], "next": ["gphoanh", "gpphoi", "limits"], "source": ["Nguồn và phần đã sửa", "docs/tai-lieu-tham-khao.html#co-the-3d"]},
