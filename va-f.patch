@@ -1,0 +1,430 @@
+diff --git a/tn03/assets/fault-ui.css b/tn03/assets/fault-ui.css
+index 14571e8..6a47517 100644
+--- a/tn03/assets/fault-ui.css
++++ b/tn03/assets/fault-ui.css
+@@ -239,3 +239,15 @@
+ }
+ 
+ .fdStrand{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:16px;border-radius:11px;background:#006e64;color:#fff!important;font-weight:600;text-decoration:none}.fdStrand:hover{background:#00574f}.fdStrand svg{width:18px;height:18px}
++/* Cửa sổ thấp của máy tính xách tay: gom phần đầu lại để thấy ngay hình 3D và chỗ lỗi */
++@media(min-width:871px) and (max-height:780px){
++ #faultDesk{padding-top:14px}
++ .fdTop{margin-bottom:12px}.fdTop>div:first-child{display:flex;align-items:center;gap:20px}.fdTop h1{margin:0;font-size:30px}
++ #faultDesk .fdTop button[data-fd=close]{min-height:41px;padding:6px 14px 6px 10px;border:1px solid #d3dfea;border-radius:11px;background:#fff}
++ #fd-scan,#fd-demo{padding:9px 14px}#fd-scan,#fd-demo,#fd-events,#fd-strip,#fd-break{margin-bottom:12px}
++ #fd-strip li{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 8px;padding:8px 13px 9px}#fd-strip li b{grid-row:2;grid-column:1/3}#fd-strip li small{grid-row:1;grid-column:2}
++ .fdTitle{padding:10px 18px}.fdKey{padding-top:6px}.fdTools{padding:9px 18px}
++ #fd-info{padding:18px 22px;gap:12px}
++ .fdGrid:has(.fdPath) #fd-canvas{height:clamp(300px,100dvh - 400px,430px)}
++}
++@media(min-width:1261px) and (max-height:780px){#fd-demo{flex-wrap:nowrap}#fd-demo>.fdRow{flex:none;gap:8px}#fd-demo .fdRow button{padding-inline:12px}#fd-demo select{max-width:176px}#fd-demo strong{font-size:12.5px;line-height:1.35;text-align:right}}
+diff --git a/tn03/assets/fault-view.js b/tn03/assets/fault-view.js
+index 836ed06..1664532 100644
+--- a/tn03/assets/fault-view.js
++++ b/tn03/assets/fault-view.js
+@@ -433,11 +433,13 @@ window.M1FaultView=function(host){
+  function on(type,fn){canvas.addEventListener(type,fn,{signal:listeners.signal,passive:false})}
+  try{
+    renderer.outputColorSpace=T.SRGBColorSpace;
+-   if(T.RoomEnvironment){
++   const anhSang=()=>{
++     if(!T.RoomEnvironment)return;
+      const pm=new T.PMREMGenerator(renderer),room=new T.RoomEnvironment();
+      env=pm.fromScene(room,.036);scene.environment=env.texture;
+      pm.dispose();room.dispose?.();
+-   }
++   };
++   anhSang();
+    scene.add(new T.HemisphereLight(0xc1e3ff,0x636989,.93));
+    for(const [color,intensity,x,y,z] of [[0xffeed7,2.4,-125,245,120],[0x3abaff,3.7,120,85,-145],[0xffac58,1.4,-110,25,-160],[0x628fff,1.4,38,-135,62]]){
+      const light=new T.DirectionalLight(color,intensity);
+@@ -477,7 +479,7 @@ window.M1FaultView=function(host){
+        '+':()=>zoom(1.2),'=':()=>zoom(1.2),'-':()=>zoom(1/1.2),Home:reset}[e.key];
+      if(fn){e.preventDefault();fn()}
+    });
+-   on('webglcontextrestored',schedule);
++   on('webglcontextrestored',()=>{anhSang();schedule()});
+    observer=new ResizeObserver(resize);observer.observe(host);resize();show();
+    return {show,path,reset,zoom,setLabels,destroy};
+  }catch(error){destroy();console.warn('M1 3D',error);return null}
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 2e7edf3..0673f35 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -5,7 +5,7 @@
+ .kpHead{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:0 0 18px}
+ .kpHead .kpTitle{margin:0;font-size:clamp(28px,2.75vw,37px);line-height:1.16;font-weight:700;letter-spacing:-.035em;color:var(--i)}.kpHead .kpTitle em{font-style:normal;color:#00685f}
+ .kpTabs{display:flex;gap:4px;margin-left:auto;padding:4px;border:1px solid var(--l);border-radius:13px;background:#fff}.kpTabs button{min-height:40px;padding:7px 18px;border:0;border-radius:10px;background:none;font-weight:600;font-size:15px;color:#3b4d68;box-shadow:none}.kpTabs button:hover{color:var(--t)}.kpTabs button[aria-pressed=true]{background:var(--t);color:#fff}
+-.kpBody{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:18px;height:clamp(500px,100dvh - 196px,690px)}
++.kpBody{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:18px;height:clamp(400px,100dvh - 172px,690px)}
+ .kpStage{position:relative;overflow:hidden;min-width:0;border:0;border-radius:23px;touch-action:none;background:radial-gradient(at 50% 42%,#33536a,#152c43 54%,#081526 98%);box-shadow:0 16px 39px -24px #0b254972;color:#f0f6ff}
+ .kpStage:before{content:"";position:absolute;inset:0;background:radial-gradient(#bae6ff5c .8px,transparent .9px) 0 0/21px 21px;-webkit-mask-image:radial-gradient(ellipse,#0006 15%,transparent 79%);mask-image:radial-gradient(ellipse,#0006 15%,transparent 79%);pointer-events:none}
+ .kpStage .s3Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;outline-offset:-4px}.kpStage.s3Grab .s3Canvas{cursor:grabbing}.kpStage .s3Lines,.kpStage .s3Labels{display:none}
+@@ -18,6 +18,7 @@
+ .kpLay{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.kpApp .kpLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;stroke-width:1}.kpLines path{fill:none;stroke:#bbd8f6;stroke-width:1;opacity:.5}.kpLines circle{fill:#b9f7f9}
+ .kpApp .kpName{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;box-shadow:none;padding:6px 0;min-height:0;font-weight:600;font-size:15px;line-height:1.2;color:#eef6ff;white-space:nowrap;will-change:transform}.kpApp .kpName:hover,.kpApp .kpName.on{color:#6cf1eb}
+ .kpTag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:10px;background:#0c1c32eb;border:1px solid var(--r);color:#f4faff;font-weight:600;font-size:15.5px;line-height:1.3;white-space:nowrap;will-change:transform}.kpTag b{font-weight:700;font-variant-numeric:tabular-nums}.kpTag small{font-size:13px;font-weight:500;color:#b7cbe0}.kpTag[data-tone=ok]{color:#8ff5cf;border-color:#3fdca46b}.kpTag[data-tone=bad]{color:#ffb9b1;border-color:#ff7a6c80}
++.s3Mat:after{content:"Đang khôi phục hình 3D…";position:absolute;inset:0;z-index:7;display:grid;place-items:center;font-weight:600;font-size:16px;color:#cfe3f2}
+ .kpLoad{position:absolute;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:16px;color:#cfe3f2;font-weight:500;font-size:15px;background:inherit;border-radius:inherit;transition:opacity .45s}.kpLoad img{max-width:78%;max-height:74%;object-fit:contain;opacity:.55}.kpLoad i{width:130px;height:3px;border-radius:2px;background:linear-gradient(90deg,#6cf1eb 40%,#ffffff24 0) 0/250% 100%;animation:kpRun 1.3s linear infinite}.kpLoad.off{opacity:0;pointer-events:none}.kpLoad.off i{animation:none}@keyframes kpRun{from{background-position:120% 0}to{background-position:-30% 0}}
+ .kpCard{min-height:0;overflow:auto;display:flex;flex-direction:column;padding:22px;border:1px solid var(--l);border-radius:23px;background:#fff;scrollbar-width:thin}
+ .kpCard h2{margin:18px 0 0;font-size:29px;line-height:1.16;font-weight:700;letter-spacing:-.03em;color:var(--i)}.kpCard p{margin:0;max-width:none}.kpCard .kpCau{margin-top:0;font-size:17.5px;line-height:1.5;color:#364862}.kpCard h2~.kpCau{margin-top:9px}
+@@ -88,3 +89,60 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ @media(max-width:860px){.coHai .kpTag{padding:3px 8px;border-radius:8px;font-size:12.5px}.kpHai section{padding:62px 6px 9px}.kpApp .kpHai h3{font-size:15px;padding:5px 11px}.kpHai section>div{padding:7px 10px 10px;border-radius:12px}.kpHai p{font-size:12.5px;gap:4px;flex-wrap:wrap}.kpHai b{font-size:20px}.kpHai small{width:100%;margin:1px 0 0;font-size:12.5px}.kpThanh{height:9px;margin-top:6px}}
+ .kpRong .kpHai h3,.kpRong .kpHai section>div{zoom:var(--z)}.kpRong .kpHai section{padding-top:calc(72px*var(--z))}
+ .kpApp .kpVeSlide{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;margin-right:18px;padding:8px 16px 8px 10px;border-radius:12px;background:#00756a;color:#fff;font-size:15px;font-weight:600}.kpApp .kpVeSlide:hover{background:#005e55;color:#fff}.kpVeSlide svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.kpRong .kpVeSlide{zoom:var(--z)}.kpHead:has(.kpVeSlide) .kpTitle{margin-right:auto}
++/* Xem lần lượt: vệt sáng trên nút cho biết sắp sang bước sau. Toàn màn hình thì chạy vòng các chủ đề */
++.chuLap{display:none}.kpRong .chuLap{display:inline}.kpRong .chuTour{display:none}.kpRong:has(.kpVeSlide) .chuLap{display:none}.kpRong:has(.kpVeSlide) .chuTour{display:inline}
++.kpTour .kpNav .main{background-image:linear-gradient(#ffffff38,#ffffff38);background-repeat:no-repeat;background-size:0 100%;animation:kpCho 7.4s linear forwards}@keyframes kpCho{to{background-size:100% 100%}}
++.kpApp .kpTuChay{display:none;position:absolute;z-index:6;left:50%;top:calc(16px*var(--z,1));transform:translateX(-50%);margin:0;padding:calc(9px*var(--z,1)) calc(16px*var(--z,1));border-radius:99px;background:#0c1c32d9;border:1px solid var(--r);font-weight:500;font-size:calc(14.5px*var(--z,1));line-height:1.3;color:#cfe3f2;pointer-events:none;white-space:nowrap}.kpRong.kpTour .kpTuChay{display:block}
++@media(prefers-reduced-motion:reduce){.kpTour .kpNav .main{animation:none}}
++/* Cửa sổ thấp (máy tính xách tay, phóng màn hình 125–150%): cả khung 3D và nút Tiếp theo nằm gọn trong một màn hình */
++@media(min-width:861px) and (max-height:660px){.kpHead{margin-bottom:12px}.kpBody{height:clamp(400px,100dvh - 160px,690px)}.kpCard{padding:16px 20px}.kpNav{margin-inline:-20px;padding:14px 20px 16px;bottom:-16px}.kpTop,.kpAngle{top:12px}.kpMode,.kpChuoi{bottom:12px}}
++/* Màn hình lớn, tivi, máy chiếu Full HD: khung 3D rộng hơn, chữ to hơn để đứng xa vẫn đọc được. Toàn màn hình (.kpRong) đã có tỉ lệ --z riêng */
++@media(min-width:1700px) and (min-height:780px){
++.kpApp:not(.kpRong) .kpBody{grid-template-columns:minmax(0,1fr) 430px;gap:20px;height:clamp(560px,100dvh - 176px,900px)}
++.kpApp:not(.kpRong) .kpHead .kpTitle{font-size:42px}
++.kpApp:not(.kpRong) .kpTabs button{min-height:46px;padding:8px 22px;font-size:17px}
++.kpApp:not(.kpRong) .kpCard{padding:28px}
++.kpApp:not(.kpRong) .kpNav{margin-inline:-28px;padding:18px 28px 28px;bottom:-28px}
++.kpApp:not(.kpRong) .kpNav button{min-height:56px}
++.kpApp:not(.kpRong) .kpGo,.kpApp:not(.kpRong) .kpNav .main{font-size:18px;min-height:56px}
++.kpApp:not(.kpRong) .kpCard h2{font-size:34px}
++.kpApp:not(.kpRong) .kpCard .kpCau,.kpApp:not(.kpRong) .kpCard .kpSai{font-size:20px}
++.kpApp:not(.kpRong) .kpCard .kpSo{font-size:26px}
++.kpApp:not(.kpRong) .kpWhere button,.kpApp:not(.kpRong) .kpWhere b{font-size:16.5px}
++.kpApp:not(.kpRong) .kpRay{gap:6px}
++.kpApp:not(.kpRong) .kpRay button{max-height:42px;font-size:16.5px}
++.kpApp:not(.kpRong) .kpList button{font-size:16px}
++.kpApp:not(.kpRong) .kpList.buoc button{min-height:52px;font-size:18px}
++.kpApp:not(.kpRong) .kpList img{width:60px;height:46px}
++.kpApp:not(.kpRong) .kpList.sai button{min-height:68px}
++.kpApp:not(.kpRong) .kpList.sai small{font-size:16px}
++.kpApp:not(.kpRong) .kpHoi dt{font-size:17px}
++.kpApp:not(.kpRong) .kpHoi dd{font-size:18.5px}
++.kpApp:not(.kpRong) .kpNoi summary{font-size:17px}
++.kpApp:not(.kpRong) .kpNoi p{font-size:17px!important}
++.kpApp:not(.kpRong) .kpBad button{min-height:48px;font-size:17px}
++.kpApp:not(.kpRong) .kpNguon,.kpApp:not(.kpRong) .kpNguon p{font-size:15.5px}
++.kpApp:not(.kpRong) .kpDay summary{font-size:17.5px}
++.kpApp:not(.kpRong) .kpDay summary small{font-size:15px}
++.kpApp:not(.kpRong) .kpDay details button{font-size:16.5px}
++.kpApp:not(.kpRong) .kpCho li,.kpApp:not(.kpRong) .kpDoc,.kpApp:not(.kpRong) .kpMau{font-size:17.5px}
++.kpApp:not(.kpRong) .kpMau.nho,.kpApp:not(.kpRong) .kpCach{font-size:16.5px}
++.kpApp:not(.kpRong) .kpTag,.kpApp:not(.kpRong) .kpName{font-size:17.5px}
++.kpApp:not(.kpRong) .kpTag small{font-size:15px}
++.kpApp:not(.kpRong) .kpTop button,.kpApp:not(.kpRong) .kpAngle output,.kpApp:not(.kpRong) .kpMode button,.kpApp:not(.kpRong) .kpChuoi button{font-size:16.5px}
++.kpApp:not(.kpRong) .kpTop button,.kpApp:not(.kpRong) .kpAngle button,.kpApp:not(.kpRong) .kpMode button,.kpApp:not(.kpRong) .kpChuoi button{min-height:48px}
++.kpApp:not(.kpRong) .kpTop :is(.kpPlay,.kpTo){width:48px}
++.kpApp:not(.kpRong) .kpHai h3{font-size:21px}
++.kpApp:not(.kpRong) .kpHai section>div{max-width:350px}
++.kpApp:not(.kpRong) .kpHai p{font-size:17px}
++.kpApp:not(.kpRong) .kpHai b{font-size:32px}
++.kpApp:not(.kpRong) .kpHai small,.kpApp:not(.kpRong) .kpBen{font-size:15.5px}
++.kpApp:not(.kpRong) .kpBieu thead th{font-size:19px}
++.kpApp:not(.kpRong) .kpBieu thead b{font-size:31px}
++.kpApp:not(.kpRong) .kpBieu tbody th{font-size:16px}
++.kpApp:not(.kpRong) .kpBieu td span{font-size:17px}
++[data-vat=nhip]:not(.kpRong) .kpCard h2,[data-vat=nguoi]:not(.kpRong) .kpCard h2,[data-vat=sai]:not(.kpRong) .kpCard h2{font-size:40px}
++[data-vat=nhip]:not(.kpRong) .kpCard h2~.kpCau,[data-vat=nguoi]:not(.kpRong) .kpCard h2~.kpCau{font-size:24px}
++[data-vat=nhip]:not(.kpRong) .kpCard .kpSo,[data-vat=nguoi]:not(.kpRong) .kpCard .kpSo{font-size:30px}
++[data-vat=nhip]:not(.kpRong) .kpCard .kpSai,[data-vat=nguoi]:not(.kpRong) .kpCard .kpSai{font-size:23px}
++}
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index 045ad66..56da1f0 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -12,7 +12,7 @@
+   root.classList.add('kpApp');
+   root.innerHTML=`<div class="kpHead"><${level} class="kpTitle"></${level}><div class="kpTabs" role="group" aria-label="Chọn vật thể">${TABS.map(k=>`<button type="button" data-v="${k}">${D[k].tab}</button>`).join('')}</div></div>
+ <div class="kpBody"><section class="s3 kpStage" aria-label="Mô hình 3D"><div class="kpTop"><button type="button" class="kpSpin" aria-pressed="false">${svg('quay')}Xoay 360°</button><button type="button" class="kpPlay" aria-label="Dừng chuyển động"></button><button type="button" class="kpTo" aria-label="Toàn màn hình" title="Toàn màn hình">${svg('to')}</button></div><div class="kpAngle" role="group" aria-label="Góc xoay"><button type="button" data-turn="-1" aria-label="Xoay trái 30 độ">${svg('trai')}</button><button type="button" data-home aria-label="Về góc nhìn đầu"><output>0°</output></button><button type="button" data-turn="1" aria-label="Xoay phải 30 độ">${svg('phai')}</button></div>
+-<div class="kpMode" role="group" aria-label="Cách xem"><button type="button" data-m="all" aria-pressed="true">Cả khối</button><button type="button" data-m="bo" aria-pressed="false" hidden>Bổ dọc</button><button type="button" data-m="apart" aria-pressed="false">Tách rời</button><button type="button" data-m="solo" aria-pressed="false" hidden>Riêng<span> phần này</span></button></div><div class="kpChuoi" role="group" aria-label="Việc gì đẩy việc gì" hidden></div><div class="kpHai" aria-hidden="true" hidden></div><div class="kpBieu" hidden></div><div class="kpLoad"><img alt="" hidden><i></i><span></span></div></section>
++<p class="kpTuChay">Đang tự chạy, chạm vào hình để dừng</p><div class="kpMode" role="group" aria-label="Cách xem"><button type="button" data-m="all" aria-pressed="true">Cả khối</button><button type="button" data-m="bo" aria-pressed="false" hidden>Bổ dọc</button><button type="button" data-m="apart" aria-pressed="false">Tách rời</button><button type="button" data-m="solo" aria-pressed="false" hidden>Riêng<span> phần này</span></button></div><div class="kpChuoi" role="group" aria-label="Việc gì đẩy việc gì" hidden></div><div class="kpHai" aria-hidden="true" hidden></div><div class="kpBieu" hidden></div><div class="kpLoad"><img alt="" hidden><i></i><span></span></div></section>
+ <aside class="kpCard" aria-live="polite"></aside></div><dialog class="kpBig"><img alt=""><button type="button" aria-label="Đóng ảnh">×</button></dialog>`;
+   const $=s=>root.querySelector(s),host=$('.kpStage'),card=$('.kpCard'),load=$('.kpLoad'),head=$('.kpHead');if(more)head.append(more);
+   let name='',sel=-1,tour=0,nhom='',busy=false,face=-1;
+@@ -32,8 +32,8 @@
+   function soMay(i,a,b){const c=cot[i];if(!c)return;const n=a+b,q=c.q,s=q.xap?(n<1?'0':'≈ '+Math.round(n)):n<.05?'0,00':(q.tong&&n>q.f[0]+q.f[1]-.02?q.tong:n).toFixed(2).replace('.',',');if(s===c.cu)return;c.cu=s;c.b.textContent=s;c.i[0].style.width=Math.min(100,a/c.R*100)+'%';c.i[1].style.width=Math.min(100,b/c.R*100)+'%';}
+   // danh sách của từng loại: ảnh bộ phận, các bước, hoặc dây theo nhóm giắc
+   function list(d){
+-   if(d.kieu==='sai')return `<div class="kpList buoc sai">${d.phan.map((q,i)=>`<button type="button" data-i="${i}"><i>${i+1}</i><span>${esc(q.ten)}<small class="${q.m1[0]}">${MAY[q.m1[0]]}</small></span></button>`).join('')}</div><button type="button" class="kpGo" data-tour>${svg('phat')}Xem lần lượt</button>`;
+-   if(d.kieu!=='day')return `<div class="kpList ${d.kieu||''}">${d.phan.map((q,i)=>`<button type="button" data-i="${i}">${d.kieu==='buoc'?`<i>${i+1}</i>`:`<img src="${pic(name,q.id)}" alt="" width="96" height="72" loading="lazy">`}<span>${esc(q.ten)}</span></button>`).join('')}</div><button type="button" class="kpGo" data-tour>${svg('phat')}Xem lần lượt</button>`;
++   if(d.kieu==='sai')return `<div class="kpList buoc sai">${d.phan.map((q,i)=>`<button type="button" data-i="${i}"><i>${i+1}</i><span>${esc(q.ten)}<small class="${q.m1[0]}">${MAY[q.m1[0]]}</small></span></button>`).join('')}</div><button type="button" class="kpGo" data-tour>${svg('phat')}<span class="chuTour">Xem lần lượt</span><span class="chuLap">Tự chạy liên tục</span></button>`;
++   if(d.kieu!=='day')return `<div class="kpList ${d.kieu||''}">${d.phan.map((q,i)=>`<button type="button" data-i="${i}">${d.kieu==='buoc'?`<i>${i+1}</i>`:`<img src="${pic(name,q.id)}" alt="" width="96" height="72" loading="lazy">`}<span>${esc(q.ten)}</span></button>`).join('')}</div><button type="button" class="kpGo" data-tour>${svg('phat')}<span class="chuTour">Xem lần lượt</span><span class="chuLap">Tự chạy liên tục</span></button>`;
+    const on=doc.on,ok=on&&!doc.day.length,nut=(k,t,c='kpGo',i='')=>`<button type="button" class="${c}" ${k}>${i}${t}</button>`;
+    const top=!on?'':doc.im&&!doc.day.length&&doc.talk?`<p class="kpDoc cho">${esc(window.M1R57.cau(doc.talk))}</p>${window.Live.stepList(doc.talk)}`:doc.im&&!doc.day.length?'<p class="kpDoc cho">Đã nối, đang chờ máy gửi số</p><p class="kpCach">Máy phải đang gửi RAW_LOG hoặc chạy <a href="firmware/do-day/do-day.ino" download>chương trình tự dò</a>.</p>':ok?`<p class="kpDoc ok${doc.live?' song':''}">${doc.live?'Máy đang canh, chưa sợi nào hở':doc.press?'Ấn lần lượt vùng bụng và lưng':doc.done?'Đã dò xong, không thấy dây hở':'Đang đọc từ máy, chưa thấy dây hở'}</p>${doc.live&&doc.press?'<p class="kpCach">Năm dây chạm: ấn từng vùng bụng và lưng để dò.</p>':''}`:`<p class="kpDoc bad">${doc.chac?doc.day.length>1?'Các sợi này hở':'Sợi này hở':'Một trong các sợi này hở'}</p>${!doc.chac&&doc.ma?`<p class="kpCach">M1 báo mã ${esc(doc.ma)}.</p>`:''}${tuot()}<div class="kpNghi">${doc.day.map(id=>{const i=d.phan.findIndex(p=>p.id===id);return `<button type="button" data-i="${i}">${vo(d.phan[i].day)}<span>${esc(d.phan[i].ten)}</span></button>`;}).join('')}</div>${doc.chac?'':`<p class="kpCach">Muốn biết đúng một sợi, nạp <a href="firmware/do-day/do-day.ino" download>chương trình tự dò</a>.</p>`}`;
+    const dau={ok:'<em>Tốt</em>',open:'<em class="err">Hở</em>',press:doc.live?'<em class="cho">Chưa ấn</em>':''};
+@@ -94,13 +94,15 @@
+   async function moBo(b){const v=E.vat;b.disabled=true;b.textContent='Đang mở…';try{await v.moBo();if(E.vat===v){E.setMode('bo');spin(false);}}catch(e){console.error(e);}b.disabled=false;b.textContent='Bổ dọc';modes();}
+   function pick(i,keep){const n=D[name].phan.length;if(!keep)stop();sel=i<0?-1:(i+n)%n;E.bad=false;spin(false);if(sel>=0&&D[name].kieu==='day')nhom=D[name].phan[sel].day.g;E.group=null;E.select(sel);draw();if(sel<0&&nhom&&D[name].kieu==='day')group(nhom);if(tour)next();}
+   const group=g=>{nhom=g;E.focus(g?new Set(D.day.phan.flatMap((p,i)=>p.day.g===g?[i]:[])):null,g?E.vat.nhom(g):E.vat.home);};
+-  function next(){clearTimeout(tour);root.classList.add('kpTour');tour=setTimeout(()=>{if(sel+1>=D[name].phan.length){stop();pick(-1);}else pick(sel+1,true);},7400);}
+-  function stop(){clearTimeout(tour);tour=0;root.classList.remove('kpTour');}
++  // toàn màn hình thì chiếu tiếp chủ đề sau rồi quay vòng, tới khi có người chạm
++  let sangVat=false;const VONG=['nhip','sai','m1','nguoi'].filter(v=>TABS.includes(v));
++  function next(){clearTimeout(tour);root.classList.add('kpTour');tour=setTimeout(async()=>{if(sel+1<D[name].phan.length)return pick(sel+1,true);if(!rong||ve||!VONG.length){stop();return pick(-1);}const mo=open(VONG[(VONG.indexOf(name)+1)%VONG.length]);sangVat=true;await mo;if(sangVat&&rong&&!ve){sangVat=false;tour=1;pick(0,true);}},7400);}
++  function stop(){clearTimeout(tour);tour=0;sangVat=false;root.classList.remove('kpTour');}
+   function play(on){E.play(on);const b=$('.kpPlay');b.innerHTML=svg(on?'dung':'phat');b.setAttribute('aria-label',on?'Dừng chuyển động':'Chạy chuyển động');}
+   function spin(on){E.turnSelf(on);$('.kpSpin').setAttribute('aria-pressed',on);}
+   /* Toàn màn hình để trình bày: hình và chữ lớn theo khổ màn, sang bước bằng phím mũi tên hoặc bút trình chiếu */
+   let rong=false;
+-  function khung(on){rong=on;root.classList.toggle('kpRong',on);root.style.setProperty('--z',on?Math.max(1,Math.min(innerWidth/1366,innerHeight/760)).toFixed(3):1);const b=$('.kpTo');b.innerHTML=svg(on?'nho':'to');b.title=on?'Thu nhỏ':'Toàn màn hình';b.setAttribute('aria-label',b.title);E.S.size2();E.scale(on?+root.style.getPropertyValue('--z'):1);}
++  function khung(on){if(rong&&!on)stop();rong=on;window.GiuMan?.('3d',on);root.classList.toggle('kpRong',on);root.style.setProperty('--z',on?Math.max(1,Math.min(innerWidth/1366,innerHeight/760)).toFixed(3):1);const b=$('.kpTo');b.innerHTML=svg(on?'nho':'to');b.title=on?'Thu nhỏ':'Toàn màn hình';b.setAttribute('aria-label',b.title);E.S.size2();E.scale(on?+root.style.getPropertyValue('--z'):1);}
+   // từ bài trình chiếu: phủ kín màn, có nút về slide. Hết bước cuối, lùi quá bước đầu hoặc Esc cũng về
+   let ve=null;
+   function trinh(nhan,xong){ve=xong;head.querySelector('.kpVeSlide')?.remove();const b=document.createElement('button');b.type='button';b.className='kpVeSlide';b.innerHTML=svg('het')+esc(nhan);head.prepend(b);khung(true);}
+@@ -119,12 +121,12 @@
+   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!root.contains(b))return;const d=b.dataset;
+    if(d.v){if(d.v!==name)open(d.v);}else if(d.m==='bo')moBo(b);else if(d.m){E.setMode(d.m);modes();}else if(d.i)pick(+d.i);else if('all' in d)pick(-1);else if(d.go)pick(sel+ +d.go);else if('do' in d)dodo(b);else if('usb' in d)(Live.quick||Live.openUSB)();else if('thu' in d){thu=window.KPthu.create();vaoLuot();}else if('thoi' in d)thoiCham();else if('ngat' in d)Live.end();else if('bang' in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([window.KPthu.bang(thu,window.M1_DAY.tim)],{type:'text/csv;charset=utf-8'}));a.download='TN03-cham-do-day.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}else if('tour' in d){play(true);tour=1;pick(0,true);}
+    else if(d.b){E.setBad(d.b==='1');draw();}else if(d.turn){spin(false);E.S.user=true;E.S.go({yaw:E.S.goal.yaw+d.turn*Math.PI/6});}else if('home' in d){spin(false);E.view(sel);}
+-   else if(b.classList.contains('kpSpin'))spin(!E.spin);else if(b.classList.contains('kpPlay'))play(!E.playing);else if(b.classList.contains('kpTo'))to();else if(b.classList.contains('kpVeSlide'))nho();
++   else if(b.classList.contains('kpSpin'))spin(!E.spin);else if(b.classList.contains('kpPlay')){if(tour)stop();play(!E.playing);}else if(b.classList.contains('kpTo'))to();else if(b.classList.contains('kpVeSlide'))nho();
+    else if(b.classList.contains('kpAnh')){const g=$('.kpBig'),q=g.querySelector('img'),s=b.querySelector('img');q.src=s.src;q.alt=s.alt;g.showModal();}});
+   card.addEventListener('toggle',e=>{const t=e.target;if(t.dataset.g===undefined||sel>=0)return;if(t.open)group(t.dataset.g);else if(!card.querySelector('.kpDay details[open]'))group('');},true);
+   $('.kpBig').addEventListener('click',()=>$('.kpBig').close());
+   card.addEventListener('pointerover',e=>{const b=e.target.closest('[data-i]');E.glow(b?+b.dataset.i:-1);});card.addEventListener('pointerleave',()=>E.glow(-1));card.addEventListener('focusin',e=>{const b=e.target.closest('[data-i]');if(b)E.glow(+b.dataset.i);});
+-  host.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(tour)stop();if(E.spin)spin(false);},true);
++  host.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(tour||sangVat)stop();if(E.spin)spin(false);},true);
+   root.addEventListener('keydown',e=>{if(e.target.closest('canvas,dialog,summary'))return;if(e.key==='ArrowRight'&&sel>=0)pick(sel+1);else if(e.key==='ArrowLeft'&&sel>=0)pick(sel-1);else if(e.key==='Escape'&&sel>=0)pick(-1);else return;e.stopPropagation();});
+   play(E.playing);open(TABS.includes(vat)?vat:TABS[0],phan,ho);
+   return {E,open,pick,hong,nghe,stop,nho,trinh,state:()=>({vat:name,sel})};
+diff --git a/tn03/assets/live.js b/tn03/assets/live.js
+index b57f839..b58b4c6 100644
+--- a/tn03/assets/live.js
++++ b/tn03/assets/live.js
+@@ -9,7 +9,7 @@ window.Live=(()=>{
+  const get=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const limit=240000;
+  let showNext=false,recent=[];
+- let frames=[],kind='idle',active=false,connected=false,dirty=false,port=null,reader=null,busy=false,finishing=false;
++ let giu=false,frames=[],kind='idle',active=false,connected=false,dirty=false,port=null,reader=null,busy=false,finishing=false;
+  let started='',last=0,peak=-Infinity,errors=0,reason='',gaps=0,notice='',seq=0;
+  let peer={connected:false,role:null},remote=false,playback=[],cursor=0,tick=0,startT=0,paused=false,position=0;
+  let beam=false,spinWasOn=false,needPlot=true,resetIndex=0,single=false;
+@@ -345,6 +345,7 @@ window.Live=(()=>{
+    const sample=kind==='sample',label={idle:'Chưa kết nối',usb:'USB',sample:'Phát lại · 17 đỉnh',file:'Phát lại · CSV',viewer:'Nhận từ máy đo'}[kind];
+    const scan=kind==='usb'?health?.snapshot():null,talk=active&&scan?.talk&&scan.talk.pha!=='chay'?scan.talk:null,saying=talk?M1R57.cau(talk):'';
+    const state=busy?'Chọn cổng…':finishing?'Đang ngắt…':label+(kind==='idle'?'':!active?' · Đã dừng':paused?' · Tạm dừng':saying?' · '+saying:!r?' · Chờ dữ liệu':stale?' · Mất tín hiệu':raw()?' · Trực tiếp':'');
++   const g=!!(active&&raw());if(g!==giu)window.GiuMan?.('do',giu=g);
+    line('signal',state);get('signal').dataset.live=stale?'stale':active&&raw()&&r?'yes':sample||kind==='file'?'recorded':'none';
+    const total=r?(r.luc_N??r.f1+r.f2):NaN;
+    const station=get('station');
+diff --git a/tn03/assets/mounted.js b/tn03/assets/mounted.js
+index ed1a24f..96cdfe0 100644
+--- a/tn03/assets/mounted.js
++++ b/tn03/assets/mounted.js
+@@ -173,8 +173,8 @@
+   ren.outputColorSpace=T.SRGBColorSpace;const section=!!canvas.closest?.('.neckBox');
+   ren.setPixelRatio(section?Math.min(2,Math.max(1.7,devicePixelRatio)):Math.min(devicePixelRatio,lesson?1.45:1.7));
+   ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=true;
+-  const pm=new T.PMREMGenerator(ren),room=new T.RoomEnvironment(),env=pm.fromScene(room,.036);
+-  scene.environment=env.texture;pm.dispose();room.dispose?.();
++  let env;const anhSang=()=>{const pm=new T.PMREMGenerator(ren),room=new T.RoomEnvironment();env=pm.fromScene(room,.036);scene.environment=env.texture;pm.dispose();room.dispose?.()};
++  anhSang();canvas.addEventListener('webglcontextrestored',()=>{if(stopped)return;anhSang();ren.shadowMap.needsUpdate=true;queue()});
+   scene.add(new T.HemisphereLight(0xecf5ff,0x9fb1cc,1.17));
+   const sun=new T.DirectionalLight(0xfff1d9,2.02);sun.position.set(-385,735,476);
+   sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-410,right:410,top:410,bottom:-410,near:40,far:1710});
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index f42969d..eba9e92 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -277,3 +277,5 @@ body:not(.inspecting):not(.beam) #stage:not(.large):not(.epActive):not(.solo) .t
+  #hero #stage.loads>.scene{top:50px}
+  body.m1Start:not(.beam) #hero #stage.loads:not(.large):not(.epActive){height:clamp(440px,60dvh,520px)}
+ }
++/* Màn hình lớn, tivi, máy chiếu Full HD: mở rộng khung để hình và chữ to hơn */
++@media(min-width:1700px){.wrap,body>header .bar{width:min(1500px,84vw)}#m1Directory .wrap{max-width:1340px}}
+diff --git a/tn03/assets/pharynx.css b/tn03/assets/pharynx.css
+index 29a43d7..33b1103 100644
+--- a/tn03/assets/pharynx.css
++++ b/tn03/assets/pharynx.css
+@@ -13,7 +13,7 @@
+ .anatomy{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;aspect-ratio:36/35;background:#deedf3}
+ .anatomy img{display:block;width:100%;height:100%}
+ .anatomy button{width:40px;height:40px;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;border-radius:50%}
+-.anatomy span,.markList b{display:grid;place-items:center;font:700 .85rem/1 system-ui,sans-serif;width:26px;height:26px;color:#f1fffe;background:#0b2a42;flex-shrink:0;border-radius:50%}
++.anatomy span,.markList b{display:grid;place-items:center;font:700 .85rem/1 Be,Arial,sans-serif;width:26px;height:26px;color:#f1fffe;background:#0b2a42;flex-shrink:0;border-radius:50%}
+ .anatomy span{border:1.5px solid white;box-shadow:0 1px 5px #02182777}
+ .anatomy button[aria-pressed=true]{z-index:2}
+ .anatomy button[aria-pressed=true] span{color:#09293e;background:#86ffe3;border-color:#0b3046;box-shadow:0 0 0 3px white,0 2px 8px #0007}
+diff --git a/tn03/assets/rtc.css b/tn03/assets/rtc.css
+index c550b49..d4387f0 100644
+--- a/tn03/assets/rtc.css
++++ b/tn03/assets/rtc.css
+@@ -10,7 +10,7 @@
+   border-radius: 18px;
+   background: #fff;
+   color: #092b42;
+-  font: 15px/1.5 system-ui, sans-serif;
++  font: 15px/1.5 Be,Arial,sans-serif;
+   text-align: left;
+   overflow-y: auto;
+   overscroll-behavior: contain;
+@@ -30,7 +30,7 @@
+ #m1rtc p { font-size:15px; line-height:1.48; color:#375369; margin:7px 0 12px; }
+ #m1rtc button {
+   appearance:none; min-height:42px; height:auto; width:auto; padding:9px 13px; border:1px solid #b8cbcf;
+-  background:#fff; border-radius:10px; font:600 14px/1.3 system-ui,sans-serif; color:#103a51;
++  background:#fff; border-radius:10px; font:600 14px/1.3 Be,Arial,sans-serif; color:#103a51;
+   cursor:pointer; display:inline-block; white-space:normal; box-shadow:none;
+ }
+ #m1rtc .m1rtc-top button { font-size:25px; padding:0; width:42px; flex-shrink:0; border:0; }
+@@ -40,7 +40,7 @@
+ #m1rtc #m1rtc-end { color:#a53518; border-color:#e3beae; margin-right:auto; }
+ #m1rtc #m1rtc-hide { margin-left:auto; }
+ #m1rtc :focus-visible { outline:3px solid #189899; outline-offset:2px; }
+-#m1rtc label { font:500 14px/1.4 system-ui,sans-serif; }
++#m1rtc label { font:500 14px/1.4 Be,Arial,sans-serif; }
+ #m1rtc textarea {
+   display:block; margin:6px 0 10px; width:100%; padding:9px; min-height:64px; height:68px; resize:vertical;
+   color:#163b4f; border:1px solid #a4bdc8; background:#f6fafb; border-radius:9px;
+@@ -51,4 +51,4 @@
+ #m1rtc .m1rtc-small, #m1rtc details p { font-size:13px; margin:11px 0 0; }
+ #m1rtc #m1rtc-error { color:#a53518; margin:12px 0 0; }
+ #m1rtc details { border-top:1px solid #deeaee; margin:14px 0 0; padding:12px 0 0; background:none; }
+-#m1rtc summary { cursor:pointer; color:#245567; font:600 14px/1.4 system-ui,sans-serif; }
++#m1rtc summary { cursor:pointer; color:#245567; font:600 14px/1.4 Be,Arial,sans-serif; }
+diff --git a/tn03/assets/stage3d.js b/tn03/assets/stage3d.js
+index cd84172..da546c1 100644
+--- a/tn03/assets/stage3d.js
++++ b/tn03/assets/stage3d.js
+@@ -9,8 +9,11 @@
+   const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:!!o.keep});
+   r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=o.exposure;r.setClearColor(0,0);
+   if(o.shadow){r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;}
+-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(o.fov,1,o.near,o.far),pm=new T.PMREMGenerator(r);
+-  scene.environment=pm.fromScene(new T.RoomEnvironment(),.035).texture;pm.dispose();
++  const scene=new T.Scene(),cam=new T.PerspectiveCamera(o.fov,1,o.near,o.far);
++  // Ánh sáng phòng nằm trong bộ nhớ đồ hoạ. Khi máy ngủ dậy hoặc đổi màn hình, bộ nhớ này mất nên phải dựng lại, nếu không hình bị tối
++  const anhSang=()=>{const pm=new T.PMREMGenerator(r);scene.environment=pm.fromScene(new T.RoomEnvironment(),.035).texture;pm.dispose();};anhSang();
++  let hen=0;canvas.addEventListener('webglcontextlost',()=>{hen=setTimeout(()=>host.classList.add('s3Mat'),700);});
++  canvas.addEventListener('webglcontextrestored',()=>{clearTimeout(hen);host.classList.remove('s3Mat');anhSang();r.shadowMap.needsUpdate=true;touch();});
+   const view={yaw:o.yaw,pitch:o.pitch,dist:o.dist,x:o.target[0],y:o.target[1],z:o.target[2]},goal={...view},home={...view};
+   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','s3Lines');svg.setAttribute('aria-hidden','true');const box=document.createElement('div');box.className='s3Labels';host.append(svg,box);
+   let W=1,H=1,dirty=true,raf=0,tick=null,shift=[0,0],labels=[],fit=1,last=0,alive=true;
+@@ -86,3 +89,7 @@
+  // nền tảng dựng hình nhanh
+  window.Stage3D.geometry=function(T,pos,idx,nor,col){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));if(nor)g.setAttribute('normal',new T.BufferAttribute(nor,3,nor instanceof Int8Array));if(col)g.setAttribute('color',new T.BufferAttribute(col,3,col instanceof Uint8Array));if(idx)g.setIndex(new T.BufferAttribute(idx,1));if(!nor)g.computeVertexNormals();return g;};
+ })();
++/* Giữ màn hình sáng khi đang trình chiếu, xem toàn màn hình hoặc đang đo: máy tính không tự tối giữa bài nói */
++window.GiuMan=(()=>{const ly=new Set();let khoa=null,ban=false;
++ const chay=async()=>{if(ban||!navigator.wakeLock)return;ban=true;try{while(!document.hidden&&!!khoa!==!!ly.size){if(ly.size){const k=await navigator.wakeLock.request('screen');khoa=k;k.addEventListener('release',()=>{if(khoa===k)khoa=null;});}else{const k=khoa;khoa=null;await k.release();}}}catch{}ban=false;};
++ document.addEventListener('visibilitychange',chay);return (ten,on)=>{on?ly.add(ten):ly.delete(ten);chay();};})();
+diff --git a/tn03/assets/talk.js b/tn03/assets/talk.js
+index d1abbef..bcb441a 100644
+--- a/tn03/assets/talk.js
++++ b/tn03/assets/talk.js
+@@ -74,7 +74,7 @@
+    if(deck.open)return;
+    if(dialog.open)dialog.close();if(stage.classList.contains('large'))full();
+    if(document.body.classList.contains('beam'))Live.exit();
+-   back.hidden=true;display(now);setNotes(cues);deck.showModal();menu(false);clock();
++   back.hidden=true;display(now);setNotes(cues);deck.showModal();window.GiuMan?.('chieu',true);menu(false);clock();
+    deck.focus({preventScroll:true})
+  }
+  function clean(v){
+@@ -84,7 +84,7 @@
+  }
+  function finish(){
+    clean(false);
+-   TalkMic.stop();setTime(false);deck.close();back.hidden=true;
++   TalkMic.stop();setTime(false);deck.close();window.GiuMan?.('chieu',false);back.hidden=true;
+    if(location.hash==='#thuyet-trinh')history.replaceState(null,'','#tong-quan');
+    if(fullscreenHere&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+    fullscreenHere=false;
+diff --git a/tn03/docs/cap-nhat.html b/tn03/docs/cap-nhat.html
+index 74b155a..79da86c 100644
+--- a/tn03/docs/cap-nhat.html
++++ b/tn03/docs/cap-nhat.html
+@@ -6,7 +6,7 @@
+ <title>Hành trình nghiên cứu M1 · Dự án TN03</title>
+ <meta name="description" content="Từ thử nghiệm một cảm biến đến 17 nhịp ép trên nộm. Xem ảnh nguyên mẫu, cách phát hiện lỗi và số đo gốc của hai gối chịu lực.">
+ <link rel="icon" href="../assets/logo.svg">
+-<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/tn03/docs/cap-nhat.html">
++<link rel="canonical" href="https://ysinh.vercel.app/docs/cap-nhat.html">
+ <style>
+ @font-face{font-family:Be;src:url(../assets/fonts/400.woff2)format('woff2');font-weight:400;font-display:swap}
+ @font-face{font-family:Be;src:url(../assets/fonts/600.woff2)format('woff2');font-weight:600;font-display:swap}
+diff --git a/tn03/docs/gpt-usb.html b/tn03/docs/gpt-usb.html
+index b6d1834..8de6b67 100644
+--- a/tn03/docs/gpt-usb.html
++++ b/tn03/docs/gpt-usb.html
+@@ -32,12 +32,12 @@
+ </ol>
+ <table><tr><th>Ký hiệu</th><th>Nguồn</th></tr><tr><td>U01, U02…</td><td>Nhịp hoàn chỉnh từ luồng USB trên máy tính đang dùng. Mã bắt đầu lại ở mỗi phiên.</td></tr><tr><td>R01–R17</td><td>Đỉnh lực đã lưu ở <a href="bao-cao.pdf#page=11">Bảng 6</a>. Dùng mã R khi muốn hỏi về đề tài gốc.</td></tr></table>
+ <h2 id="gpt">2. Bật GPT khi cần hỏi sâu</h2>
+-<p>GitHub Pages cung cấp giao diện. Máy chủ riêng giữ khóa và gọi <a href="https://platform.openai.com/docs/api-reference/responses/create">OpenAI Responses API</a>. Nếu giáo viên đã có địa chỉ HTTPS và mã kết nối, chuyển đến bước 4.</p>
++<p>Trang web chỉ là giao diện. Máy chủ riêng giữ khóa và gọi <a href="https://platform.openai.com/docs/api-reference/responses/create">OpenAI Responses API</a>. Nếu giáo viên đã có địa chỉ HTTPS và mã kết nối, chuyển đến bước 4.</p>
+ <ol>
+ <li>Cài <a href="https://nodejs.org/">Node.js 22 trở lên</a> trên máy trình chiếu. Tải và giải nén gói website hoặc tải <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/tree/main/tn03">mã nguồn TN03</a>. Giữ nguyên các thư mục con.</li>
+ <li>Trước khi chia sẻ màn hình, vào thư mục <code>tn03</code>. Trên Windows mở <code>Bat-GPT.cmd</code>. Trên macOS hoặc Linux, mở Terminal tại thư mục đó rồi chạy <code>node bridge/server.mjs</code>. Không cần cài thêm thư viện.</li>
+ <li>Chỉ nhập <a href="https://platform.openai.com/api-keys">khóa OpenAI API</a> trong cửa sổ lệnh riêng, ký tự sẽ được ẩn. Máy chủ cũng đọc biến môi trường <code>OPENAI_API_KEY</code> nếu đã cấu hình. Giữ cửa sổ mở và sao chép mã kết nối M1 tạm thời được tạo. Không chia sẻ khóa hay chiếu mã lớp lên màn hình chung. Phí API được tính riêng với gói ChatGPT.</li>
+-<li>Mở <a href="../#hoi-dap">Hỏi về M1</a>, chọn <b>Bật GPT</b>. Nếu chạy trên cùng máy, giữ <code>http://127.0.0.1:8787</code>, nhập mã kết nối M1, bấm <b>Kết nối và bật GPT</b>. Cho phép truy cập mạng cục bộ nếu trình duyệt yêu cầu. Khi bị chặn, mở <a href="http://127.0.0.1:8787/#hoi-dap">bản trên máy tính</a> trước khi nối USB.</li>
++<li>Mở <a href="../#hoi-dap">Hỏi về M1</a>, chọn <b>Bật GPT</b>. Nếu chạy trên cùng máy, giữ <code>http://127.0.0.1:8787</code>, nhập mã kết nối M1, bấm <b>Kết nối và bật GPT</b>. Cho phép truy cập mạng cục bộ nếu trình duyệt yêu cầu. Nếu đang xem ở <code>ysinh.vercel.app</code> hoặc bị chặn, hãy mở <a href="http://127.0.0.1:8787/#hoi-dap">bản trên máy tính</a> rồi mới nối USB.</li>
+ <li>Gõ “Giải thích nguyên lý hai gối đo cho người mới”. Kiểm tra nhãn GPT và dẫn chứng. Bước kết nối chỉ kiểm tra máy chủ. Câu trả lời đầu tiên mới xác nhận truy cập mô hình. Các nút câu hỏi biên soạn sẵn tiếp tục tra cứu trên máy.</li>
+ <li>Hỏi về một mã U để xem kết quả ngay. Muốn GPT diễn giải thêm, kiểm tra đúng mã và chọn <b>Gửi U01 cho GPT</b> hoặc nút có hai mã đã chọn. Sau buổi thi, tắt GPT, chọn <b>Hỏi lại từ đầu</b>, lưu CSV và bấm <code>Ctrl+C</code> trong cửa sổ lệnh.</li>
+ </ol>
+diff --git a/tn03/docs/hanh-trinh.html b/tn03/docs/hanh-trinh.html
+index e7fc16b..3109f9e 100644
+--- a/tn03/docs/hanh-trinh.html
++++ b/tn03/docs/hanh-trinh.html
+@@ -2,7 +2,7 @@
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Hành trình phát triển TN03 · TN03</title>
+ <link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+-<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/tn03/docs/hanh-trinh.html"></head>
++<link rel="canonical" href="https://ysinh.vercel.app/docs/hanh-trinh.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html" aria-current="true">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu">Tài liệu</a></nav></div></header>
+ <main class="doc"><h1 id="hành-trình-phát-triển-tn03">Hành trình phát triển TN03</h1>
+diff --git a/tn03/docs/phuong-phap.html b/tn03/docs/phuong-phap.html
+index fc93a05..4428b72 100644
+--- a/tn03/docs/phuong-phap.html
++++ b/tn03/docs/phuong-phap.html
+@@ -2,7 +2,7 @@
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Phương pháp đo và kiểm chứng · TN03</title>
+ <link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+-<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/tn03/docs/phuong-phap.html"></head>
++<link rel="canonical" href="https://ysinh.vercel.app/docs/phuong-phap.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu" aria-current="true">Tài liệu</a></nav></div></header>
+ <main class="doc"><h1 id="phương-pháp-đo-và-kiểm-chứng-của-tn03">Phương pháp đo và kiểm chứng của TN03</h1>
+diff --git a/tn03/docs/tai-lieu-tham-khao.html b/tn03/docs/tai-lieu-tham-khao.html
+index 00fe71e..56f64c8 100644
+--- a/tn03/docs/tai-lieu-tham-khao.html
++++ b/tn03/docs/tai-lieu-tham-khao.html
+@@ -2,7 +2,7 @@
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Tài liệu tham khảo của TN03 · TN03</title>
+ <link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+-<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/tn03/docs/tai-lieu-tham-khao.html"></head>
++<link rel="canonical" href="https://ysinh.vercel.app/docs/tai-lieu-tham-khao.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu" aria-current="true">Tài liệu</a></nav></div></header>
+ <main class="doc"><h1 id="tài-liệu-tham-khảo-của-tn03">Tài liệu tham khảo của TN03</h1>
+diff --git a/tn03/index.html b/tn03/index.html
+index 577b46f..7fbb80c 100644
+--- a/tn03/index.html
++++ b/tn03/index.html
+@@ -4,14 +4,15 @@
+ <meta name="robots" content="noindex,nofollow">
+ <meta name="description" content="Khám phá mô hình 3D, dữ liệu hai gối đo và nhật ký nghiên cứu M1, mô-đun hỗ trợ học sơ cứu trên nộm.">
+ <link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="assets/main.css">
+-<link rel="canonical" href="https://giakhanh22102004abcd-cmyk.github.io/tn03/">
+-<meta property="og:title" content="TN03 · Mô-đun cảm biến lực ép bụng M1">
++<link rel="canonical" href="https://ysinh.vercel.app/">
++<meta property="og:title" content="TN03 · Đo lực ép bụng trên nộm với M1">
+ <meta property="og:type" content="website">
+-<meta property="og:url" content="https://giakhanh22102004abcd-cmyk.github.io/tn03/">
++<meta property="og:url" content="https://ysinh.vercel.app/">
+ <meta property="og:locale" content="vi_VN">
+-<meta property="og:image" content="https://giakhanh22102004abcd-cmyk.github.io/tn03/assets/tn03.jpg">
+-<meta property="og:image:alt" content="Cấu tạo mô-đun M1 và đồ thị 17 nhịp ép trên nộm.">
+-<meta property="og:description" content="Xoay mô hình 3D, khám phá từng bộ phận và so sánh 17 nhịp ép thực nghiệm trên nộm.">
++<meta property="og:image" content="https://ysinh.vercel.app/media/m1-bantin.jpg">
++<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
++<meta property="og:image:alt" content="Bộ đo lực ép bụng M1 cạnh hộp hiển thị TN03.">
++<meta property="og:description" content="Xem 3D từ lúc hóc đến lúc bật ra, từng bộ phận của M1 và 17 nhịp ép đo thật trên nộm.">
+ <meta name="twitter:card" content="summary_large_image">
+ <meta name="theme-color" content="#006e64">
+ <link rel="preload" href="assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin>
