@@ -1,0 +1,225 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index 16ba406..584f30d 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -237,7 +237,7 @@ function videoRoom(){
+   ${phimNhip()}
+   <div class="flowHead"><h2>Thực hành và giải phẫu</h2><button data-nom-view="gan">Gắn M1 lên nộm ${icon('ArrowRight')}</button></div>
+   ${projectClips(guideFilms.slice(1))}
+-  <div class="roomLinks"><a href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a><button data-use-m1>${icon('Orbit')} Thực hành từng bước</button><button data-use-m1="throat">${icon('Layers')} 15 mốc giải phẫu</button><a href="docs/huong-dan.html#phan-6">Phụ đề và nguồn ${icon('ArrowUpRight')}</a></div>
++  <div class="roomLinks"><a href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a><a href="?xem=lap#cau-tao">${icon('Orbit')} Gắn M1 lên nộm</a><button data-use-m1="throat">${icon('Layers')} 15 mốc giải phẫu</button><a href="docs/huong-dan.html#phan-6">Phụ đề và nguồn ${icon('ArrowUpRight')}</a></div>
+  </section>`;
+ }
+ function docs(){
+@@ -285,7 +285,7 @@ function docs(){
+      link('Dưới nắm tay là gì, dị vật kẹt ở đâu?','Giải phẫu','giai-phau.html',false,'giải phẫu cơ hoành phổi netter')+
+      link('Giải phẫu vùng họng','Theo cảnh','docs/giai-phau-m1.html',false,'dây thanh nuốt ho đường thở dị vật')+
+      link('Đế đỡ hai bo mạch','8 góc nhìn','docs/de-do-mach.html',false,'ốc vít chân trụ đệm dây mạch đọc ESP32-S3')+
+-     guideFilms.map(movie).join('')+link('Ép nộm và xem lực','3D','?xem=nhip&phan=do#cau-tao',false,'nhấn ép so sánh lực R03 R10')+item('Thực hành có lời đọc','3D','data-press')+
++     guideFilms.map(movie).join('')+link('Ép nộm và xem lực','3D','?xem=nhip&phan=do#cau-tao',false,'nhấn ép so sánh lực R03 R10')+link('Gắn M1 lên nộm','3D','?xem=lap#cau-tao',false,'thực hành gá máy đai cảm biến lưng cáp usb trừ bì')+
+      '<p>Cảnh có bác sĩ là minh họa. M1 chỉ dùng để thử trên nộm.</p>'),
+    group('ChartColumn','Kiểm tra '+original.length+' nhịp ép',
+      link('Bảng 6 trong báo cáo','Tr. 11','docs/bao-cao.pdf#page=11')+
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index 41177f9..702f62e 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -30,7 +30,7 @@
+  const entries=[
+    ['Giới thiệu dự án M1','Dự án','House','#tong-quan','trang chủ TN03 đo lực ép bụng sơ cứu hóc dị vật tổng quan'],
+    ['Phim giới thiệu M1','01:40','Play','#ban-tin','video bản tin y sinh phim tổng quan phim tổng thể 1:40 140 100 giây 1 phút 40 giây lực dồn về bên nào'],
+-   ['Thực hành trên nộm','Tương tác 3D','Orbit','data-use-m1','mô phỏng 41 giây hướng dẫn cách dùng gá gắn máy kết nối luyện tập từ đầu đến cuối có lời đọc'],
++   ['Thực hành trên nộm','Sáu bước 3D','Orbit','?xem=lap#cau-tao','hướng dẫn cách dùng gá gắn máy kết nối trừ bì luyện tập từ đầu đến cuối'],
+    ['Cấu tạo M1','Mô hình 3D','Layers','#cau-tao','tháo lắp ráp tách lớp linh kiện máy bo mạch cảm biến 7 cụm'],
+    ['Ép nộm và xem lực','Tương tác 3D','Hand','?xem=nhip&phan=do#cau-tao','nhấn ép dị vật ra khỏi miệng giữ góc nhìn khối thức ăn tím so sánh hai nhịp đo lực r03 r10 chạy số mô phỏng'],
+    ['Một nhịp ép, từ lúc hóc đến lúc bật ra','Mô hình 3D','Orbit','?xem=nhip#cau-tao','cơ chế ép bụng heimlich vì sao dị vật bật ra cơ hoành phổi khí quản chín bước'],
+diff --git a/tn03/assets/kham-pha-gan.js b/tn03/assets/kham-pha-gan.js
+index 4416fc2..2cd5414 100644
+--- a/tn03/assets/kham-pha-gan.js
++++ b/tn03/assets/kham-pha-gan.js
+@@ -12,9 +12,10 @@
+  const mucSai=id=>'?xem=sai'+(window.KP_DATA.sai.phan.some(p=>p.id===id)?'&phan='+id:'')+'#cau-tao';
+  const di=u=>{const o=location.hash==='#cau-tao';cu=false;history.pushState(null,'',u);if(typeof dialog!=='undefined'&&dialog.open)dialog.close();o?sync():render();scrollTo({top:0});};
+  window.openM1Cases=id=>di(mucSai(id));
+- /* Nộm 3D cũ nay là mục Gắn M1 lên nộm, Ép nộm cũ nay là bước M1 đo nhịp ép. Liên kết ?nom= và ?epnom= đổi ở data/kham-pha.js */
++ /* Nộm 3D và Thực hành từng bước cũ nay là mục Gắn M1 lên nộm, Ép nộm cũ nay là bước M1 đo nhịp ép.
++    Liên kết ?nom=, ?use= và ?epnom= đổi ở data/kham-pha.js. Riêng mặt cắt họng (use=throat) giữ nguyên */
+  const mucLap=id=>'?xem=lap'+(id==='lung'?'&phan=lung':'')+'#cau-tao';
+- addEventListener('click',e=>{const b=e.target.closest?.('[data-nom-view],[data-epnom]');if(!b||hong)return;e.preventDefault();e.stopImmediatePropagation();di('epnom' in b.dataset?'?xem=nhip&phan=do#cau-tao':mucLap(b.dataset.nomView));},true);
++ addEventListener('click',e=>{const b=e.target.closest?.('[data-nom-view],[data-epnom],[data-use-m1],[data-press]');if(!b||hong||b.dataset.useM1==='throat')return;e.preventDefault();e.stopImmediatePropagation();di('epnom' in b.dataset||'press' in b.dataset?'?xem=nhip&phan=do#cau-tao':mucLap(b.dataset.nomView));},true);
+  let ui=null,on=false,hong=false,cu=CU.test(window.KP_URL||''),cham=-1e5,mo=-1e5;
+  let truoc=false;const day=()=>location.hash==='#cau-tao',q=()=>new URLSearchParams(location.search);
+  function ghi(s){if(!on||!day())return;const u=new URL(location.href);u.search='';if(s.vat!==MUC[0]||s.phan)u.searchParams.set('xem',s.vat);if(s.phan)u.searchParams.set('phan',s.phan);history.replaceState(history.state,'',u);}
+diff --git a/tn03/assets/project.js b/tn03/assets/project.js
+index d4c8c2a..89b8fb3 100644
+--- a/tn03/assets/project.js
++++ b/tn03/assets/project.js
+@@ -19,7 +19,7 @@ const mediaM1=[
+   steps:[[0, "Lời chào"], [7.0, "Cơ chế thở, nuốt và ho"], [12.0, "Đường khí đi vào"], [17.6, "Thở ra"], [21.2, "Lưỡi và viên thức ăn"], [26.9, "Khẩu cái mềm"], [30.3, "Đường thở tạm khép"], [32.8, "Thanh quản nâng lên"], [34.0, "Nắp thanh môn gập xuống"], [35.65, "Qua hầu thanh quản"], [37.54, "Đường vào thực quản"], [40.45, "Thở lại sau nuốt"], [43.8, "Dị vật chặn đường thở"], [49.0, "Tắc hoàn toàn"], [53.1, "Tắc một phần"], [56.7, "Tăng áp suất khi ho"], [61.05, "Đường thở mở khi ho"], [65.0, "M1 trên nộm"], [69.3, "Hai gối đo"], [72.8, "R03 · Lệch phải"], [75.8, "R10 · Lệch trái"], [79.65, "Giới hạn của M1"], [83, "Lời cảm ơn"]]},
+  {id:'quy-trinh',route:'#quy-trinh',title:'Gắn máy, trừ bì và đo lực',format:'Thực hành 3D',time:'01:00',
+   desc:'Từ giây 9,1, xem dây đai và ba cảm biến sau lưng. Lực tại đỉnh của R03 và R10 lấy từ Bảng 6. Cảnh dị vật ra khỏi miệng là minh họa, M1 chỉ đo lực và vùng chạm. Từ 00:42, xem ví dụ thiếu số đo gối phải.',
+-  source:'<button class="link" data-use-m1>Thực hành từng bước</button><a href="media/gan-sau-lung.mp4?v=lung46" target="_blank" rel="noopener">Cận cảnh lưng nộm · 13,5 giây</a><a href="docs/bao-cao.pdf#page=11" target="_blank" rel="noopener">Bảng 6 ↗</a>',
++  source:'<button class="link" data-use-m1>Thực hành từng bước</button><a href="?xem=lap&phan=lung#cau-tao">Ba cảm biến lưng</a><a href="docs/bao-cao.pdf#page=11" target="_blank" rel="noopener">Bảng 6 ↗</a>',
+   steps:[[0, "Lời chào"], [6.3, "Gá máy"], [9.1, "Gắn ba cảm biến sau lưng"], [12.0, "Kết nối và trừ bì"], [18.0, "Nhịp R03"], [24.0, "Nhịp R10"], [30.0, "Kết quả"], [35.0, "So sánh R03 và R10"], [42.0, "Kiểm tra dữ liệu USB"], [48, "Lời cảm ơn"]]}
+ ];
+ // Legacy film indices and permalinks remain valid in the study and presentation tools.
+@@ -233,7 +233,7 @@ window.addEventListener('DOMContentLoaded',()=>{
+ function manikinPanel(){
+  const photo=(file,caption)=>'<button data-photo="'+ph(file)+'" class="nomPhoto"><img alt="'+caption+'" src="assets/photos/'+file+'.webp"><span>'+caption+icon('ZoomIn')+'</span></button>';
+  return '<section id="nomM1" class="panel nomPanel" aria-labelledby="nomTitle">'+
+- '<div class="nomHead"><div><div class="eyebrow">ẢNH THỰC NGHIỆM</div><h2 id="nomTitle">M1 trên nộm</h2></div><button class="btn blue" data-nom-view="gan">'+icon('Orbit')+'Xem gắn máy 3D</button><button class="btn" data-mount>'+icon('Box')+'Đối chiếu ảnh</button><button class="btn" data-film="0" data-start="69">'+icon('Play')+'Ảnh thật · 01:09</button><button class="btn" data-use-m1>Học cách dùng M1</button></div>'+
++ '<div class="nomHead"><div><div class="eyebrow">ẢNH THỰC NGHIỆM</div><h2 id="nomTitle">M1 trên nộm</h2></div><button class="btn blue" data-nom-view="gan">'+icon('Orbit')+'Xem gắn máy 3D</button><button class="btn" data-mount>'+icon('Box')+'Đối chiếu ảnh</button><button class="btn" data-film="0" data-start="69">'+icon('Play')+'Ảnh thật · 01:09</button><a class="btn" href="#quy-trinh">Phim cách dùng</a></div>'+
+  '<div class="nomExplore"><button data-mount="lung"><img loading="lazy" src="media/3d/m1-lung.webp" alt=""><span><b>Ba điểm chạm sau lưng</b><small>Ảnh A08 và tín hiệu từng vùng</small></span>'+icon('ArrowRight')+'</button>'+
+  '<button data-use-m1="throat"><img loading="lazy" src="media/3d/m1-giai-phau.webp?v=gp2" alt=""><span><b>Giải phẫu vùng họng</b><small>15 mốc giải phẫu và 6 cảnh phim</small></span>'+icon('ArrowRight')+'</button></div>'+
+  '<div class="nomGrid"><div>'+photo('setup','Gá cụm ép bằng dây đai và nối hộp hiển thị')+
+diff --git a/tn03/assets/workbench.js b/tn03/assets/workbench.js
+index 6581804..2a2926a 100644
+--- a/tn03/assets/workbench.js
++++ b/tn03/assets/workbench.js
+@@ -108,7 +108,7 @@ window.M1Workbench=(()=>{
+    bar.innerHTML=tool('data-nom-view="gan"','Orbit','Gắn lên nộm')+tool('data-nom-view="lung"','ScanLine','Gắn sau lưng')+tool('data-circuit="esp"','Cpu','Soi mạch')+
+      '<details class="mbOther"><summary>'+icon('Ellipsis')+'<span>Thêm</span></summary><div class="mbList">'+
+      (nov||basic?'':tool('data-walk-start','Compass','Xem lần lượt 5 bước'))+(nov?'':tool('data-review-m1="0"','Activity','Cơ học và giải phẫu'))+tool('data-use-m1="throat" data-neck-3d','Layers','Giải phẫu vùng họng')+tool('data-parts-index','Boxes','Chi tiết 7 cụm')+tool('data-bolt="open"','Focus','Chốt M5')+
+-     tool('data-fault','ScanLine','Quét lỗi 3D')+tool('data-use-m1','Play','Cách dùng trên nộm')+
++     tool('data-fault','ScanLine','Quét lỗi 3D')+
+      tool('data-press','Hand','Ép với M1 3D')+'</div></details>';
+    more=bar.querySelector('details');
+    more.querySelector('.mbList').append(...actions.children);
+diff --git a/tn03/data/kham-pha.js b/tn03/data/kham-pha.js
+index 389c5bc..ab95ac5 100644
+--- a/tn03/data/kham-pha.js
++++ b/tn03/data/kham-pha.js
+@@ -1,7 +1,7 @@
+ /* Chữ cho trang Khám phá 3D. Mỗi bộ phận: tên, một câu, một điểm cần nhớ.
+    "loi" là nút đổi sang tình huống sai hoặc hỏng. "nguon" nằm trong mục Nguồn. */
+-// Liên kết cũ của Ép nộm và Nộm 3D mở thẳng mục mới. Đặt ở đây để đổi địa chỉ trước khi các tệp cũ kịp đọc
+-if(typeof URL!=='undefined'&&/[?&](epnom=1|nom=(studio|gan|lung|3d))\b/.test(location.href)){const u=new URL(location.href),n=u.searchParams.get('nom');history.replaceState(null,'',u.pathname+(u.searchParams.has('epnom')?'?xem=nhip&phan=do':'?xem=lap'+(n==='lung'?'&phan=lung':''))+'#cau-tao');}
++// Liên kết cũ của Ép nộm, Nộm 3D và Thực hành từng bước mở thẳng mục mới. Đặt ở đây để đổi địa chỉ trước khi các tệp cũ kịp đọc
++if(typeof URL!=='undefined'&&/[?&](epnom=1|use=(1|press)|nom=(studio|gan|lung|3d))\b/.test(location.href)){const u=new URL(location.href),n=u.searchParams.get('nom');history.replaceState(null,'',u.pathname+(u.searchParams.has('epnom')||u.searchParams.get('use')==='press'?'?xem=nhip&phan=do':'?xem=lap'+(n==='lung'?'&phan=lung':''))+'#cau-tao');}
+ window.KP_URL=location.href;
+ window.KP_DATA={
+  nhip:{nguon:['Cơ thể dựng từ <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a>. Dự án đã giảm số mặt, tô màu lại, dựng lại phổi, phế quản, mạch máu, đĩa đệm theo số đo trên lưới gốc và vẽ thêm một số phần. Gương mặt và mái tóc dựng từ lưới <a href="https://github.com/makehumancommunity/makehuman" target="_blank" rel="noopener">MakeHuman, CC0</a>, là hình vẽ chung, không phải người thật. Độ dịch chuyển vẽ minh họa, chuyển động được làm chậm lại.'],tab:'Một nhịp ép',ten:'Một nhịp ép',tieude:'Từ lúc hóc đến lúc <em>bật ra</em>',cau:'Xem một nhịp ép đi qua từng phần của cơ thể.',kieu:'buoc',chuoi:[['ep','Tay ép'],['hoanh','Cơ hoành lên'],['phoi','Phổi bị ép'],['bat','Bật ra']],phan:[
+diff --git a/tn03/docs/cap-nhat.html b/tn03/docs/cap-nhat.html
+index 06a763c..2b249ac 100644
+--- a/tn03/docs/cap-nhat.html
++++ b/tn03/docs/cap-nhat.html
+@@ -225,8 +225,8 @@ footer .links{margin-top:10px;font-size:13px}
+ </main>
+ <footer><div class="width">
+  <p><strong>Phần trình bày trên web</strong></p>
+- <p><a href="../?xem=nhip&amp;phan=do#cau-tao">Ép nộm</a> cho nhấn giữ để ép và xem lực hai bên. <a href="../?use=press&amp;v=nap45#cau-tao">Hướng dẫn ép</a> hiển thị nộm và mặt cắt họng cùng lúc để theo dõi khối tím qua hầu, ổ miệng rồi ra ngoài. Chuyển động chỉ để minh họa. M1 ghi lực và vùng chạm.</p>
+- <p>Trong <a href="../?v=nap45#giai-phau-m1">Giải phẫu 3D · 01:35</a>, chọn cảnh R10 rồi xem ở <strong>01:19</strong> để đối chiếu hai hình. Trong <a href="../?v=nap45#quy-trinh">Thực hành 3D · 01:00</a>, xem hai nhịp từ <strong>00:18</strong>. Số đo tại đỉnh vẫn lấy từ Bảng 6. Các giá trị giữa hai thời điểm trong mô phỏng được nội suy.</p>
++ <p><a href="../?xem=nhip&amp;phan=do#cau-tao">Ép nộm</a> cho nhấn giữ để ép và xem lực hai bên. <a href="../?xem=nhip#cau-tao">Một nhịp ép</a> cho thấy dị vật màu tím qua hầu, ổ miệng rồi ra ngoài. Chuyển động chỉ để minh họa. M1 ghi lực và vùng chạm.</p>
++ <p>Trong <a href="../?v=nap45#giai-phau-m1">Giải phẫu 3D · 01:35</a>, chọn cảnh R10 rồi xem ở <strong>01:19</strong>. Bên trái là lực trên nộm, bên phải là mặt cắt minh họa. Trong <a href="../?v=nap45#quy-trinh">Thực hành 3D · 01:00</a>, xem hai nhịp từ <strong>00:18</strong>. Số đo tại đỉnh vẫn lấy từ Bảng 6. Các giá trị giữa hai thời điểm trong mô phỏng được nội suy.</p>
+  <p><a href="../?use=throat&amp;v=nap45#cau-tao">15 mốc giải phẫu</a> · <a href="giai-phau-m1.html?v=nap45#doi-chieu">Sáu thời điểm khi nuốt và khi ho</a> · <a href="de-do-mach.html">Tám góc nhìn của hai bo mạch</a></p>
+  <p>Ngày 23/12, mô hình bổ sung <a href="../?xem=lap#cau-tao">trình tự gắn máy</a>, <a href="../?xem=lap&amp;phan=lung#cau-tao">ba điểm chạm sau lưng</a> và <a href="../?use=throat&amp;v=nap45#cau-tao">mặt cắt vùng họng</a>. Chọn cảnh <strong>So sánh R03 và R10</strong> ở 01:11 trong bản tin hoặc 00:35 trong phim thực hành.</p>
+  <p>Đặng Gia Khánh (GK) hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Trong <a href="../?v=nap45#phong-video">phòng video</a>, <a href="../?v=nap45#quy-trinh">phim quy trình 01:00</a> có đủ bảy bước. <a href="../#ban-tin">Bản tin 01:40</a> giữ mốc hình của hai nhịp R03 và R10. Cả ba phim chính của Dự án TN03 · M1 dùng giọng Anh Khôi, mở đầu bằng lời chào Ban giám khảo và kết thúc bằng 12 giây cảm ơn, ghi công cùng logo TN03 và GK. Số đo trong Bảng 6 giữ nguyên.</p>
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 3e1c223..6a35949 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -90,7 +90,7 @@
+   <li>Trong <a href="../#cau-tao">Cấu tạo</a>, chọn <b>Cụm ép</b>, <b>Dây mạch</b> hoặc <b>Hộp điều khiển</b> để xem nhãn của từng nhóm. Mở <a href="../?ct=all#cau-tao">bảy cụm</a> và thử chọn <a href="../?ct=2.3#cau-tao">bu lông chặn</a>, <a href="../?ct=3.2#cau-tao">gối bên phải</a> hoặc <a href="../?ct=7.5#cau-tao">bó dây màn hình</a>.</li>
+   <li>Chọn <a href="../?day=1#cau-tao">Tách dây</a> rồi <b>Soi từng dây</b>. Bấm <b>Nối dây</b> để nối cáp hoặc <b>Ráp lại</b> để lắp từng cụm. Khi đủ chỗ, khung bên trái phóng to vít và đai ốc đang xoay. Màu và đường dây chỉ minh họa chức năng. Hãy kiểm tra sơ đồ thực trước khi đấu điện.</li>
+   <li>Trong <a href="../?mach=esp&amp;v=m1nam#cau-tao">Soi mạch</a>, chọn một bo rồi bấm số dây. Bấm tên từng đầu nối để phóng to chỗ tiếp xúc. Số trên nút chỉ thứ tự dây trong hình. <a href="bc-tn03.pdf#page=7">Bảng 3</a> ghi số chân GPIO của bản tháng 11.</li>
+-  <li>Mở <a href="../?use=1&amp;v=nap45#cau-tao">mô phỏng cách dùng trên nộm</a>. Chọn một bước để xem lại từ lúc gá đế đến lúc ép và nhả. Để đến thẳng nhịp R03, chọn <a href="../?use=press&amp;v=nap45#cau-tao">xem thao tác ép</a>.</li>
++  <li>Mở <a href="../?xem=lap#cau-tao">Gắn M1 lên nộm</a>, chọn <b>Tiếp theo</b> để xem từng bước từ lúc đặt máy đến lúc trừ bì. Sau đó mở <a href="../?xem=nhip&amp;phan=do#cau-tao">M1 đo nhịp ép đó</a>, nhấn giữ nút để ép thử trên hình.</li>
+  </ol>
+  <figure><img src="../docs/doi-chieu.png" loading="lazy" alt="Hai gối đo trong mô hình 3D cạnh ảnh nguyên mẫu và phần hỏi đáp về nhịp R03."><figcaption>Chọn một cụm để đối chiếu mô hình với ảnh chụp. Khe lắp, đai và dây trên hình 3D có kích thước ước lượng.</figcaption></figure>
+ </details>
+@@ -160,9 +160,9 @@
+   <li><a href="../#phim-that">Nguyên mẫu M1 · 00:24</a><div><a href="../media/nguyen-mau.mp4?v=m1credits" download>MP4</a> · <a href="../media/nguyen-mau.vtt?v=m1nam" download>Phụ đề</a> · <a href="../media/nguyen-mau.txt?v=m1nam" download>Lời đọc</a></div></li>
+   <li><a href="../#chot-m5">Tháo và ráp chốt M5 · 00:19</a><div><a href="../media/chot.mp4?v=m1credits" download>MP4</a> · <a href="../media/chot.vtt?v=m1nam" download>Phụ đề</a> · <a href="../media/chot.txt?v=m1nam" download>Lời đọc</a></div></li>
+  </ul></details>
+- <p><a href="../?use=press&amp;v=nap45#cau-tao">Xem thao tác ép trên nộm 3D</a>. Ở nhịp R03, gối phải chịu 45,14 N, gối trái chịu 19,48 N. <a href="../docs/bao-cao.pdf#page=11">Bảng 6</a> ghi hai số đo này tại cùng một thời điểm.</p>
++ <p>Xem hai nhịp ép trong <a href="../#quy-trinh">phim Gắn máy, trừ bì và đo lực</a>, từ 00:18. Ở nhịp R03, gối phải chịu 45,14 N, gối trái chịu 19,48 N. <a href="../docs/bao-cao.pdf#page=11">Bảng 6</a> ghi hai số đo này tại cùng một thời điểm.</p>
+  <p><a href="../?v=lung46#quy-trinh">Thực hành 3D</a> bắt đầu bước <strong>Gá máy</strong> ở 00:06,3. Xem hai nhịp ép liên tiếp từ 00:18 đến 00:30. Chọn <strong>So sánh R03 và R10</strong> ở 00:35 để xem lại. Ở 00:42, chọn <strong>Kiểm tra dữ liệu USB</strong>. Nếu thiếu <code>luc2_N</code>, kiểm tra dây gối phải F₂ và giắc mạch đọc. Thiếu dữ liệu chưa đủ để kết luận dây lỏng, chưa cắm hay nguồn bị sụt áp. Phần cảm ơn bắt đầu ở 00:48.</p>
+- <p>Trong <a href="../?use=1&amp;v=nap45#cau-tao">hướng dẫn tương tác 41 giây</a>, chọn <strong>Nhịp R03</strong> hoặc <strong>Nhịp R10</strong> để tua từng nhịp cùng mặt cắt họng. <a href="../media/cach-dung.txt?v=nap45">Lời đọc</a> · <a href="tai-lieu-tham-khao.html?v=m1credits#mo-phong">Nguồn và giới hạn</a></p>
++ <p>Muốn xem lúc ép làm gì trong cơ thể, mở <a href="../?xem=nhip#cau-tao">Một nhịp ép</a>. <a href="tai-lieu-tham-khao.html?v=m1credits#mo-phong">Nguồn và giới hạn</a></p>
+  <p><a href="../docs/tai-lieu-tham-khao.html?v=m1credits">Tài liệu tham khảo</a> · <a href="van-hanh.html?v=nap45#nguon">Giấy phép và ghi công</a> · <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/tn03/README.md">GitHub</a> · <a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/commits/main/tn03">Lịch sử mã nguồn</a></p>
+  <p>Tài liệu tham khảo về cách viết hướng dẫn gồm <a href="https://github.com/mrdoob/three.js/blob/r160/README.md">Three.js r160</a>, <a href="https://github.com/espressif/arduino-esp32/blob/3.0.0/README.md">Arduino-ESP32 3.0.0</a>, <a href="https://github.com/bogde/HX711/blob/0.7.5/README.md">HX711 0.7.5</a> và <a href="https://github.com/GoogleChromeLabs/serial-terminal/blob/5adda5a9b239988e172166d529be80d56a0a3a46/README.md">Serial Terminal 5adda5a</a>. Số đo của M1 lấy từ hồ sơ TN03.</p>
+  </div>
+diff --git a/tn03/docs/tai-lieu-tham-khao.html b/tn03/docs/tai-lieu-tham-khao.html
+index f3c5b13..05b14a4 100644
+--- a/tn03/docs/tai-lieu-tham-khao.html
++++ b/tn03/docs/tai-lieu-tham-khao.html
+@@ -11,7 +11,7 @@
+ <section id="mo-phong">
+ <h2>Nộm tập và người thực hành trong mô hình 3D</h2>
+ <p><strong>M1 được thử trên nộm người lớn.</strong> Hình người mặc áo xanh ngọc đứng sau giúp người xem theo dõi đường đi của hai tay khi ép. Nộm mặc áo xanh lam, có đai qua vai và hai bàn tay đặt trên bàn. Cả hai hình đều do phần mềm dựng.</p>
+-<p><a href="../#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../?use=press&amp;v=m1nam#cau-tao">Xem thao tác ép 3D</a> · <a href="../?xem=lap#cau-tao">Xoay nộm</a> · <a href="../?v=m1credits#ban-tin">Bản tin 01:40</a></p>
++<p><a href="../#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../?xem=nhip&amp;phan=do#cau-tao">Ép thử trên hình 3D</a> · <a href="../?xem=lap#cau-tao">Gắn M1 lên nộm</a> · <a href="../?v=m1credits#ban-tin">Bản tin 01:40</a></p>
+ <p>Khi người tập ấn vào tấm ép, hai gối đỡ bên dưới cùng chịu lực. Trong <a href="bao-cao.pdf#page=11">nhịp R03 của Bảng 6</a>, gối phải chịu 45,14 N và gối trái chịu 19,48 N. Tỉ lệ lực ở gối phải là 69,9%. Ở nhịp R10, gối phải chịu 17,95 N, chỉ chiếm 25,8% tổng lực. Gối trái chịu 51,62 N.</p>
+ <h3 id="duong-tho">Nuốt và hóc khác nhau ở đâu?</h3>
+ <p>Mở <a href="../?use=throat#cau-tao">mặt cắt vùng họng với 15 mốc giải phẫu</a> hoặc <a href="giai-phau-m1.html?v=m1credits#doi-chieu">so sánh sáu thời điểm trên cùng một hình</a>. Khi hít vào bằng miệng, khí qua hầu, vào thanh quản rồi xuống khí quản. Thực quản nằm sau khí quản.</p>
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index 1b119fb..f62bbdc 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -101,7 +101,7 @@
+  <ul>
+  <li><b>Đặng Gia Khánh</b> hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Anh cũng đề nghị chỉnh sửa mô phỏng và phim. Cần đối chiếu phạm vi làm thực tế với học sinh và trường. Dòng tên trên web không xác nhận tư cách người hướng dẫn hay chuyên gia.</li>
+  <li><b>ChatGPT và Codex</b> hỗ trợ lập trình, chỉnh sửa giao diện, dựng lại các cảnh minh họa, tổng hợp quy định, hỏi đáp, biên tập tóm tắt và poster dự thảo. Kiểm tra lại nội dung với báo cáo gốc và biểu mẫu chính thức.</li>
+- <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 27/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, dựng lại cảnh trong hai phim, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, vẽ lại 14 slide trên web, dựng bản poster đề xuất, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên.</li>
++ <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 27/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, vẽ lại hình trong ba phim chính, giữ nguyên lời đọc, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, vẽ lại 14 slide trên web, dựng bản poster đề xuất, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên.</li>
+  <li><b>Three.js, Blender, ModernGL và FFmpeg</b> phục vụ mô phỏng 3D, dựng hình và ghép phim. Cơ quan lấy từ <a href="tai-lieu-tham-khao.html#co-the-3d">dữ liệu BodyParts3D</a>, giấy phép CC BY 4.0. <a href="../media/voice-credit.txt?v=gp2">VieNeu-TTS v3 Turbo</a> tạo lời đọc bằng giọng Anh Khôi. Cảnh thực hành trên nộm là minh họa dựng lại.</li>
+  <li><b>AI trên thiết bị</b> là vấn đề riêng. Thử chạy thuật toán trên bo chưa cung cấp độ chính xác đã kiểm chứng. Cần nhãn độc lập để đánh giá. Trạm kiểm tra máy là phần phát triển thêm.</li>
+  </ul>
+diff --git a/tn03/docs/thiet-bi.html b/tn03/docs/thiet-bi.html
+index 88a95e2..c1d9e8a 100644
+--- a/tn03/docs/thiet-bi.html
++++ b/tn03/docs/thiet-bi.html
+@@ -29,7 +29,7 @@
+ <div class="links"><a href="#gan">Gá trên nộm</a><a href="#lung">Ba điểm chạm lưng</a><a href="#bung">Cụm bụng</a><a href="#hop">Hộp và dây</a><a href="#kich-thuoc">Kích thước</a></div>
+ <p class="quiet">Chọn ảnh để mở chú thích đầy đủ trong PDF. Theo <a href="anh-thiet-bi.pdf#page=1">ghi chú của bộ ảnh</a>, AI hỗ trợ đánh số chi tiết sau khi chụp. <a href="the-le.html#khai-bao">Xem cách ghi nhận việc dùng AI</a>.</p>
+ <section id="gan">
+-<h2>Cách gá lên nộm</h2><div class="links"><a href="../?xem=lap#cau-tao">Xem trình tự gắn M1 trong 3D</a><a href="../media/gan-m1.mp4?v=lung46">Phim gắn máy · 00:10</a></div>
++<h2>Cách gá lên nộm</h2><div class="links"><a href="../?xem=lap#cau-tao">Xem trình tự gắn M1 trong 3D</a><a href="../?xem=lap&amp;phan=lung#cau-tao">Gắn ba cảm biến lưng</a></div>
+ <div class="album">
+ <a class="shot" id="A05" href="anh-thiet-bi.pdf#page=6" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a05.jpeg" alt="A05 · M1 trên nộm thực hành"><div><b>A05 · M1 trên nộm thực hành ↗</b><span>Hai đai giữ cụm đo trước bụng. Thiết bị gắn ngoài nên có thể tháo khỏi nộm.</span></div></a>
+ <a class="shot" id="A07" href="anh-thiet-bi.pdf#page=8" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a07.jpeg" alt="A07 · Hai đai giữ cụm bụng"><div><b>A07 · Hai đai giữ cụm bụng ↗</b><span>Hai đai đi qua khe trên tấm đế. Chưa ghi độ căng của đai sau mỗi lần gá.</span></div></a>
+@@ -73,6 +73,6 @@
+ <div class="links"><a href="lap-rap.pdf#page=1">6 ảnh trước khi bọc đệm ↗</a><a href="lap-rap.pdf#page=2">Bảng kích thước gốc ↗</a><a href="../?day=1#cau-tao">Tách lớp 3D →</a></div>
+ <details id="stl"><summary>Tra kích thước của 26 mẫu chi tiết</summary><p>Kích thước bao theo trục X × Y × Z, đơn vị mm. Bảng có nhiều phương án. Các chi tiết có thể lồng vào nhau khi ráp nên không cộng kích thước để suy ra kích thước toàn máy.</p><div class="filter"><input data-search type="search" placeholder="Tìm tên chi tiết hoặc mã bản vẽ" aria-label="Tìm tên chi tiết hoặc mã bản vẽ"><span role="status"></span><button type="button" hidden>Xóa tìm kiếm</button></div><div class="dim" data-row><span><b>Khung ngàm lá uốn</b><small>03_Khung_Ngam_La_Uon_Song_Song_PETG_x2</small></span><b>52 × 16 × 15 mm</b></div><div class="dim" data-row><span><b>Đệm kê hai gối đo</b><small>04_Dem_Ke_Cum_Dual_Loadcell_50kg_PETG_x1</small></span><b>40 × 27,5 × 2,3 mm</b></div><div class="dim" data-row><span><b>Thân hộp SideDock</b><small>05A_Than_Hop_SideDock_1_1_Shopee_PETG_x1</small></span><b>118 × 81 × 36 mm</b></div><div class="dim" data-row><span><b>Nắp hộp TFT</b><small>05B_Nap_Mat_TFT_3_5_Va_ToF_1_1_Shopee_PETG_x1</small></span><b>118 × 81 × 12,5 mm</b></div><div class="dim" data-row><span><b>Vòng đệm kẹp mạch</b><small>05C_LongDen_Kep_Mach_5x7_PETG_x4</small></span><b>7,5 × 7,5 × 1,5 mm</b></div><div class="dim" data-row><span><b>Đài tỳ tay chữ L</b><small>06A_Dai_Ty_Tay_Chu_L_90Do_PETG_x1</small></span><b>62 × 58 × 36 mm</b></div><div class="dim" data-row><span><b>Con trượt ép FSR</b><small>06B_Con_Truot_Ep_FSR_PETG_x2</small></span><b>17 × 17 × 4,4 mm</b></div><div class="dim" data-row><span><b>Tay phản xạ quang học</b><small>07_Tay_Phan_Xa_Quang_Hoc_ToF_Trang_Nham_PETG_x1</small></span><b>76 × 50 × 8 mm</b></div><div class="dim" data-row><span><b>Ngàm kẹp lưng</b><small>08A_Ngam_Kep_Lung_C_Clamp_PETG_x1</small></span><b>54 × 55 × 48 mm</b></div><div class="dim" data-row><span><b>Ống chặn hành trình</b><small>08B_Ong_Chem_HardStop_14_5mm_PETG_x4</small></span><b>13 × 13 × 14,5 mm</b></div><div class="dim" data-row><span><b>Đệm hàm kẹp</b><small>08C_Dem_Chem_Ham_Kep_14mm_PETG_x1</small></span><b>28 × 34 × 14 mm</b></div><div class="dim" data-row><span><b>Đệm EVA định hình</b><small>PA_S4_EVA_Conformal</small></span><b>62 × 52,5 × 23,55 mm</b></div><div class="dim" data-row><span><b>Đệm FSR đơn</b><small>PA_S4_FSR_Puck_Single</small></span><b>12,5 × 12,5 × 2 mm</b></div><div class="dim" data-row><span><b>Đệm FSR đôi</b><small>PA_S4_FSR_Puck_x2</small></span><b>32,5 × 12,5 × 2 mm</b></div><div class="dim" data-row><span><b>Đệm FSR sáu vị trí</b><small>PA_S4_FSR_Puck_x6</small></span><b>44,5 × 28,5 × 2 mm</b></div><div class="dim" data-row><span><b>Cụm liền khối S4</b><small>PA_S4_Monoblock_Tam02_5mm</small></span><b>62 × 55,5 × 26,3 mm</b></div><div class="dim" data-row><span><b>Khung nâng hộp</b><small>05A_Ext_Khung_Nang_Hop_20mm_PETG_x1</small></span><b>118 × 81 × 22,5 mm</b></div><div class="dim" data-row><span><b>Giá nghiêng 38°</b><small>05D_Ke_Dung_Dock_Nghieng_38Do_PETG_x1</small></span><b>125,6 × 115 × 73,31 mm</b></div><div class="dim" data-row><span><b>Má kẹp góc</b><small>K01J_Ma_Kep_Goc_x4</small></span><b>17,5 × 17,5 × 4 mm</b></div><div class="dim" data-row><span><b>Mảnh góc in thử</b><small>K01T_Manh_Goc_In_Thu_x1</small></span><b>37,5 × 37,5 × 25 mm</b></div><div class="dim" data-row><span><b>Váy đế</b><small>K01_Vay_De_Trang_x1</small></span><b>155 × 160,5 × 25 mm</b></div><div class="dim" data-row><span><b>Nắp mặt ép</b><small>K02_Nap_Mat_Ep_x1</small></span><b>118 × 118 × 1,6 mm</b></div><div class="dim" data-row><span><b>Mũ chụp ốc góc</b><small>K04_Mu_Chup_Oc_Goc_Teal_x4</small></span><b>14 × 14 × 8,4 mm</b></div><div class="dim" data-row><span><b>Viền nắp hộp</b><small>K05_Bezel_Nap_Hop_Teal_x1</small></span><b>118 × 81 × 2 mm</b></div><div class="dim" data-row><span><b>Nửa dưới K07</b><small>K07A_Nua_Duoi_x1</small></span><b>3,8 × 18 × 5,75 mm</b></div><div class="dim" data-row><span><b>Nửa trên K07</b><small>K07B_Nua_Tren_x1</small></span><b>3,8 × 18 × 5,75 mm</b></div></details>
+ <p class="tip"><strong>Cần đo trên máy</strong> &nbsp; Khe giữa hai tấm khi ép và nhả, vị trí điểm chạm, chiều dài dây và khối lượng cụm bụng. Cần quay thêm một vòng quanh nộm và trọn một nhịp ép để đối chiếu.</p>
+-<p>Ảnh A15 chụp màn hình tắt. Phần hiển thị R03 và R10 trên <a href="../?use=1#cau-tao">mô phỏng 3D</a> dùng số liệu đỉnh từ <a href="bao-cao.pdf#page=11">Bảng 6</a>.</p></section>
++<p>Ảnh A15 chụp màn hình tắt. Phần hiển thị R03 và R10 trong <a href="../#quy-trinh">phim thực hành</a> dùng số liệu đỉnh từ <a href="bao-cao.pdf#page=11">Bảng 6</a>.</p></section>
+ <div class="endLinks"><a href="../#tai-lieu">← Về tài liệu dự án</a><a href="minh-chung.html">Kiểm tra số liệu →</a></div>
+ </main><script src="ho-so.js"></script></body></html>
+\ No newline at end of file
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 204cfe7..98d9eed 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -103,15 +103,15 @@
+ <summary>Xem phim và tìm đúng cảnh</summary>
+ 
+ <p>Phòng video có ba phim chính kèm lời đọc và phụ đề tiếng Việt. Các đoạn cận cảnh được lưu trong phần hướng dẫn. Trong cảnh quay nguyên mẫu, lời đọc thay cho âm thanh hiện trường. Phần mô phỏng trên nộm và các phim về M1 dùng <a href="../media/voice-credit.txt?v=gp2">giọng nam Anh Khôi, tổng hợp bằng VieNeu-TTS v3 Turbo</a>.</p>
+-<p><a href="../?v=lung46#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../media/gan-sau-lung.mp4?v=lung46">Cận cảnh gắn cảm biến lưng</a> · <a href="../media/quy-trinh.mp4?v=gp2">MP4</a> · <a href="../media/quy-trinh.vtt?v=nap45">Phụ đề</a> · <a href="../media/quy-trinh.txt?v=nap45">Lời đọc</a> · <a href="../media/thuyet-minh/quy-trinh.mp3?v=nap45">MP3</a></p>
++<p><a href="../?v=lung46#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../?xem=lap&amp;phan=lung#cau-tao">Gắn ba cảm biến lưng, 3D</a> · <a href="../media/quy-trinh.mp4?v=gp2">MP4</a> · <a href="../media/quy-trinh.vtt?v=nap45">Phụ đề</a> · <a href="../media/quy-trinh.txt?v=nap45">Lời đọc</a> · <a href="../media/thuyet-minh/quy-trinh.mp3?v=nap45">MP3</a></p>
+ <p><a href="../?v=nap45#giai-phau-m1">Cơ chế thở, nuốt và ho · 01:35 · 23 cảnh</a> · <a href="../media/giai-phau-m1.mp4?v=gp2">MP4</a> · <a href="../media/giai-phau-m1.vtt?v=nap45">Phụ đề</a> · <a href="../media/giai-phau-m1.txt?v=nap45">Lời đọc</a> · <a href="../media/thuyet-minh/giai-phau-m1.mp3?v=nap45">MP3</a></p>
+-<p>Trong <a href="giai-phau-m1.html?v=nap45#xem-phim">trình xem từng khung hình</a>, chọn <strong>R03 · Lệch phải</strong> (01:12,8) hoặc <strong>R10 · Lệch trái</strong> (01:15,8). Xem chậm từ 01:18,8 đến 01:19,4 để đối chiếu lúc khối tím qua môi trên mặt cắt và trên nộm. Cảnh <strong>Giới hạn của M1</strong> bắt đầu ở 01:19,65. <a href="giai-phau-m1.html?v=nap45#doi-chieu">So sánh các thời điểm khi nuốt và khi ho</a>.</p>
++<p>Trong <a href="giai-phau-m1.html?v=nap45#xem-phim">trình xem từng khung hình</a>, chọn <strong>R03 · Lệch phải</strong> (01:12,8) hoặc <strong>R10 · Lệch trái</strong> (01:15,8). Xem chậm từ 01:18,8 đến 01:19,4 để thấy khối tím qua môi trên mặt cắt. Cảnh <strong>Giới hạn của M1</strong> bắt đầu ở 01:19,65. <a href="giai-phau-m1.html?v=nap45#doi-chieu">So sánh các thời điểm khi nuốt và khi ho</a>.</p>
+ <p><a href="../#ban-tin">Bản tin y sinh · 01:40</a> · <a href="../media/m1-bantin.mp4?v=lung46">MP4</a> · <a href="../media/m1-bantin.vtt?v=m1credits">Phụ đề</a> · <a href="../media/m1-bantin.txt?v=m1credits">Lời đọc</a> · <a href="../media/thuyet-minh/m1-bantin.mp3?v=m1credits">MP3</a></p>
+ <p><a href="../#phim-that">Phim nguyên mẫu · 00:24</a> · <a href="../media/nguyen-mau.mp4?v=m1credits">MP4</a> · <a href="../media/nguyen-mau.vtt?v=m1nam">Phụ đề</a> · <a href="../media/nguyen-mau.txt?v=m1nam">Lời đọc</a></p>
+ <p><a href="../#chot-m5">Tháo và ráp chốt M5 · 00:19</a> · <a href="../media/chot.mp4?v=m1credits">MP4</a> · <a href="../media/chot.vtt?v=m1nam">Phụ đề</a> · <a href="../media/chot.txt?v=m1nam">Lời đọc</a></p>
+ <p>Trong <a href="../?v=lung46#quy-trinh">Thực hành 3D</a>, sau lời chào là bước <strong>Gá máy</strong> ở 00:06,3. Khi cài đai, bạn sẽ nghe câu “Vòng dây đai quanh thân và cài khóa.” Ở <a href="bao-cao.pdf#page=11">nhịp R03</a> (00:18–00:24), gối phải chịu lực lớn hơn. Với R10 (00:24–00:30), gối trái chịu lực lớn hơn. Đoạn <strong>So sánh R03 và R10</strong> kéo dài từ 00:35 đến 00:42. Ở 00:42, chọn <strong>Kiểm tra dữ liệu USB</strong>. Nếu thiếu <code>luc2_N</code>, kiểm tra dây gối phải F₂ và giắc mạch đọc. Thiếu dữ liệu chưa đủ để kết luận dây lỏng, chưa cắm hay nguồn bị sụt áp.</p>
+ <p>Ở cảnh dị vật ra ngoài, nhìn mặt cắt để thấy hướng luồng khí và đường đi của dị vật. Đây là hình minh họa. M1 chỉ ghi lực và vùng chạm.</p>
+-<p><a href="../?use=press&amp;v=nap45#cau-tao">Xem lại thao tác ép trên nộm 3D</a> · <a href="tai-lieu-tham-khao.html?v=m1credits#mo-phong">Nguồn và giới hạn</a></p>
++<p><a href="../?xem=nhip&amp;phan=do#cau-tao">Ép thử trên hình 3D</a> · <a href="tai-lieu-tham-khao.html?v=m1credits#mo-phong">Nguồn và giới hạn</a></p>
+ <p>Phim nguyên mẫu dài 24 giây. Từ 00:03 đến 00:20 là 17 giây quay máy thật ngày 02/12/2026 trước khi gá lên nộm. Dừng ở 00:10 để tìm cáp dẹt và 00:14 để xem tấm ép. Bảng sau ghi các mốc trong bản tin y sinh dài 100 giây.</p>
+ <div class="wide"><table>
+ <thead><tr><th>Nội dung</th><th>Mốc</th><th>Điều cần quan sát</th></tr></thead>
+@@ -134,10 +134,10 @@
+ <summary>Xoay, tách dây và xem cách lắp trên nộm</summary>
+ <p><a href="../#cau-tao">Mở mô hình 3D</a></p><ol>
+ <li>Xem <a href="../media/nguyen-mau.mp4?v=m1credits">cảnh quay nguyên mẫu</a> để nhận ra cụm ép, cáp dẹt và hộp điều khiển trên máy thật. Sau mục ảnh trên nộm có ba thẻ <strong>Cách làm</strong>, <strong>Lỗi đã gặp</strong> và <strong>Kết quả</strong>. Mục <strong>Đối chiếu với máy thật</strong> cho phép chọn một trong bảy cụm, xoay 3D, xem ảnh, xem đoạn phim thực tế và tự kiểm tra.</li>
+-<li>Trong mục <strong>Cấu tạo</strong>, bấm <strong>Trên nộm 3D</strong>. Lần lượt chọn <strong>Toàn cảnh</strong>, <strong>Cụm ép</strong>, <strong>Đường dây</strong> và <strong>Màn hình</strong>. Kéo mô hình để xoay, dùng nút + hoặc − để phóng to hoặc thu nhỏ. Chọn ảnh thật để phóng to rồi bấm lần nữa để trở về. Trong bản tin, ảnh gá máy xuất hiện ở 01:09. Muốn xem dữ liệu trực tiếp, hãy đóng khung 3D và vào <strong>Theo dõi</strong>.</li>
++<li>Mở <a href="../?xem=lap#cau-tao">Gắn M1 lên nộm</a>, chọn <strong>Tiếp theo</strong> để đi qua sáu bước: đặt máy, thắt đai, dán cảm biến lưng, nối cáp, cắm USB và trừ bì. Kéo để xoay, lăn chuột hoặc chụm hai ngón để phóng to. Trong bản tin, ảnh gá máy xuất hiện ở 01:09. Muốn xem dữ liệu trực tiếp, vào <strong>Theo dõi</strong>.</li>
+ </ol>
+ <p>Để phân tích từng bộ phận, mở <strong>Cấu tạo</strong> rồi chọn <strong>Phân tích</strong>. Trong hình đã tách lớp, bấm <strong>Phân tích 7 cụm</strong> ở phía trên danh sách bên trái. Chọn tên chi tiết để làm mờ các phần còn lại. Dùng <strong>Chỉ xem phần này</strong> khi cần xoay một chi tiết, <strong>Cả cụm</strong> để nhìn các bộ phận cạnh nhau và <strong>Về mô hình</strong> để quay lại 7 cụm. Khi bấm vào ảnh gốc có thể phóng to và tải ảnh. Vật liệu và chi phí được ghi theo cụm, không chia đơn giá khi hồ sơ chưa tách riêng.</p>
+-<p><a href="../?use=1&amp;v=nap45#cau-tao"><strong>Mô phỏng cách dùng M1 trên nộm · 41 giây</strong></a> · Chọn <strong>Nghe hướng dẫn</strong> để bật lời đọc. Chọn <strong>Nhịp R03</strong> hoặc <strong>Nhịp R10</strong> để xem tay ép, mặt cắt họng và lực tại đỉnh. Ở <a href="../?xem=nhip&amp;phan=do#cau-tao">bước 8 của Một nhịp ép</a>, nhấn giữ nút để tự ép trên hình. Các đỉnh lực lấy từ Bảng 6, trang 11 của báo cáo tháng 12. Mô phỏng không ghi vào phiên USB. <a href="../media/cach-dung.vtt?v=nap45">Phụ đề</a> · <a href="../media/cach-dung.mp3?v=nap45">Lời đọc riêng</a></p>
++<p><a href="../#quy-trinh"><strong>Phim Gắn máy, trừ bì và đo lực · 01:00</strong></a> có lời đọc, đủ hai nhịp R03 và R10. <a href="../?xem=lap#cau-tao">Gắn M1 lên nộm</a> cho xoay và xem từng bước. Ở <a href="../?xem=nhip&amp;phan=do#cau-tao">bước 8 của Một nhịp ép</a>, nhấn giữ nút để tự ép trên hình. Các đỉnh lực lấy từ Bảng 6, trang 11 của báo cáo tháng 12. Mô phỏng không ghi vào phiên USB.</p>
+ <p>Chọn “Soi từng dây” rồi “Tất cả dây” để thấy sáu nhóm. Bấm tên một nhóm để phóng to, hoặc chọn “Về máy” để xem lại cả bảy cụm. Đầu nối và màu dây được vẽ để giải thích chức năng, không dùng để suy ra thứ tự chân cắm.</p>
+ <p>Mở <strong>Cấu tạo</strong> để chọn bản tháng 11 hoặc tháng 12. Kéo để xoay, nhấn <strong>Tách lớp</strong>, tạm dừng hoặc kéo thanh trượt. Chọn một điểm trên mô hình để xem riêng và so với ảnh. Bấm <strong>Tách dây</strong> để xem riêng đường tín hiệu từ cụm ép tới hộp điều khiển, hoặc mở thẳng <a href="../?day=1#cau-tao">mô hình đã tách dây</a>. Khi tách hết các lớp, dây cũng tự tách ra. Bấm <strong>Nối dây</strong> để nối lại cáp hoặc <strong>Ráp lại</strong> để đưa cả máy về vị trí lắp. Màu, chiều dài và đường đi dây chỉ để minh họa. Không dùng mô hình làm sơ đồ đấu điện.
+ </p>
