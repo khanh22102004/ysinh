@@ -42,4 +42,9 @@ done
 cd tn03
 mkdir d
 cp -R *.html assets data docs media slides firmware d/
+
+# 5. Gộp tệp của trang chính cho nhanh. Không gộp được thì vẫn dùng trang chưa gộp.
+if command -v node >/dev/null 2>&1; then
+  node "$GOC/gop.mjs" d || echo "Bỏ qua bước gộp tệp."
+fi
 echo "Đã dựng xong trang TN03, bản nâng cấp 26/12/2026."
