@@ -1,0 +1,591 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index 3d294ff..02e90c3 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -11,7 +11,15 @@ const signed=n=>(n>0?'+':'')+fmt(n);
+ const dir=e=>e<0?'lệch trái':e>0?'lệch phải':'ở tâm';
+ const pct=(a,n)=>fmt(100*a/n,1)+'%';
+ const ph=(file)=>photos.findIndex(x=>x.file===file+'.webp'||x.file===file+'.jpeg');
+-const sections=['tong-quan','cau-tao','du-lieu','nhat-ky','tien-do','tai-lieu','theo-doi','phong-video'];
++const sections=['tong-quan','cau-tao','du-lieu','nhat-ky','tien-do','tai-lieu','theo-doi','phong-video','hieu-chuan'];
++// Trang riêng chỉ tải mã khi có người mở: [tệp kiểu, các tệp mã, đối tượng có hàm mo(khung)].
++const trangRieng={8:['assets/hieu-chuan.css',['assets/hieu-chuan-tinh.js','assets/hieu-chuan.js'],()=>window.M1BanHC]};
++const daTai=new Map(),taiTep=f=>{if(!daTai.has(f))daTai.set(f,new Promise((ok,no)=>{const k=f.endsWith('.css'),e=document.createElement(k?'link':'script');if(k)e.rel='stylesheet';e[k?'href':'src']=f+'?v=hc1';e.onload=ok;e.onerror=()=>{daTai.delete(f);e.remove();no(Error(f))};document.head.append(e)}));return daTai.get(f)};
++async function moRieng(i){
++ const [kieu,ma,lay]=trangRieng[i],khung=document.getElementById('trangRieng');
++ try{await taiTep(kieu);for(const f of ma)await taiTep(f);if(khung?.isConnected)lay().mo(khung)}
++ catch{if(khung?.isConnected)khung.innerHTML='<div class="head"><div><h2>Chưa tải được trang này</h2><p>Kiểm tra mạng rồi bấm tải lại.</p></div><button type="button" class="small blue" onclick="location.reload()">Tải lại</button></div>'}
++}
+ const forms=['Công văn đề nghị mượn nộm','Biên bản bàn giao tài sản','Giấy xác nhận thử nghiệm tại bệnh viện','Phiếu xác nhận cơ quan nghiên cứu tại trường (Mẫu IVc)','Phiếu xác nhận cơ quan nghiên cứu tại bệnh viện (Mẫu IVc)','Phiếu đánh giá chuyên môn của bác sĩ và giảng viên y khoa','Phiếu đánh giá trải nghiệm của người học'];
+ let nov=false;const decemberParts=[
+  ['Đế mica và dây đai','140 × 140 × 5 mm','Tấm đế làm điểm tựa cho hai gối đo. Dây đai đi qua các khe trên đế để giữ cụm ép ở vùng bụng mà không cần khoan vào nộm.','z13', 'Hình 2, 3'],
+@@ -378,7 +386,8 @@ function render(reset=true){
+  window.closeM1Practice?.();
+  window.M1FaultPanel?.close(false);
+  const index=Math.max(0,sections.indexOf(location.hash.slice(1)));route=sections[index];
+- $$('#nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+route);if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
++ const muc='#'+(index>7?'theo-doi':route);
++ $$('#nav a').forEach(a=>{a.classList.toggle('active',a.hash===muc);if(a.hash===muc)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(nov&&index!==1)pickVersion(false);
+  document.body.classList.toggle('inspecting',index===1);
+  document.body.classList.toggle('m1Start',index===0);
+@@ -416,7 +425,8 @@ function render(reset=true){
+      else if(index===1&&args.get('day')==='1')viewer.toggle('tray');
+    }
+  }
+- view.innerHTML=[project,hardware,results,historyPage,progress,docs,Live.panel,videoRoom][index]();
++ view.innerHTML=index>7?'<div id="trangRieng" class="hc"><p>Đang mở…</p></div>':[project,hardware,results,historyPage,progress,docs,Live.panel,videoRoom][index]();
++ if(index>7)moRieng(index);
+  if(index===1)view.insertAdjacentHTML('afterbegin',manikinPanel());
+  window.pageGoal?.(index,view);
+  if(index===2){compare();mountReport()}
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 587545e..17a3bab 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -452,6 +452,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'dungsau',r=>/(vì sao|tại sao|sao|có phải|nên) .*(đứng|quỳ).*(sau|trước)|đứng hay quỳ|(đứng|quỳ) (ở )?(đâu|phía nào|thế nào|chỗ nào)|tư thế (người )?cứu/i.test(r)&&!/máy|m1|nộm|hình|web/i.test(r)],
+     [/./,'hainguoi',r=>/(hai|2|nhiều|ba|3) người.*(cùng )?(cứu|giúp|làm|sơ cứu)|có (thêm )?người (khác )?(giúp|phụ)/i.test(r)&&!/nhịp|m1|máy|đề tài|dự án/i.test(r)],
+     [/./,'phamvi',r=>/(phạm vi|đối tượng|khách thể) (nghiên cứu|đề tài|của đề tài|của dự án)/i.test(r)],
++    [/./,'banhc',r=>/(cách|làm sao|thế nào|hướng dẫn|ở đâu|làm gì).*hiệu chuẩn|hiệu chuẩn.*(thế nào|bằng (gì|quả cân|tạ)|ở đâu|ra sao|làm sao|cách nào|mất bao lâu|cần gì)|(phiếu|bàn) hiệu chuẩn/i.test(r)&&!/(^|\s)(đã|chưa|vì sao|tại sao|trừ bì)(?=[\s?.,]|$)/i.test(r)],
+     [/./,'laplai',r=>/(lặp lại|đo lại|làm lại) .*(thí nghiệm|nhiều lần|phép đo|mấy lần|cùng (một )?số|giống nhau)|độ lặp lại|(thí nghiệm|phép đo|kết quả).*(lặp lại|ổn định)/i.test(r)&&!/em sẽ|thay đổi/i.test(r)],
+     [/./,'aiep',r=>/(ai|người nào) (là người )?(đã )?ép (17|mười bảy|các|những|thử)|người ép (17|mười bảy|các|thử)?.*là ai/i.test(r)],
+     [/./,'daoduc',r=>/đạo đức|(thí nghiệm|thử nghiệm|dự án|đề tài).*an toàn (không|chứ|chưa)/i.test(r)&&!/hồ sơ|đơn/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 20f6ba5..1d0f895 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -217,7 +217,7 @@
+   ['Bắt đầu',['start','lydo','cauhoi','phamvi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
+   ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','tenzo','esp32','gpio','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
+   ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','doikg','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+-  ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','laplai','aiep','daoduc','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
++  ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','banhc','laplai','aiep','daoduc','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+   ['Sử dụng',['usbhong','manden','khongmang','matdien','dienthoai','dung3d','khungtracuu','gopy',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
+   ['Bác sĩ hỏi',['hocthat','moitim','dungsau','hainguoi','luc3d','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index 695d65d..ded379b 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -60,6 +60,7 @@
+    ['Chi tiết 7 cụm','Linh kiện','Boxes','data-parts-index','bu lông ngàm ốc vít đế mica lắp ráp'],
+    ['Lực 3D','Mô hình','Activity','mode:loads','F1 F2 hai gối đo R03 R10'],
+    ['Theo dõi trực tiếp','Trạm đo','Activity','#theo-doi','đồ thị theo dõi dữ liệu đo thời gian thực USB'],
++   ['Hiệu chuẩn M1','Quả cân','can','#hieu-chuan','hiệu chuẩn hiệu chỉnh quả cân tạ kg sai số độ chính xác hệ số lặp lại vị trí phiếu kiểm định'],
+    ['Dữ liệu thực nghiệm','Biểu đồ','ChartColumn','#du-lieu','so sánh kết quả đo 17 nhịp R03 R10 độ lệch bảng 6'],
+    ['Nhật ký nghiên cứu','Dự án','NotebookPen','#nhat-ky','hành trình quá trình ghi chép'],
+    ['Tiến độ dự án','Dự án','ListChecks','#tien-do','công việc mốc thời gian'],
+diff --git a/tn03/assets/goals.js b/tn03/assets/goals.js
+index efe200b..791fbf0 100644
+--- a/tn03/assets/goals.js
++++ b/tn03/assets/goals.js
+@@ -20,7 +20,7 @@
+   4:()=>{
+    const d=days(),before=d>0;
+    return wrap('Còn việc gì trước ngày thi?',before?'Ba việc làm số đo đáng tin hơn. Làm theo thứ tự từ 1 đến 3.':'Ba việc cần làm tiếp để số đo đáng tin hơn.',
+-    steps([['Sửa đầu cắm cảm biến góc','bốn đầu cắm và giắc số 1'],['Hiệu chuẩn hai gối','quả cân ở −10, 0, +10 mm'],['Thử với nhiều người tập','có người chấm độc lập']]),
++    steps([['Sửa đầu cắm cảm biến góc','bốn đầu cắm và giắc số 1'],['<a href="#hieu-chuan">Hiệu chuẩn hai gối</a>','có bàn hướng dẫn từng bước'],['Thử với nhiều người tập','có người chấm độc lập']]),
+     (before?'<span class="goalDays"><b>'+d+'</b> ngày nữa đến kỳ thi cấp tỉnh</span>':''))
+   },
+   5:()=>wrap('Nên đọc gì trước?','Chọn theo thời gian bạn có.',
+diff --git a/tn03/assets/hieu-chuan-tinh.js b/tn03/assets/hieu-chuan-tinh.js
+new file mode 100644
+index 0000000..59322cc
+--- /dev/null
++++ b/tn03/assets/hieu-chuan-tinh.js
+@@ -0,0 +1,86 @@
++/* TN03 | Phép tính cho bàn hiệu chuẩn M1. Chỉ có công thức, không vẽ, không đọc cổng USB.
++   Kế hoạch đo theo mục 4.4 của Phụ lục IIIa: ba vòng tăng rồi giảm để tìm hệ số, một vòng riêng để kiểm tra,
++   sau đó đặt cùng một tải ở −10, 0, +10 mm, tháo ra gá lại và đặt thêm lần nữa.
++   Đặt tải ở giữa chỉ cho biết tổng lực. Phải có tải ở vạch trái và vạch phải thì mới tách được hệ số của từng bên. */
++(root=>{
++ 'use strict';
++ const G=9.80665,NUA=13,VACH=10,MUC={luc:5,lap:2,viTri:2};
++ const GOI={du:[0,5,10,20,30,40],gon:[0,5,10,20]};
++ const tong=a=>a.reduce((s,x)=>s+x,0),tb=a=>a.length?tong(a)/a.length:NaN;
++ const lechChuan=a=>{if(a.length<2)return NaN;const m=tb(a);return Math.sqrt(tong(a.map(x=>(x-m)**2))/(a.length-1))};
++ const lonNhat=a=>a.length?Math.max(...a.map(Math.abs)):NaN;
++ // Các mức người dùng gõ: "0, 2,5 5 10" hay "0 5 10". Dấu phẩy sát hai chữ số vẫn hiểu là số lẻ khi có khoảng trắng ngăn các mức.
++ function docMuc(chu){
++  const s=String(chu).trim(),cach=/[;\s]/.test(s.replace(/,\s+/g,' '))||!/,/.test(s);
++  const so=(cach?s.replace(/,(?=\s|$)/g,' ').split(/[;\s]+/):s.split(',')).filter(Boolean).map(x=>Number(x.replace(',','.')));
++  if(!so.length||so.some(x=>!Number.isFinite(x)||x<0))return null;
++  return [...new Set([0,...so])].sort((a,b)=>a-b);
++ }
++ // Danh sách từng lần đặt tải. phan 1: tìm hệ số · 2: kiểm tra · 3: vị trí.
++ function lich({goi='du',muc=GOI[goi],vong=goi==='gon'?1:3,kgViTri=10}={}){
++  const B=[],them=(phan,v,huong,kg,x)=>B.push({phan,vong:v,huong,kg,x});
++  for(let v=1;v<=vong;v++){for(const kg of muc)them(1,v,'tang',kg,0);for(const kg of [...muc].reverse())them(1,v,'giam',kg,0);}
++  for(const kg of muc)them(2,1,'tang',kg,0);for(const kg of [...muc].reverse())them(2,1,'giam',kg,0);
++  for(let v=1;v<=2;v++){them(3,v,'tang',0,0);for(const x of [-VACH,0,VACH])them(3,v,'tang',kgViTri,x);}
++  return B;
++ }
++ /* diem: [{phan,vong,huong,kg,x,f1,f2}], kg là khối lượng thật đã cân, f1 f2 là số M1 đọc (N). */
++ function tinh(diem){
++  const nhom={};for(const d of diem)(nhom[d.phan+'-'+d.vong]??=[]).push(d);
++  const P=[];let veKhong=NaN;
++  for(const k in nhom){
++   const ds=nhom[k],khong=ds.filter(d=>d.kg===0),o=khong[0]||{f1:0,f2:0};
++   if(khong.length>1){const z=khong.at(-1),c=Math.abs(z.f1+z.f2-o.f1-o.f2);veKhong=Number.isNaN(veKhong)?c:Math.max(veKhong,c);}
++   for(const d of ds)if(d.kg>0)P.push({...d,W:d.kg*G,a:(d.f1-o.f1)/(d.kg*G),b:(d.f2-o.f2)/(d.kg*G)});
++  }
++  const khop=P.filter(p=>p.phan!==2),S=(f,g)=>tong(khop.map(p=>f(p)*g(p))),A=p=>p.a,B=p=>p.b,M=()=>1;
++  let k1=1,k2=1,tach=false,du=NaN,se1=NaN,se2=NaN,co=false;
++  if(khop.length){
++   const s11=S(A,A),s12=S(A,B),s22=S(B,B),t1=S(A,M),t2=S(B,M),det=s11*s22-s12*s12;
++   co=s11+s22>0;
++   if(s11>0&&s22>0&&det/(s11*s22)>.02){
++    k1=(t1*s22-t2*s12)/det;k2=(t2*s11-t1*s12)/det;tach=true;
++    if(khop.length>2){du=Math.sqrt(tong(khop.map(p=>(k1*p.a+k2*p.b-1)**2))/(khop.length-2));se1=du*Math.sqrt(s22/det);se2=du*Math.sqrt(s11/det);}
++   }else if(co){
++    const s=khop.map(p=>p.a+p.b);k1=k2=tong(s)/tong(s.map(x=>x*x));
++    if(s.length>1)du=Math.sqrt(tong(s.map(x=>(k1*x-1)**2))/(s.length-1));
++   }
++  }
++  for(const p of P){
++   p.sai=(k1*p.a+k2*p.b-1)*100;p.saiTruoc=(p.a+p.b-1)*100;p.F=(k1*p.a+k2*p.b)*p.W;
++   p.ex=NUA*(k2*p.b-k1*p.a)/(k2*p.b+k1*p.a);p.exTruoc=NUA*(p.b-p.a)/(p.b+p.a);
++  }
++  // Mốc 5 % áp dụng từ 10 kg. Không có mức nào từ 10 kg thì tạm xét hai mức nặng nhất và ghi rõ là chưa đủ.
++  const mucCo=[...new Set(P.map(p=>p.kg))].sort((a,b)=>a-b),nang=mucCo.filter(k=>k>=9.5),xet=nang.length?nang:mucCo.slice(-2),trong=p=>xet.includes(p.kg);
++  const rieng=P.filter(p=>p.phan===2&&trong(p)),kiem=rieng.length?rieng:P.filter(p=>p.phan===1&&trong(p));
++  const cv=xet.map(kg=>{const v=P.filter(p=>p.kg===kg&&p.x===0).map(p=>p.F/p.W);return {kg,n:v.length,cv:v.length>1?lechChuan(v)/tb(v)*100:NaN}}).filter(c=>Number.isFinite(c.cv));
++  const tre=[];for(const k in nhom)for(const kg of xet){const u=P.find(p=>p.phan+'-'+p.vong===k&&p.kg===kg&&p.huong==='tang'&&p.x===0),d=P.find(p=>p.phan+'-'+p.vong===k&&p.kg===kg&&p.huong==='giam'&&p.x===0);if(u&&d&&k[0]!=='3')tre.push((u.F-d.F)/u.W*100);}
++  const vt=P.filter(p=>p.phan===3).map(p=>({x:p.x,vong:p.vong,ex:p.ex,truoc:p.exTruoc,sai:p.ex-p.x,saiTruoc:p.exTruoc-p.x}));
++  const kq={k1,k2,tach,se1,se2,du:du*100,n:P.length,diem:P,xet,duMuc:nang.length>0&&Math.max(...mucCo,0)>=39.5,coRieng:rieng.length>0,
++   luc:lonNhat(kiem.map(p=>p.sai)),lucTruoc:lonNhat(kiem.map(p=>p.saiTruoc)),lap:cv.length?Math.max(...cv.map(c=>c.cv)):NaN,cv,tre:lonNhat(tre),veKhong,
++   viTri:lonNhat(vt.map(v=>v.sai)),viTriTruoc:lonNhat(vt.map(v=>v.saiTruoc)),vt};
++  kq.dat={luc:Number.isFinite(kq.luc)&&co?kq.luc<=MUC.luc:null,lap:Number.isFinite(kq.lap)?kq.lap<=MUC.lap:null,viTri:Number.isFinite(kq.viTri)?kq.viTri<=MUC.viTri:null};
++  return kq;
++ }
++ // Số đứng yên: đủ mẫu trong cửa sổ, dao động nhỏ và nửa đầu với nửa sau không trôi.
++ function dungYen(mau){
++  const n=mau.length;if(n<20)return {n,yen:false,f1:NaN,f2:NaN,s1:NaN,s2:NaN};
++  const f1=mau.map(r=>r.f1),f2=mau.map(r=>r.f2),t=mau.map(r=>r.f1+r.f2),m=tb(t),h=n>>1,troi=Math.abs(tb(t.slice(0,h))-tb(t.slice(h))),s=lechChuan(t),dai=mau.at(-1).t-mau[0].t;
++  return {n,f1:tb(f1),f2:tb(f2),s1:lechChuan(f1),s2:lechChuan(f2),dai,yen:dai>=1700&&s<Math.max(.8,.008*Math.abs(m))&&troi<Math.max(.5,.005*Math.abs(m))};
++ }
++ // Tự ghi: số phải gần mức đang chờ hơn hẳn các mức khác, tính theo tỉ lệ đã thấy ở những điểm trước.
++ function dungMuc(tongN,buoc,muc,diem){
++  const cu=diem.filter(d=>d.kg>=2),ti=cu.length?tb(cu.slice(-6).map(d=>(d.f1+d.f2)/(d.kg*G))):1,kg=tongN/(G*(ti>.3&&ti<3?ti:1)),khac=[...new Set([0,...muc])].filter(k=>k!==buoc.kg),ke=Math.min(...khac.map(k=>Math.abs(k-buoc.kg)));
++  return Math.abs(kg-buoc.kg)<.4*ke;
++ }
++ /* Số minh họa để xem thử, không phải số đo. Hai kênh giả sử đọc thiếu 8% và 3%, có nhiễu, có trễ và đặt tải lệch vạch chút ít. */
++ function minhHoa(buoc,hat=7){
++  let s=hat>>>0;const ngau=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296-.5},chuan=()=>ngau()+ngau()+ngau();
++  return buoc.map(b=>{
++   const W=b.kg*G,x=b.x+(b.kg?chuan()*.7:0),tre=b.huong==='giam'&&b.kg?1.006:1,f1=W*(NUA-x)/(2*NUA)/1.085*tre,f2=W*(NUA+x)/(2*NUA)/1.035*tre;
++   return {...b,f1:+(f1*(1+chuan()*.004)+chuan()*.12).toFixed(2),f2:+(f2*(1+chuan()*.004)+chuan()*.12).toFixed(2),s1:.21,s2:.19,n:380};
++  });
++ }
++ const HC={G,NUA,VACH,MUC,GOI,docMuc,lich,tinh,dungYen,dungMuc,minhHoa};
++ if(typeof module==='object'&&module.exports)module.exports=HC;else root.M1HieuChuan=HC;
++})(typeof window==='object'?window:globalThis);
+diff --git a/tn03/assets/hieu-chuan.css b/tn03/assets/hieu-chuan.css
+new file mode 100644
+index 0000000..9acc246
+--- /dev/null
++++ b/tn03/assets/hieu-chuan.css
+@@ -0,0 +1,48 @@
++/* Bàn hiệu chuẩn M1 */
++.hc{--t:#00685f;--ink2:#364862}
++.hc .hcDau{margin:0 0 16px}.hc .hcDau h2{font-size:clamp(27px,2.7vw,36px)}.hc .hcDau p{font-size:16px;color:#46587a}.hc .hcDau .actions{gap:10px}
++.hcMain{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:18px;align-items:stretch}
++.hcSan{position:relative;display:flex;align-items:center;justify-content:center;min-height:430px;overflow:hidden;border-radius:23px;background:radial-gradient(at 50% 42%,#33536a,#152c43 54%,#081526 98%);box-shadow:0 16px 39px -24px #0b254972;color:#f0f6ff}
++.hcSan:before{content:"";position:absolute;inset:0;background:radial-gradient(#bae6ff5c .8px,transparent .9px) 0 0/21px 21px;-webkit-mask-image:radial-gradient(ellipse,#0006 15%,transparent 79%);mask-image:radial-gradient(ellipse,#0006 15%,transparent 79%);pointer-events:none}
++.hcSvg{position:relative;width:100%;max-height:520px;padding:26px 10px 4px}
++.hcSvg text{font-family:Be,sans-serif;fill:#dbe9f8}.hcSvg .hcTen{font-size:21px;font-weight:700}.hcSvg .hcTen[fill="#78a9ff"]{fill:#9dc1ff}.hcSvg .hcTen[fill="#4fd6a8"]{fill:#6fe3bb}.hcSvg .hcSoCot{font-size:25px;font-weight:700;fill:#fff;font-variant-numeric:tabular-nums}.hcSvg .hcDonVi{font-size:15px;fill:#a9c0d6}
++.hcSvg .hcKg{font-size:33px;font-weight:700;fill:#fff}.hcSvg .hcTrong{font-size:20px;fill:#a9c0d6}
++.hcSvg [id^=hcCot]{transform-box:fill-box;transform-origin:50% 100%;transition:transform .22s ease-out}#hcTai{transition:transform .45s cubic-bezier(.3,.8,.3,1)}
++.hcVach path{stroke:#ffffff80;stroke-width:2}.hcVach text{font-size:14.5px;font-weight:600;fill:#17324a}.hcVach.on path{stroke:#ffd166;stroke-width:4}.hcVach.on text{font-weight:700;fill:#7a3d00}
++.hcChip{position:absolute;inset:16px 16px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none}.hcChip span{padding:6px 13px;border-radius:10px;background:#0b1d30c4;font-weight:600;font-size:14.5px;color:#dcebfb}.hcChip span:empty{display:none}.hcChip.song #hcNguon:before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#2fe0a0}
++.hcThe{display:flex;flex-direction:column;padding:26px;border-radius:23px;min-height:430px}
++.hcThe h3{margin:0;font-size:24px;line-height:1.2}.hcThe .hcTo{margin-top:8px;font-size:clamp(27px,2.35vw,35px);line-height:1.14;letter-spacing:-.035em}.hcThe .hcPhu{margin-top:9px;font-size:17.5px;line-height:1.45;color:var(--ink2)}
++.hcNhom{font-weight:600;font-size:15px;color:var(--t)}
++.hcCan{margin:14px 0 0;padding:0 0 0 21px;font-size:16px;line-height:1.5;color:var(--ink2)}.hcCan li+li{margin-top:7px}.hcCan li::marker{font-weight:700;color:var(--t)}
++.hcChon{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.hcChon button{display:block;padding:11px 13px;border:1.5px solid #cfdae7;border-radius:12px;background:#fff;text-align:left}.hcChon b{display:block;font-size:15.5px}.hcChon span{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;font-weight:400;color:#526581}.hcChon [aria-pressed=true]{border-color:var(--t);background:#eaf6f3;color:#0d3f3a}
++.hcO{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:14px}.hcO label{display:grid;gap:5px;margin:0;font-weight:600;font-size:14px;color:#46587a}.hcO input,.hcThat input{width:100%;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid #c6d2e1;border-radius:10px;background:#fff;font-weight:600;font-size:17px;color:var(--ink)}.hcO input::placeholder{font-weight:400;font-size:14px;color:#75859b}.hcO label.t{color:#1f56bd}.hcO label.p{color:#0a7358}
++.hcThe .hcGo{width:100%;min-height:54px;font-size:18px;border-radius:12px}.hcThe>.hcGo{margin-top:auto}.hcThe[data-v=mo]>.hcGo{margin-top:18px}
++.hcNho{margin-top:12px!important;font-size:14px;line-height:1.5;color:#526581}.hcNho a{color:var(--t);font-weight:600;text-decoration:underline;text-underline-offset:3px}.hcLoi{margin-top:10px;font-weight:600;font-size:14.5px;line-height:1.45;color:#b3261e}
++.hcDoc{margin-top:16px}.hcTong{display:flex;align-items:baseline;gap:8px;color:#a8480a}.hcTong b{font-size:clamp(46px,4.1vw,62px);line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.hcTong span{font-weight:600;font-size:22px}.hcTong small{margin-left:auto;font-weight:500;font-size:15px;color:#526581}
++.hcDong{display:flex;align-items:center;gap:9px;margin-top:9px!important;font-weight:600;font-size:16px;color:#46587a}.hcDong[data-t=yen]{color:#00685f}.hcDong[data-t=doi]:before{content:"";flex:none;width:15px;height:15px;border:2.5px solid #b9cbdc;border-top-color:var(--t);border-radius:50%;animation:hcQuay .8s linear infinite}.hcDong[data-t=yen]:before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:#0a9f72}@keyframes hcQuay{to{transform:rotate(1turn)}}
++.hcNut{margin-top:auto;padding-top:18px}.hcHai{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hcHai .btn{min-height:52px;font-size:16px}
++.hcDuoi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:13px}.hcTu{display:flex;align-items:center;gap:9px;margin:0;font-weight:500;font-size:15.5px;cursor:pointer}.hcTu input{width:20px;height:20px;margin:0;accent-color:var(--t)}.hcThat{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;font-size:15.5px;color:#46587a}.hcThat input{width:84px;min-height:38px;text-align:right;font-size:16px}
++.hcLui{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}.hcLui .link{min-height:30px;font-size:14.5px}
++.hcBang{margin-top:18px;padding:20px 22px;border-radius:19px}.hcBangDau{display:flex;align-items:baseline;justify-content:space-between}.hcBangDau span{font-weight:700;font-size:16px;color:var(--t)}
++.hcCuon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 30px;align-items:start;margin-top:12px;overflow-x:auto}.hcCuon table{border-collapse:separate;border-spacing:4px;width:100%}.hcCuon th{padding:2px 6px;font-weight:600;font-size:14px;color:#526581;white-space:nowrap}.hcCuon tbody th{text-align:left;color:var(--ink)}.hcCuon thead th:first-child{text-align:left}
++.hcCuon td{padding:0;min-width:46px}.hcCuon td button{width:100%;min-height:36px;padding:0 4px;border:1.5px solid transparent;border-radius:8px;background:#eef3f8;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;color:#8796ab}.hcCuon td .co{background:#e1f2ee;color:#0c5049}.hcCuon td .te{background:#fdeae7;color:#a3201a}.hcCuon td .dang{border-color:#c76a12;background:#fff6ea;color:#94480a}.hcCuon td button:not(:disabled):hover{border-color:var(--t)}.hcVt{width:auto!important}.hcVt td{min-width:56px}
++.hcKq{margin-top:26px}.hcKqDau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.hcKqDau h2{font-size:27px}.hcMinh{padding:5px 13px;border-radius:9px;background:#fff0d9;font-weight:600;font-size:15px;color:#7d4306}
++.hcHang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:14px;margin-top:14px}.hcOkq{display:flex;flex-direction:column;gap:3px;padding:18px 20px;border:1px solid var(--line);border-radius:17px;background:#fff}.hcOkq small{font-weight:600;font-size:15px;color:#46587a}.hcOkq strong{font-size:41px;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.hcOkq strong i{font-style:normal;font-size:21px;letter-spacing:0}.hcOkq em{font-size:14px;color:#526581}
++.hcDat,.hcKhong,.hcCho{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:16px;color:#00685f}.hcKhong{color:#b3261e}.hcCho{font-weight:500;color:#526581}.hcOkq .icon{width:18px;height:18px;stroke-width:2.8}
++.hcHe p{display:grid;gap:4px;margin:4px 0;color:var(--ink)}.hcHe b{font-size:25px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.hcHe .t{color:#1f56bd}.hcHe .p{color:#0a7358}
++.hcCanh{padding:11px 15px;border-radius:11px;background:#fff6e6;color:#744006!important;font-weight:500;font-size:15px!important}
++.hcBieu{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.hcBieu figure{padding:18px 20px 12px}.hcBieu figcaption{margin-bottom:8px;font-weight:700;font-size:17px;letter-spacing:-.015em}.hcBieu svg,.pBieu svg{display:block;width:100%;height:auto}.hcBieu svg text{font:500 14.5px Be,sans-serif;fill:#46587a}.hcCham{cursor:default}
++.hcThem{margin-top:16px;padding:0 22px}.hcThem summary{padding:17px 0;font-weight:600;font-size:16.5px;cursor:pointer}.hcThem p{margin:0 0 12px;font-size:15.5px;line-height:1.6;color:var(--ink2)}.hcThem dl{margin:0;padding:4px 0 16px}.hcThem dl div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;border-top:1px solid var(--line);font-size:15.5px}.hcThem dd{margin:0;font-weight:700;white-space:nowrap}
++.hcTip{position:fixed;z-index:99;max-width:250px;padding:8px 12px;border-radius:10px;background:#111f38;font-size:14px;line-height:1.4;color:#e4edf8;pointer-events:none}.hcTip b{display:block;color:#fff}
++.hcLyDo{flex-wrap:wrap}
++@media(max-width:1080px){.hcMain{grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr)}.hcHang{grid-template-columns:1fr 1fr}.hcCuon{grid-template-columns:minmax(0,1fr)}.hcVt{justify-self:start}}
++@media(max-width:860px){.hcMain,.hcBieu{grid-template-columns:1fr}.hcSan{min-height:0}.hcSvg{padding:44px 0 4px}.hcThe{min-height:0;padding:20px}.hcNut{padding-top:16px}.hcThe>.hcGo{margin-top:18px}.hcCuon td{min-width:43px}}
++@media(max-width:560px){.hcSvg .hcTen{font-size:29px}.hcSvg .hcSoCot{font-size:34px}.hcSvg .hcSoCot .hcDonVi{display:none}.hcSvg .hcKg{font-size:43px}.hcSvg .hcDonVi{font-size:23px}.hcVach text{font-size:17px}.hcDau .actions{width:100%}.hcDau .small{flex:1}.hcHang{gap:10px}.hcOkq{padding:14px}.hcOkq strong{font-size:33px}.hcHe b{font-size:20px}.hcO{grid-template-columns:1fr 1fr}.hcBang{padding:16px 14px}.hcBieu figure{padding:14px 12px 8px}.hcBieu svg text{font-size:17px}.hcChip span{font-size:13px}.hcThem dd{white-space:normal;text-align:right}}
++#hcPhieu{display:none}
++@media print{html.hcIn body>:not(#hcPhieu){display:none!important}html.hcIn,html.hcIn body{background:#fff!important}html.hcIn #hcPhieu{display:block;font:10.5pt/1.45 Be,Arial,sans-serif;color:#111f38}@page{size:A4;margin:13mm 14mm}
++ .pTrang{break-after:page}.pTrang:last-child{break-after:auto}.pTrang header{position:static;display:flex;justify-content:space-between;align-items:flex-end;border:0;border-bottom:2px solid #00685f;padding-bottom:7px;background:none}.pTrang header b{color:#00685f}.pTrang header h1{margin:2px 0 0;font-size:21pt;line-height:1.1}.pTrang header p{margin:0;text-align:right;font-size:10pt;color:#111f38}
++ .pTrang dl{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;margin:11px 0 0}.pTrang dl div{display:flex;gap:9px;border-bottom:1px dotted #8fa0b5;padding-bottom:2px}.pTrang dt{color:#46587a}.pTrang dd{flex:1;margin:0;font-weight:600}.pTrang h2{margin:15px 0 6px;font-size:13.5pt}
++ .pKq,.pGoc{width:100%;border-collapse:collapse}.pKq{margin-bottom:10px}.pKq th,.pKq td{padding:5px 8px;border:1px solid #b9c6d6;text-align:left;font-size:10.5pt}.pKq thead th{background:#eaf4f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pKq tbody th{font-weight:500}.pKq td{font-weight:600}
++ .pBieu{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.pBieu figure{margin:0}.pBieu figcaption{font-weight:700;font-size:10.5pt}.pBieu svg text{font:500 15px Be,sans-serif;fill:#46587a}.pBieu svg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pNho{margin:8px 0 0;font-size:9.2pt;line-height:1.45;color:#364862}.pKy{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;text-align:center;font-weight:600}.pKy i{display:block;height:52px;border-bottom:1px dotted #526581}
++ .pCot{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pGoc th,.pGoc td{padding:2.6px 6px;border:1px solid #cdd7e3;font-size:9.2pt;text-align:right}.pGoc th:first-child,.pGoc td:first-child{text-align:left}}
++@media(prefers-reduced-motion:reduce){#hcTai,.hcSvg [id^=hcCot]{transition:none}.hcDong[data-t=doi]:before{animation:none}}
+diff --git a/tn03/assets/hieu-chuan.js b/tn03/assets/hieu-chuan.js
+new file mode 100644
+index 0000000..071a2b9
+--- /dev/null
++++ b/tn03/assets/hieu-chuan.js
+@@ -0,0 +1,214 @@
++/* TN03 | Bàn hiệu chuẩn M1. Chỉ dẫn từng lần đặt tải, ghi số đọc từ USB hoặc số gõ tay, tính hệ số từng bên, in phiếu.
++   Trang chỉ đọc số từ M1, không gửi lệnh đổi hệ số vào máy. Phép tính nằm ở hieu-chuan-tinh.js. */
++Object.assign(ICONS,{may_in:'<path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/>'});
++window.M1BanHC=(()=>{
++ 'use strict';
++ const HC=window.M1HieuChuan,G=HC.G,KHOA='tn03.hieu-chuan.1',VACH={'-10':'vạch trái','0':'vạch giữa','10':'vạch phải'};
++ const S1=(v,k=1)=>Number.isFinite(v)?fmt(Math.abs(v)<.5*10**-k?0:v,k):'—',K=v=>fmt(v,Math.abs(v-Math.round(v))<1e-9?0:Math.abs(v*10-Math.round(v*10))<1e-9?1:2),dau=(v,k=1)=>(v>=.5*10**-k?'+':'')+S1(v,k);
++ const hai=n=>String(n).padStart(2,'0'),ngay=d=>hai(d.getDate())+'/'+hai(d.getMonth()+1)+'/'+d.getFullYear(),gio=d=>hai(d.getHours())+':'+hai(d.getMinutes());
++ const moi=o=>({v:1,ma:'',bat:'',goi:'du',muc:HC.GOI.du.slice(),kgViTri:10,that:{},buoc:[],i:-1,diem:{},bo:[],tuGhi:true,minhHoa:false,nguoi:'',tai:'',...o});
++ let S=null,goc=null,nhip=0,cho=-1,thap=0,dien=0,viDuK=-1;
++ const luu=()=>{if(S&&!S.minhHoa)try{S.ma?localStorage.setItem(KHOA,JSON.stringify(S)):localStorage.removeItem(KHOA)}catch{}};
++ function doc(){try{const s=JSON.parse(localStorage.getItem(KHOA)||'null');return s&&s.v===1&&Array.isArray(s.buoc)&&s.diem?moi(s):null}catch{return null}}
++ const $h=s=>goc?.querySelector(s),dat=(s,html)=>{const e=$h(s);if(e&&e.innerHTML!==html)e.innerHTML=html;return e},chu=(s,t)=>{const e=$h(s);if(e&&e.textContent!==t)e.textContent=t;return e};
++ const thatKg=b=>b.kg===0?0:S.that[b.kg]??b.kg;
++ const ds=()=>S.buoc.map((b,i)=>S.diem[i]&&{...b,...S.diem[i],i}).filter(Boolean),xong=()=>S.buoc.length>0&&S.buoc.every((_,i)=>S.diem[i]),dau_=()=>S.i>=0;
++ const thieu=tu=>{const n=S.buoc.length;for(let k=0;k<n;k++){const i=(tu+k)%n;if(!S.diem[i])return i}return -1};
++ const nhom=b=>b.phan===1?`Vòng ${b.vong} trên ${Math.max(...S.buoc.filter(x=>x.phan===1).map(x=>x.vong))} · chiều ${b.huong==='tang'?'tăng':'giảm'}`:b.phan===2?`Vòng kiểm tra · chiều ${b.huong==='tang'?'tăng':'giảm'}`:`Vị trí · ${b.vong===1?'lần đầu':'sau khi gá lại'}`;
++ const canTay=b=>b.phan===3&&b.vong===2&&b.kg===0;
++ function viec(i){
++  const b=S.buoc[i],t=i>0?S.buoc[i-1]:null,w=thatKg(b),d=t?w-thatKg(t):w;
++  if(canTay(b))return ['Tháo M1 ra rồi gá lại','Trừ bì trên máy. Tấm ép trống thì bấm Ghi.'];
++  if(b.phan===3)return b.kg===0?['Để tấm ép trống','Kẻ ba vạch −10, 0 và +10 mm trên tấm ép.']:[`Đặt ${K(w)} kg lên ${VACH[b.x]}`,'Nhấc hẳn tải lên rồi đặt lại đúng vạch.'];
++  if(b.kg===0)return t&&t.kg===0?['Giữ tấm ép trống','Ghi mốc 0 cho vòng mới.']:t?['Nhấc hết tải ra','Đợi vài giây cho tấm ép về chỗ cũ.']:['Để tấm ép trống','Trừ bì trên máy trước khi ghi mốc 0.'];
++  if(t&&t.kg===b.kg)return [`Giữ nguyên ${K(w)} kg`,'Ghi thêm một lần rồi bắt đầu bớt tải.'];
++  return d>0?[`Đặt ${K(w)} kg lên vạch giữa`,t&&t.kg?`Thêm ${K(d)} kg vào tải đang có.`:'Đặt nhẹ, buông tay hẳn.']:[`Bớt còn ${K(w)} kg`,`Lấy ra ${K(-d)} kg, giữ tải ở vạch giữa.`];
++ }
++ // ---------- hình nhìn ngang: tấm ép kê trên hai gối ----------
++ const X=mm=>360+mm*4.2;
++ function hinh(){
++  const goi=(x,c,t)=>`<g transform="translate(${X(x)} 0)"><rect x="-19" y="318" width="38" height="54" rx="5" fill="url(#hcGoi)" stroke="${c}" stroke-width="2.5"/><circle cy="345" r="8.5" fill="#0c1e30" stroke="#8fb0cc" stroke-width="1.5"/></g>`;
++  const cot=(x,c,k,t)=>`<g transform="translate(${x} 0)"><text class="hcTen" y="92" text-anchor="middle" fill="${c}">${t}</text><text class="hcSoCot" y="124" text-anchor="middle"><tspan id="hcSo${k}">—</tspan><tspan class="hcDonVi" dx="5">N</tspan></text><rect x="-14" y="142" width="28" height="196" rx="14" fill="#ffffff14"/><rect id="hcCot${k}" x="-14" y="142" width="28" height="196" rx="14" fill="${c}" style="transform:scaleY(0)"/></g>`;
++  return `<svg class="hcSvg" viewBox="0 0 720 440" role="img" aria-label="Tấm ép kê trên hai gối đo cách nhau 26 mm, tải đặt ở một trong ba vạch"><defs><linearGradient id="hcSat" x2="1"><stop stop-color="#39424d"/><stop offset=".28" stop-color="#9aa7b5"/><stop offset=".5" stop-color="#5b6672"/><stop offset="1" stop-color="#262d36"/></linearGradient><linearGradient id="hcMica" y2="1" x2="0"><stop stop-color="#d9f3ff" stop-opacity=".78"/><stop offset="1" stop-color="#8cc7ea" stop-opacity=".5"/></linearGradient><linearGradient id="hcGoi" x2="1"><stop stop-color="#c3ced9"/><stop offset=".5" stop-color="#f3f7fa"/><stop offset="1" stop-color="#94a3b2"/></linearGradient><linearGradient id="hcGo" x2="0" y2="1"><stop stop-color="#e2b77d"/><stop offset="1" stop-color="#b8864b"/></linearGradient></defs>
++  <ellipse cx="360" cy="402" rx="318" ry="17" fill="#030b14" opacity=".5"/><rect x="${X(-70)}" y="372" width="588" height="21" rx="4" fill="url(#hcMica)" stroke="#e6f7ff" stroke-opacity=".6"/>
++  ${goi(-13,'#78a9ff')}${goi(13,'#4fd6a8')}
++  <rect x="${X(-60)}" y="296" width="504" height="23" rx="4" fill="url(#hcMica)" stroke="#e6f7ff" stroke-opacity=".75"/>
++  ${[-10,0,10].map(m=>`<g class="hcVach" data-v="${m}" transform="translate(${X(m)} 0)"><path d="M0 292v9"/><text y="315" text-anchor="middle">${m<0?'−10':m?'+10':'0'}</text></g>`).join('')}
++  <g id="hcTai" style="transform:translate(${X(0)}px,0)"><g id="hcDia"></g></g>
++  ${cot(58,'#78a9ff',1,'Trái')}${cot(662,'#4fd6a8',2,'Phải')}
++  <text class="hcDonVi" x="360" y="428" text-anchor="middle">hai gối cách nhau 26 mm</text></svg>`;
++ }
++ function datTai(b){
++  const g=$h('#hcDia'),w=thatKg(b);if(!g)return;const n=b.kg?Math.max(1,Math.min(8,Math.round(w/5))):0,key=n+'|'+K(w);
++  if(g.dataset.k!==key){g.dataset.k=key;let h='';
++   if(n){h+='<rect x="-21" y="279" width="42" height="17" rx="2" fill="url(#hcGo)" stroke="#8a5f2c" stroke-opacity=".6"/>';for(let k=0;k<n;k++){const r=w<5?62:92,y=279-19*(k+1);h+=`<rect x="${-r}" y="${y}" width="${2*r}" height="18" rx="5" fill="url(#hcSat)" stroke="#11161c" stroke-width="1"/><path d="M${-r+9} ${y+4}H${r-9}" stroke="#fff" stroke-opacity=".22" stroke-width="1.6"/>`}h+=`<text class="hcKg" y="${279-19*n-14}" text-anchor="middle">${K(w)} kg</text>`}
++   else h='<text class="hcTrong" y="270" text-anchor="middle">Không tải</text>';g.innerHTML=h}
++  $h('#hcTai').style.transform=`translate(${X(b.x)}px,0)`;goc.querySelectorAll('.hcVach').forEach(v=>v.classList.toggle('on',+v.dataset.v===b.x&&b.kg>0));
++ }
++ function doCot(f1,f2){
++  const ref=Math.max(100,...S.buoc.map(b=>thatKg(b)*G*(b.x?.9:.52))),s=v=>Math.max(0,Math.min(1,v/ref));
++  for(const [k,v] of [[1,f1],[2,f2]]){const r=$h('#hcCot'+k);if(r)r.style.transform=`scaleY(${Number.isFinite(v)?s(v).toFixed(3):0})`;chu('#hcSo'+k,Number.isFinite(v)?S1(v):'—')}
++ }
++ // ---------- khung trang ----------
++ const muiTen=b=>b?`<div class="hcMuc"><small>${text(nhom(b))}</small></div>`:'';
++ function khung(){
++  goc.innerHTML=`<div class="head hcDau"><div><h2 role="heading" aria-level="1">Hiệu chuẩn <em>M1</em></h2><p>Đặt vật đã cân lên tấm ép. Web ghi số, tính hệ số từng bên và in phiếu.</p></div><div class="actions"><button type="button" class="small" data-hc="thu">${icon('Play')}Xem thử</button><button type="button" class="small" data-hc="usb">${icon('usb')}<span id="hcUsb">Kết nối USB</span></button></div></div>
++  <div class="hcMain"><section class="hcSan" aria-label="Hình đặt tải">${hinh()}<div class="hcChip"><span id="hcNguon"></span><span id="hcDem"></span></div></section><section class="panel hcThe" aria-live="polite"></section></div>
++  <section class="panel hcBang" hidden></section><section class="hcKq" hidden></section>`;
++ }
++ const huong='<ol class="hcCan"><li>Vật nặng đã cân: tạ, bao gạo, bình nước.</li><li>Thanh gỗ rộng 10 mm, dài bằng tấm ép, kê ngay trên vạch.</li><li>Sàn cứng, phẳng. Xếp từ từ, chân đứng xa.</li></ol>';
++ function theMo(){
++  const n=HC.lich({muc:S.muc,vong:S.goi==='gon'?1:3,kgViTri:S.kgViTri}).length;
++  return `<h3>Chuẩn bị</h3>${huong}<div class="hcChon" role="group" aria-label="Bộ điểm đo"><button type="button" data-hc="du" aria-pressed="${S.goi==='du'}"><b>Đủ theo báo cáo</b><span>ba vòng, một vòng kiểm tra</span></button><button type="button" data-hc="gon" aria-pressed="${S.goi==='gon'}"><b>Bản gọn</b><span>một vòng, một vòng kiểm tra</span></button></div>
++  <div class="hcO"><label>Các mức tải (kg)<input id="hcMucTai" inputmode="text" autocomplete="off" value="${S.muc.map(K).join('; ')}"></label><label>Tải thử vị trí (kg)<input id="hcViTri" inputmode="decimal" autocomplete="off" value="${K(S.kgViTri)}"></label></div><p class="hcLoi" id="hcLoi" hidden></p>
++  <button type="button" class="btn blue hcGo" data-hc="bat">Bắt đầu, ${n} lần đặt</button><p class="hcNho">Mục 4.4 của <a href="docs/bao-cao.pdf#page=13" target="_blank" rel="noopener">báo cáo IIIa</a>: từ 10 đến 40 kg, lực sai không quá 5%, vị trí sai không quá 2 mm.</p>`;
++ }
++ function theDo(){
++  const b=S.buoc[S.i],[to,phu]=viec(S.i);
++  return `<small class="hcNhom">${nhom(b)}</small><h3 class="hcTo">${to}</h3><p class="hcPhu">${phu}</p><div class="hcDoc" id="hcDoc"></div><div class="hcNut"><button type="button" class="btn blue hcGo" data-hc="ghi">Ghi số này</button></div>
++  <div class="hcDuoi"><label class="hcTu"><input type="checkbox" id="hcTu" ${S.tuGhi?'checked':''}>Tự ghi khi số đứng yên</label>${b.kg?`<label class="hcThat">Cân thật<input id="hcThat" inputmode="decimal" autocomplete="off" value="${K(thatKg(b))}">kg</label>`:''}</div>
++  <div class="hcLui"><button type="button" class="link" data-hc="lai" ${ds().length?'':'disabled'}>${icon('RotateCcw')}Đo lại điểm vừa ghi</button><button type="button" class="link" data-hc="huy">Đo buổi mới</button></div>`;
++ }
++ const theXong=()=>`<small class="hcNhom">${text(S.minhHoa?'Số minh họa':'Buổi đo '+S.ma)}</small><h3 class="hcTo">Đã đủ ${S.buoc.length} điểm</h3><p class="hcPhu">${S.minhHoa?'Đây là số giả để xem cách làm, không phải kết quả đo của M1.':'Xem kết quả bên dưới rồi in phiếu và lưu CSV.'}</p><div class="hcNut hcHai"><button type="button" class="btn blue" data-hc="in">${icon('may_in')}In phiếu A4</button><button type="button" class="btn" data-hc="csv">${icon('Download')}Lưu CSV</button></div>${S.minhHoa?'':`<div class="hcO"><label>Người đo<input id="hcNguoi" maxlength="80" value="${text(S.nguoi)}"></label><label>Tải dùng để đo<input id="hcTaiDung" maxlength="80" placeholder="ví dụ: tạ 5 kg, cân điện tử 10 g" value="${text(S.tai)}"></label></div>`}<div class="hcLui"><button type="button" class="link" data-hc="huy">${icon('RotateCcw')}${S.minhHoa?'Đo thật':'Đo buổi mới'}</button></div>`;
++ function bang(){
++  const h=$h('.hcBang');h.hidden=!dau_();if(h.hidden)return;const r=HC.tinh(ds()),theo=new Map(r.diem.map(d=>[d.i,d]));
++  const o=i=>{const b=S.buoc[i],d=S.diem[i],p=theo.get(i),sai=p&&b.kg>=9.5&&b.phan!==3?p.sai:NaN,lech=b.phan===3&&b.kg?p?.ex-b.x:NaN,te=Math.abs(sai)>5||Math.abs(lech)>2,ten=(b.phan===3&&b.kg?VACH[b.x]:K(thatKg(b))+' kg')+(d?', đọc '+S1(d.f1+d.f2)+' N':', chưa đo');
++   return `<td><button type="button" data-hc="o" data-i="${i}" class="${d?te?'te':'co':''}${i===S.i&&!xong()?' dang':''}" aria-label="${ten}" title="${ten}${d?'. Bấm để đo lại':''}">${d?b.phan===3&&b.kg?dau(p.ex):S1(d.f1+d.f2):'·'}</button></td>`};
++  const A=S.buoc.map((b,i)=>({...b,i})),dong=[...new Set(A.filter(b=>b.phan<3).map(b=>b.phan*10+b.vong))].map(k=>A.filter(b=>b.phan*10+b.vong===k)),ba=dong[0].slice(0,dong[0].length/2),cuoi=[1,2].map(v=>A.filter(b=>b.phan===3&&b.vong===v));
++  h.innerHTML=`<div class="hcBangDau"><h3>Các điểm đã ghi</h3><span>${ds().length} / ${S.buoc.length}</span></div><div class="hcCuon"><table><thead><tr><th rowspan="2" scope="col">Tổng lực (N)</th><th colspan="${ba.length}" scope="colgroup">Tăng tải, kg</th><th colspan="${ba.length}" scope="colgroup">Bớt tải, kg</th></tr><tr>${[...ba,...[...ba].reverse()].map((b,k)=>`<th scope="col" class="${k===ba.length?'nua':''}">${K(thatKg(b))}</th>`).join('')}</tr></thead><tbody>${dong.map(d=>`<tr><th scope="row">${d[0].phan===2?'Kiểm tra':'Vòng '+d[0].vong}</th>${d.map(b=>o(b.i)).join('')}</tr>`).join('')}</tbody></table>
++  <table class="hcVt"><thead><tr><th scope="col">Vị trí (mm)</th><th scope="col">Mốc 0</th><th scope="col">−10</th><th scope="col">0</th><th scope="col">+10</th></tr></thead><tbody>${cuoi.map((d,k)=>`<tr><th scope="row">${k?'Gá lại':'Lần đầu'}</th>${d.map(b=>o(b.i)).join('')}</tr>`).join('')}</tbody></table></div>`;
++ }
++ // ---------- kết quả ----------
++ function bieuSai(r,W=560,H=270,in_=false){
++  const P=r.diem.filter(d=>d.phan===(r.coRieng?2:1)&&d.kg>0),L=52,T=18,B=H-44,R=W-(in_?70:84),mx=Math.max(...S.muc.map(k=>S.that[k]??k),1),top=Math.max(6,Math.ceil(Math.max(...P.flatMap(p=>[Math.abs(p.sai),Math.abs(p.saiTruoc)]),0)+1)),x=k=>L+(R-L)*k/mx,y=v=>T+(B-T)*(1-(v+top)/(2*top)),v=[-5,0,5];
++  const cham=(p,k,c)=>{const dx=p.huong==='tang'?-4:4,s=k?p.sai:p.saiTruoc;return `<g class="hcCham" data-tip="${K(p.kg)} kg, chiều ${p.huong==='tang'?'tăng':'giảm'}|${k?'sau hiệu chuẩn':'trước hiệu chuẩn'}: ${dau(s,2)} %"><circle cx="${x(p.kg)+dx}" cy="${y(s)}" r="13" fill="transparent"/><circle cx="${x(p.kg)+dx}" cy="${y(s)}" r="5" fill="${k?c:'#fff'}" stroke="${k?'#fff':c}" stroke-width="2"/></g>`};
++  const cuoi=k=>{const q=P.filter(p=>p.kg===Math.max(...P.map(p=>p.kg)));return q.reduce((s,p)=>s+(k?p.sai:p.saiTruoc),0)/q.length};let y1=y(cuoi(0)),y2=y(cuoi(1));if(Math.abs(y1-y2)<17){const m=(y1+y2)/2,h=y1<=y2?-1:1;y1=m+h*8.5;y2=m-h*8.5}
++  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sai số lực theo tải, trước và sau hiệu chuẩn"><rect x="${L}" y="${y(5)}" width="${R-L}" height="${y(-5)-y(5)}" fill="#e4f3ef"/>${v.map(g=>`<path d="M${L} ${y(g)}H${R}" stroke="${g?'#9ccabf':'#b9c6d6'}" ${g?'stroke-dasharray="4 4"':''}/><text x="${L-9}" y="${y(g)+4}" text-anchor="end">${g>0?'+':''}${g<0?'−':''}${Math.abs(g)}%</text>`).join('')}${[...new Set(P.map(p=>p.kg))].map(k=>`<text x="${x(k)}" y="${B+20}" text-anchor="middle">${K(k)}</text>`).join('')}<text x="${(L+R)/2}" y="${H-5}" text-anchor="middle">tải đặt lên, kg</text>${P.map(p=>cham(p,0,'#7a8ba3')).join('')}${P.map(p=>cham(p,1,'#00776b')).join('')}${P.length?`<text x="${R+19}" y="${y1+4}">trước</text><text x="${R+19}" y="${y2+4}" style="font-weight:700;fill:#00685f">sau</text>`:''}</svg>`;
++ }
++ function bieuVt(r,W=560,H=270){
++  const L=84,R=W-20,T=34,x=v=>L+(R-L)*(v+14.5)/29,hang=[T+48,T+128],V=r.vt;
++  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vị trí M1 tính được so với vạch đã đặt">${[-10,0,10].map(m=>`<rect x="${x(m-2)}" y="${T-6}" width="${x(m+2)-x(m-2)}" height="${H-T-50}" rx="6" fill="#e4f3ef"/><path d="M${x(m)} ${T-6}V${H-56}" stroke="#7fb8ab" stroke-dasharray="4 4"/><text x="${x(m)}" y="${H-34}" text-anchor="middle">${m<0?'−10':m?'+10':'0'}</text>`).join('')}<text x="${(L+R)/2}" y="${H-7}" text-anchor="middle">vạch đặt tải, mm. Dải xanh là ±2 mm</text>${hang.map((h,k)=>`<path d="M${L} ${h}H${R}" stroke="#dbe4ee"/><text x="${L-12}" y="${h+4}" text-anchor="end">${k?'Gá lại':'Lần đầu'}</text>`).join('')}${V.map(v=>`<g class="hcCham" data-tip="Đặt ở ${v.x<0?'−10':v.x?'+10':'0'} mm|M1 tính ra ${dau(v.ex,2)} mm"><circle cx="${x(v.ex)}" cy="${hang[v.vong-1]}" r="14" fill="transparent"/><circle cx="${x(v.ex)}" cy="${hang[v.vong-1]}" r="6.5" fill="${Math.abs(v.sai)>2?'#b3261e':'#00776b'}" stroke="#fff" stroke-width="2"/><text x="${x(v.ex)}" y="${hang[v.vong-1]-13}" text-anchor="middle" font-weight="600">${dau(v.ex)}</text></g>`).join('')}</svg>`;
++ }
++ const kl=(d,t='')=>d===null?`<span class="hcCho">chưa đủ điểm</span>`:`<span class="${d?'hcDat':'hcKhong'}">${icon(d?'Check':'X')}${d?'Đạt':'Chưa đạt'}${t?' '+t:''}</span>`;
++ function ketQua(){
++  const h=$h('.hcKq'),d=ds().filter(p=>p.kg>0);h.hidden=d.length<3;if(h.hidden){h.innerHTML='';return}
++  const r=HC.tinh(ds()),o=(t,v,dv,m,k)=>`<div class="hcOkq"><small>${t}</small><strong>${v}<i>${dv}</i></strong>${kl(k,r.duMuc?'':'ở mức đã đo')}<em>${m}</em></div>`,du=xong();
++  h.innerHTML=`<div class="hcKqDau"><h2>Kết quả ${du?'':'tạm tính'}</h2>${S.minhHoa?'<span class="hcMinh">Số minh họa, không phải kết quả đo</span>':''}</div>
++  <div class="hcHang">${o('Lực sai nhiều nhất',S1(r.luc),'%','mục tiêu 5%',r.dat.luc)}${o('Đo lặp lại lệch',S1(r.lap),'%','mục tiêu 2%',r.dat.lap)}${o('Vị trí sai nhiều nhất',S1(r.viTri),'&nbsp;mm','mục tiêu 2 mm',r.dat.viTri)}<div class="hcOkq hcHe"><small>Hệ số nhân thêm</small>${r.tach?`<p><b class="t">Trái × ${S1(r.k1,3)}</b><b class="p">Phải × ${S1(r.k2,3)}</b></p><em>${Number.isFinite(r.se1)?'sai số ± '+S1(Math.max(r.se1,r.se2,.0005),3):''}</em>`:`<p><b>Chung × ${S1(r.k1,3)}</b></p><em>đo đủ phần vị trí để tách hai bên</em>`}</div></div>
++  ${r.duMuc?'':'<p class="hcNho hcCanh">Mới đo tới '+K(Math.max(0,...r.diem.map(p=>p.kg)))+' kg. Báo cáo đặt mục tiêu cho các mức từ 10 đến 40 kg, nên đây là kết quả tạm.</p>'}
++  <div class="hcBieu"><figure class="panel"><figcaption>Sai số lực ${r.coRieng?'ở vòng kiểm tra':'ở các vòng đã đo'}</figcaption>${bieuSai(r)}</figure><figure class="panel"><figcaption>M1 chỉ đúng chỗ đặt tải không?</figcaption>${r.vt.length?bieuVt(r):'<p class="hcNho">Đo phần vị trí để có hình này.</p>'}</figure></div>
++  <details class="panel hcThem"><summary>Đưa hệ số vào máy và các số khác</summary><p><b>Chương trình nhân số đọc với hệ số:</b> hệ số mới bằng hệ số đang dùng nhân với số ở trên, trái theo trái, phải theo phải. <b>Chương trình dùng set_scale() của thư viện HX711:</b> lấy số đang dùng chia cho số ở trên. Đặt xong thì chạy lại vòng kiểm tra.</p><p>Trang này không gửi lệnh đổi hệ số vào M1.</p><dl><div><dt>Trước hiệu chuẩn, lực sai nhiều nhất</dt><dd>${S1(r.lucTruoc)}%</dd></div><div><dt>Trước hiệu chuẩn, vị trí sai nhiều nhất</dt><dd>${S1(r.viTriTruoc)} mm</dd></div><div><dt>Tăng tải và bớt tải khác nhau</dt><dd>${S1(r.tre)}%</dd></div><div><dt>Bỏ hết tải, số còn lệch khỏi mốc 0</dt><dd>${S1(r.veKhong,2)} N</dd></div></dl></details>`;
++ }
++ // Chưa bắt đầu: hình tự dời 10 kg qua ba vạch để người xem thấy hai gối chia nhau tải thế nào.
++ function viDu(){const k=Math.floor(performance.now()/2400)%4;if(k===viDuK)return;viDuK=k;const x=[0,-10,0,10][k],W=10*G;datTai({kg:10,x});doCot(W*(13-x)/26,W*(13+x)/26);chu('#hcNguon','Ví dụ: 10 kg ở '+VACH[x])}
++ // ---------- số đang đọc ----------
++ function tinh_(){
++  const q=window.Live?.now?.()??null,m=q?Live.mau(2000):[],b=S.buoc[S.i];
++  if(q===null)return {k:'tay'};if(q===0)return {k:'cho'};if(q.mono)return {k:'mono'};
++  thap=Math.min(thap,q.total);const y=HC.dungYen(m.filter(r=>r.t>cho)),muc=[...S.muc,S.kgViTri],t=S.i>0?S.buoc[S.i-1]:null,doiCho=t&&t.kg===b.kg&&t.x!==b.x&&b.kg>0&&thap>.5*thatKg(b)*G;
++  return {k:'chay',q,y,dung:HC.dungMuc(q.total,{kg:thatKg(b)},muc.map(k=>S.that[k]??k),ds()),doiCho};
++ }
++ function veSo(){
++  if(!goc||!S)return;const o=$h('#hcDoc'),usb=Live.now(),nut=$h('#hcUsb');if(nut)chu('#hcUsb',usb===null?Live.running()?'Đang kết nối':'Kết nối USB':'Ngắt USB');
++  const vd=!dau_()&&!usb&&!S.minhHoa;if(vd)viDu();else viDuK=-1;if(!vd)chu('#hcNguon',S.minhHoa?'Số minh họa':usb===null?'Nhập tay hoặc cắm USB':usb===0?'Đang chờ số từ M1':'Đang đọc từ M1');$h('.hcChip')?.classList.toggle('song',!!usb&&!S.minhHoa);chu('#hcDem',dau_()?`Điểm ${Math.min(ds().length+1,S.buoc.length)} / ${S.buoc.length}`:'');
++  if(!dau_()||S.minhHoa||xong()){if(!S.minhHoa&&usb){doCot(usb.f1,usb.f2);if(!dau_())datTai({kg:0,x:0})}return}
++  if(!o)return;const t=tinh_(),b=S.buoc[S.i],go=$h('[data-hc=ghi]');
++  if(t.k!=='chay'){
++   if(o.dataset.k!==t.k){o.dataset.k=t.k;o.innerHTML=t.k==='tay'?`<p class="hcDong">Chưa cắm USB thì gõ số trên màn hình M1.</p><div class="hcO"><label class="t">Trái F₁ (N)<input id="hcF1" inputmode="decimal" autocomplete="off"></label><label class="p">Phải F₂ (N)<input id="hcF2" inputmode="decimal" autocomplete="off"></label></div>`:t.k==='mono'?'<p class="hcDong">Máy đang gửi một số tổng, chưa đủ để hiệu chuẩn từng bên.</p>':'<p class="hcDong">Đã nối USB, đang chờ số từ M1. <a class="link" href="#theo-doi">Xem ở Theo dõi</a></p>'}
++   if(go)go.disabled=t.k!=='tay';if(t.k==='tay')doCot(NaN,NaN);return;
++  }
++  if(o.dataset.k!=='chay'){o.dataset.k='chay';o.innerHTML='<div class="hcTong"><b></b><span>N</span><small></small></div><p class="hcDong"></p>'}
++  const {q,y}=t,f1=y.n>=20?y.f1:q.f1,f2=y.n>=20?y.f2:q.f2;doCot(q.f1,q.f2);
++  chu('.hcTong b',S1(q.total));chu('.hcTong small',b.kg?'cần khoảng '+S1(thatKg(b)*G,0)+' N':'cần gần 0 N');
++  const tt=t.doiCho?['Nhấc tải lên rồi đặt lại đúng vạch.','']:!t.dung?[b.kg?'Chưa đúng mức tải đang cần.':'Vẫn còn tải trên tấm ép.','']:!y.yen?['Đợi số đứng yên…','doi']:['Số đã đứng yên.','yen'],p=$h('.hcDong');if(p.dataset.t!==tt[1])p.dataset.t=tt[1];chu('.hcDong',tt[0]);
++  if(go)go.disabled=!(y.n>=20);
++  if(S.tuGhi&&y.yen&&t.dung&&!t.doiCho&&!canTay(b))ghi({f1,f2,s1:y.s1,s2:y.s2,n:y.n,nguon:'usb'},q.t);
++ }
++ let am=null;function bip(){try{am??=new AudioContext();if(am.state==='suspended')am.resume();const o=am.createOscillator(),g=am.createGain(),t=am.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(am.destination);o.start(t);o.stop(t+.18)}catch{}}
++ function ghi(d,t){
++  const i=S.i,b=S.buoc[i];if(i<0||!b)return;S.diem[i]={kg:thatKg(b),kg0:b.kg,f1:+d.f1.toFixed(3),f2:+d.f2.toFixed(3),s1:+(d.s1||0).toFixed(3),s2:+(d.s2||0).toFixed(3),n:d.n||1,nguon:d.nguon,luc:new Date().toISOString()};
++  cho=Live.mau(1)?.at?.(-1)?.t??-1;thap=Infinity;if(d.nguon==='usb')bip();
++  const k=thieu(i+1);S.i=k<0?i:k;luu();the();bang();ketQua();
++  if(k<0){notify('Đã đủ '+S.buoc.length+' điểm. Kết quả ở bên dưới.');bip()}
++ }
++ function boDiem(i,lyDo){const d=S.diem[i];if(!d)return;S.bo.push({i,...d,lyDo});delete S.diem[i];S.i=i;cho=Live.mau(1)?.at?.(-1)?.t??-1;thap=Infinity;luu();the();bang();ketQua();$h('.hcMain').scrollIntoView({block:'nearest',behavior:'smooth'})}
++ function hoiBo(i){
++  if(!S.diem[i])return;if(S.minhHoa)return;
++  modal('Đo lại điểm này?','<p>Số cũ vẫn được giữ trong tệp CSV, kèm lý do bỏ.</p><div class="actions hcLyDo">'+['Đặt lệch vạch','Chạm tay vào tấm ép','Sai mức tải','Lý do khác'].map(t=>`<button type="button" class="small" data-ly="${t}">${t}</button>`).join('')+'</div>');
++  dialog.querySelector('.hcLyDo').onclick=e=>{const b=e.target.closest('[data-ly]');if(b){dialog.close();boDiem(i,b.dataset.ly)}};
++ }
++ function the(){
++  const h=$h('.hcThe');h.innerHTML=!dau_()?theMo():xong()?theXong():theDo();h.dataset.v=!dau_()?'mo':xong()?'xong':'do';
++  if(dau_()){datTai(S.buoc[S.i]);if(xong()){const d=S.diem[S.i];doCot(d?.f1,d?.f2)}}viDuK=-1;veSo();
++ }
++ const soGo=s=>{const v=String($h(s)?.value??'').trim().replace(',','.').replace('−','-');return v===''?NaN:Number(v)};
++ function bat(){
++  const muc=HC.docMuc($h('#hcMucTai').value),vt=soGo('#hcViTri'),loi=!muc||muc.length<2?'Gõ các mức tải, cách nhau bằng dấu chấm phẩy. Ví dụ 0; 5; 10; 20.':muc.at(-1)>42?'M1 chạm bu lông chặn ở khoảng 420 N. Mức nặng nhất nên từ 40 kg trở xuống.':!(vt>0)?'Gõ khối lượng tải để thử vị trí.':vt>20?'Đặt lệch 10 mm thì một gối chịu gần hết tải. Tải thử vị trí nên từ 20 kg trở xuống.':'';
++  const e=$h('#hcLoi');e.hidden=!loi;e.textContent=loi;if(loi)return;
++  const d=new Date();Object.assign(S,{muc,kgViTri:vt,buoc:HC.lich({muc,vong:S.goi==='gon'?1:3,kgViTri:vt}),i:0,diem:{},bo:[],that:{},bat:d.toISOString(),ma:`HC-${d.getFullYear()}${hai(d.getMonth()+1)}${hai(d.getDate())}-${hai(d.getHours())}${hai(d.getMinutes())}`,minhHoa:false});
++  cho=Live.mau(1)?.at?.(-1)?.t??-1;thap=Infinity;luu();the();bang();ketQua();
++ }
++ function thu(){
++  clearInterval(dien);const cu=S.minhHoa?null:S;if(cu&&cu.ma)luu();
++  S=moi({goi:'gon',muc:HC.GOI.gon.slice(),minhHoa:true,ma:'MINH-HOA'});S.buoc=HC.lich({goi:'gon'});S.i=0;const P=HC.minhHoa(S.buoc);let k=0;
++  const dat1=()=>{const p=P[k];S.i=k;S.diem[k]={kg:p.kg,kg0:p.kg,f1:p.f1,f2:p.f2,s1:p.s1,s2:p.s2,n:p.n,nguon:'minh họa',luc:new Date().toISOString()};k++};
++  const mot=()=>{if(!goc?.isConnected){clearInterval(dien);return}if(k>=P.length){clearInterval(dien);S.i=P.length-1;the();bang();ketQua();return}dat1();const b=S.buoc[S.i];$h('.hcThe').dataset.v='xem';dat('.hcThe',`<small class="hcNhom">Xem thử · số minh họa</small><h3 class="hcTo">${viec(S.i)[0]}</h3><p class="hcPhu">${nhom(b)}</p><div class="hcDoc"><div class="hcTong"><b>${S1(S.diem[S.i].f1+S.diem[S.i].f2)}</b><span>N</span></div></div><div class="hcNut"><button type="button" class="btn" data-hc="nhanh">Tới kết quả</button></div>`);datTai(b);doCot(S.diem[S.i].f1,S.diem[S.i].f2);bang();veSo()};
++  mot();dien=setInterval(mot,matchMedia('(prefers-reduced-motion:reduce)').matches?1:560);S.nhanh=()=>{clearInterval(dien);while(k<P.length)dat1();S.i=P.length-1;the();bang();ketQua()};
++ }
++ // ---------- lưu tệp, in phiếu ----------
++ function csv(){
++  const h='ma_buoi,trang_thai,phan,vong,chieu,vach_mm,muc_kg,can_that_kg,luc_chuan_N,luc1_N,luc2_N,tong_N,dao_dong_1_N,dao_dong_2_N,so_mau,nguon,luc,ly_do_bo',P=['','tim_he_so','kiem_tra','vi_tri'],q=s=>/[",\n]/.test(s)?'"'+String(s).replaceAll('"','""')+'"':s,r=HC.tinh(ds());
++  const dong=(d,b,tt,ly)=>[S.ma,tt,P[b.phan],b.vong,b.huong==='tang'?'tang':'giam',b.x,b.kg,d.kg,(d.kg*G).toFixed(3),d.f1,d.f2,(d.f1+d.f2).toFixed(3),d.s1,d.s2,d.n,d.nguon,d.luc,q(ly||'')].join(',');
++  const B=[S.minhHoa?'# SO MINH HOA, KHONG PHAI KET QUA DO':'# TN03 M1, ban hieu chuan',`# he_so_trai=${r.k1.toFixed(5)},he_so_phai=${r.k2.toFixed(5)},g=${G}`,h,...S.buoc.map((b,i)=>S.diem[i]&&dong(S.diem[i],b,'dung')).filter(Boolean),...S.bo.map(d=>dong(d,S.buoc[d.i],'bo',d.lyDo))];
++  download('TN03-'+S.ma+'.csv','\uFEFF'+B.join('\r\n')+'\r\n','text/csv;charset=utf-8');notify('Đã tạo tệp CSV của buổi đo.');
++ }
++ function phieu(){
++  const r=HC.tinh(ds()),d=new Date(S.bat||Date.now()),ban=Live.health?.snapshot?.().talk?.ban||'',hang=(t,v,m,k)=>`<tr><th scope="row">${t}</th><td>${v}</td><td>${m}</td><td>${k===null?'chưa đủ điểm':(k?'Đạt':'Chưa đạt')+(r.duMuc?'':' ở mức đã đo')}</td></tr>`,A=ds();
++  const o=document.createElement('section');o.id='hcPhieu';o.innerHTML=`<div class="pTrang"><header><div><b>TN03 · M1</b><h1>Phiếu hiệu chuẩn</h1></div><p>${S.minhHoa?'<strong>SỐ MINH HỌA, KHÔNG PHẢI KẾT QUẢ ĐO</strong>':`Mã buổi đo <b>${S.ma}</b>`}<br>${gio(d)} ngày ${ngay(d)}</p></header>
++  <dl><div><dt>Người đo</dt><dd>${text(S.nguoi)||'&nbsp;'}</dd></div><div><dt>Tải dùng để đo</dt><dd>${text(S.tai)||'&nbsp;'}</dd></div><div><dt>Chương trình trên máy</dt><dd>${text(ban)||'&nbsp;'}</dd></div><div><dt>Số điểm</dt><dd>${A.length} trên ${S.buoc.length}, bỏ ${S.bo.length}</dd></div></dl>
++  <h2>Kết quả</h2><table class="pKq"><thead><tr><th scope="col">Phép kiểm tra</th><th scope="col">Đo được</th><th scope="col">Mục tiêu trong báo cáo</th><th scope="col">Nhận xét</th></tr></thead><tbody>${hang('Lực sai nhiều nhất'+(r.coRieng?', vòng kiểm tra':''),S1(r.luc,2)+'%','không quá 5%',r.dat.luc)}${hang('Đo lặp lại cùng tải, hệ số biến thiên',S1(r.lap,2)+'%','không quá 2%',r.dat.lap)}${hang('Vị trí sai nhiều nhất ở −10, 0, +10 mm',S1(r.viTri,2)+' mm','không quá 2 mm',r.dat.viTri)}</tbody></table>
++  ${r.duMuc?'':'<p class="pNho">Chưa đủ các mức từ 10 đến 40 kg như kế hoạch, nên kết quả này chỉ dùng để tham khảo.</p>'}
++  <table class="pKq"><thead><tr><th scope="col">Hệ số nhân thêm</th><th scope="col">Gối trái F₁</th><th scope="col">Gối phải F₂</th><th scope="col">Sai số hệ số</th></tr></thead><tbody><tr><th scope="row">${r.tach?'Riêng từng bên':'Chung hai bên'}</th><td>× ${S1(r.k1,4)}</td><td>× ${S1(r.k2,4)}</td><td>${Number.isFinite(r.se1)?'± '+S1(r.se1,4)+' và ± '+S1(r.se2,4):'—'}</td></tr></tbody></table>
++  <div class="pBieu"><figure><figcaption>Sai số lực trước và sau hiệu chuẩn</figcaption>${bieuSai(r,520,250,true)}</figure><figure><figcaption>Vị trí M1 tính được</figcaption>${r.vt.length?bieuVt(r,520,250):''}</figure></div>
++  <p class="pNho">Trước hiệu chuẩn: lực sai nhiều nhất ${S1(r.lucTruoc,2)}%, vị trí ${S1(r.viTriTruoc,2)} mm. Tăng và bớt tải khác nhau ${S1(r.tre,2)}%. Bỏ hết tải, số lệch khỏi mốc 0 là ${S1(r.veKhong,2)} N. Quy đổi 1 kg = 9,807 N. Hệ số tìm từ tổng lực của mọi điểm trừ vòng kiểm tra, bằng bình phương tối thiểu.</p>
++  <div class="pKy"><div>Người đo<i></i></div><div>Người chứng kiến<i></i></div></div></div>
++  <div class="pTrang"><h2>Số liệu gốc · ${S.ma}</h2><div class="pCot">${[0,1].map(c=>{const n=Math.ceil(A.length/2);return `<table class="pGoc"><thead><tr><th>Phần</th><th>Vạch</th><th>Cân (kg)</th><th>F₁ (N)</th><th>F₂ (N)</th><th>Sai (%)</th></tr></thead><tbody>${A.slice(c*n,(c+1)*n).map(p=>{const q=r.diem.find(x=>x.i===p.i);return `<tr><td>${p.phan===1?'V'+p.vong:p.phan===2?'KT':'VT'+p.vong}${p.huong==='giam'?'↓':'↑'}</td><td>${p.x<0?'−10':p.x?'+10':'0'}</td><td>${K(p.kg)}</td><td>${S1(p.f1,2)}</td><td>${S1(p.f2,2)}</td><td>${q?dau(q.sai,2):''}</td></tr>`}).join('')}</tbody></table>`}).join('')}</div>${S.bo.length?`<p class="pNho">Điểm đã bỏ: ${S.bo.map(b=>`${K(b.kg)} kg (${text(b.lyDo)})`).join(', ')}.</p>`:''}<p class="pNho">V1, V2, V3 là ba vòng tìm hệ số, KT là vòng kiểm tra, VT1 và VT2 là phần vị trí trước và sau khi gá lại. Mũi tên lên là tăng tải, xuống là bớt tải. Sai số tính sau khi nhân hệ số.</p></div>`;
++  document.getElementById('hcPhieu')?.remove();document.body.append(o);document.documentElement.classList.add('hcIn');const het=()=>{document.documentElement.classList.remove('hcIn');o.remove();removeEventListener('afterprint',het)};addEventListener('afterprint',het);const ten=document.title;document.title='TN03-'+S.ma;requestAnimationFrame(()=>requestAnimationFrame(()=>{print();document.title=ten}));
++ }
++ // ---------- sự kiện ----------
++ let tip=null;
++ function sk(e){
++  const n=e.target.closest('[data-hc]');if(!n)return;const v=n.dataset.hc;
++  if(v==='usb'){am??=typeof AudioContext==='function'?new AudioContext():null;if(Live.now()!==null)Live.end();else Live.quick();Live.cuon?.(true)}
++  else if(v==='thu')thu();else if(v==='nhanh')S.nhanh?.();
++  else if(v==='du'||v==='gon'){S.goi=v;S.muc=HC.GOI[v].slice();the()}
++  else if(v==='bat')bat();
++  else if(v==='ghi'){
++   const t=tinh_();
++   if(t.k==='tay'){const f1=soGo('#hcF1'),f2=soGo('#hcF2');if(!Number.isFinite(f1)||!Number.isFinite(f2)){notify('Gõ cả hai số, trái và phải, tính bằng niutơn.');$h(Number.isFinite(f1)?'#hcF2':'#hcF1')?.focus();return}ghi({f1,f2,nguon:'gõ tay'});$h('#hcF1')?.focus({preventScroll:true})}
++   else if(t.k==='chay'&&t.y.n>=20)ghi({f1:t.y.f1,f2:t.y.f2,s1:t.y.s1,s2:t.y.s2,n:t.y.n,nguon:'usb'});
++  }
++  else if(v==='lai'){const c=ds().sort((a,b)=>a.luc<b.luc?-1:1).at(-1);if(c)hoiBo(c.i)}
++  else if(v==='o'){const i=+n.dataset.i;if(S.diem[i])hoiBo(i);else if(!S.minhHoa){S.i=i;cho=Live.mau(1)?.at?.(-1)?.t??-1;luu();the();bang()}}
++  else if(v==='huy'){
++   const lam=()=>{clearInterval(dien);const cu=S.minhHoa?doc():null;S=cu&&cu.ma?cu:moi({goi:S.minhHoa?'du':S.goi,muc:S.minhHoa?HC.GOI.du.slice():S.muc});if(!cu)luu();the();bang();ketQua()};
++   if(S.minhHoa||!ds().length)lam();else{modal('Bắt đầu buổi đo mới?','<p>Buổi đo '+S.ma+' có '+ds().length+' điểm. Lưu CSV trước nếu còn cần.</p><div class="actions"><button type="button" class="small" data-m="csv">'+icon('Download')+'Lưu CSV</button><button type="button" class="small blue" data-m="moi">Bắt đầu buổi mới</button></div>');dialog.querySelector('.actions').onclick=x=>{const m=x.target.closest('[data-m]')?.dataset.m;if(m==='csv')csv();if(m==='moi'){dialog.close();lam()}}}
++  }
++  else if(v==='csv')csv();else if(v==='in')phieu();
++ }
++ function doi(e){
++  const t=e.target;if(t.id==='hcTu'){S.tuGhi=t.checked;luu()}
++  else if(t.id==='hcThat'){const v=soGo('#hcThat'),b=S.buoc[S.i];if(v>0&&v<=60){S.that[b.kg]=v;luu();const g=document.activeElement?.id;the();bang();if(g==='hcThat')$h('#hcThat')?.focus()}else t.value=K(thatKg(b))}
++  else if(t.id==='hcNguoi'){S.nguoi=t.value.trim();luu()}else if(t.id==='hcTaiDung'){S.tai=t.value.trim();luu()}
++  else if(t.id==='hcMucTai'||t.id==='hcViTri'){const m=HC.docMuc($h('#hcMucTai').value),v=soGo('#hcViTri');if(m)S.muc=m;if(v>0)S.kgViTri=v;$h('.hcGo').textContent=`Bắt đầu, ${HC.lich({muc:S.muc,vong:S.goi==='gon'?1:3,kgViTri:S.kgViTri}).length} lần đặt`}
++ }
++ function phim(e){if(!goc?.isConnected||dialog.open||!dau_()||xong()||S.minhHoa)return;const o=e.target;if(o.matches?.('input,textarea,select')){if(e.key==='Enter'&&(o.id==='hcF1'||o.id==='hcF2')){e.preventDefault();o.id==='hcF1'&&!Number.isFinite(soGo('#hcF2'))?$h('#hcF2').focus():$h('[data-hc=ghi]').click()}return}if(e.key==='Enter'&&!o.closest?.('button,a')||e.key===' '&&!o.closest?.('button,a,summary')){e.preventDefault();$h('[data-hc=ghi]')?.click()}}
++ function re(e){const c=e.target.closest?.('.hcCham');if(!c||e.type==='pointerout'){tip?.remove();tip=null;return}tip??=document.body.appendChild(Object.assign(document.createElement('div'),{className:'hcTip'}));const [a,b]=c.dataset.tip.split('|');tip.innerHTML=`<b>${a}</b>${b}`;const q=c.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,q.left+q.width/2-tip.offsetWidth/2))+'px';tip.style.top=q.top-tip.offsetHeight-6+'px'}
++ function mo(o){
++  goc=o;S=S&&!S.minhHoa?S:doc()||moi();khung();the();bang();ketQua();goc.addEventListener('click',sk);goc.addEventListener('change',doi);goc.addEventListener('pointerover',re);goc.addEventListener('pointerout',re);
++  clearInterval(nhip);nhip=setInterval(()=>{if(!goc?.isConnected){clearInterval(nhip);clearInterval(dien);window.GiuMan?.('hc',false);Live.cuon?.(false);tip?.remove();tip=null;return}if(!document.hidden)veSo()},100);
++  Live.cuon?.(true);window.GiuMan?.('hc',true);
++ }
++ document.addEventListener('keydown',phim);
++ return {mo,thu:()=>{thu();S.nhanh()},state:()=>S};
++})();
+diff --git a/tn03/assets/live.js b/tn03/assets/live.js
+index d8bff96..ead03fa 100644
+--- a/tn03/assets/live.js
++++ b/tn03/assets/live.js
+@@ -2,13 +2,14 @@
+ // are the four R57 ones in assets/r57.js, and only to the CH343 port of M1.
+ // Only device measurements from the USB read loop are passed to a paired phone.
+ ICONS.usb='<path d="M8 3v6m8-6v6M6 9h12v5a6 6 0 0 1-12 0zM12 20v2"/>';
++ICONS.can='<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7a3.4 3.4 0 0 0 6 0zM19 7l-3 7a3.4 3.4 0 0 0 6 0z"/>';
+ ICONS.phone='<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>';
+ window.Live=(()=>{
+  const health=window.M1Faults?.create?.();
+  const beats=window.M1Beats?.attach?.();
+  const get=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const limit=240000;
+- let showNext=false,recent=[],trungBay=false;
++ let showNext=false,recent=[],trungBay=false,cuonDai=false;
+  let giu=false,frames=[],kind='idle',active=false,connected=false,dirty=false,port=null,reader=null,busy=false,finishing=false;
+  let started='',last=0,peak=-Infinity,errors=0,reason='',gaps=0,notice='',seq=0;
+  let peer={connected:false,role:null},remote=false,playback=[],cursor=0,tick=0,startT=0,paused=false,position=0;
+@@ -95,7 +96,7 @@ window.Live=(()=>{
+    '<p class="scope">'+icon('Info')+'<span>Thử nghiệm trên nộm. Cần kiểm tra hiệu chuẩn theo cấu hình máy. Không dùng số đo để xác định mức lực an toàn cho người thật.</span></p>';
+  }
+  function newSession(source,mono=false){
+-    single=mono;showNext=true;recent=[];trungBay=!!window.KPgan?.on;
++    single=mono;showNext=true;recent=[];trungBay=!!window.KPgan?.on||cuonDai;
+     clearTimeout(tick);kind=source;active=true;frames=[];playback=[];dirty=false;peak=-Infinity;last=0;
+     errors=0;reason='';notice='';gaps=0;seq=0;resetIndex=0;paused=false;position=0;cursor=0;needPlot=true;
+     started=new Date().toISOString().replace(/[:.]/g,'-');
+@@ -113,7 +114,7 @@ window.Live=(()=>{
+     if(kind==='usb'){beats?.frame(r);health?.frame(r,layout)}
+     if(frames.length>=limit&&raw()){
+       // Phiên mở từ khung 3D là để trưng bày cả buổi: bỏ nửa cũ rồi chạy tiếp. Phiên mở ở Theo dõi là để lấy số liệu: dừng lại cho người đo lưu tệp.
+-      if(trungBay){const bo=limit/2;frames.splice(0,bo);resetIndex=Math.max(0,resetIndex-bo);notice='Phiên trưng bày đã dài, trang chỉ giữ khoảng 10 phút gần nhất. Cần lấy số liệu thì mở phiên mới ở đây.'}
++      if(trungBay){const bo=limit/2;frames.splice(0,bo);resetIndex=Math.max(0,resetIndex-bo);notice='Phiên đã dài, trang chỉ giữ khoảng 10 phút gần nhất. Cần lấy số liệu thì mở phiên mới ở đây.'}
+       else{notice='Đủ 240.000 bản tin. Hãy lưu CSV và bắt đầu phiên mới.';end()}
+     }
+  }
+@@ -490,5 +491,9 @@ window.Live=(()=>{
+  navigator.serial?.addEventListener?.('connect',()=>{if(!document.hidden&&typeof route!=='undefined'&&route==='theo-doi')auto()});
+  // Số đang ép cho hình 3D ở mục Cấu tạo. null: không có phiên trực tiếp. 0: đã nối nhưng 2 giây chưa có mẫu mới. Không bao giờ lấy bản phát lại.
+  const now=()=>{if(!active||!raw())return null;const r=frames.at(-1);return r&&performance.now()-last<2000?{f1:r.f1,f2:r.f2,total:r.luc_N??r.f1+r.f2,mono:single}:0};
+- return {panel,mounted,present,exit,openUSB,quick,auto,health,end,running,stepList,now};
++ // Các mẫu trong ms mili giây gần nhất, cho bàn hiệu chuẩn và phần luyện ép. Không lấy bản phát lại.
++ const mau=ms=>{if(!active||!raw()||single||performance.now()-last>2000)return [];const r=frames.at(-1);if(!r)return [];let i=frames.length;while(i>resetIndex&&r.t-frames[i-1].t<=ms)i--;return frames.slice(i)};
++ // Hiệu chuẩn hoặc luyện ép kéo dài hơn 20 phút: giữ phần gần nhất rồi chạy tiếp, không tự dừng phiên.
++ const cuon=v=>{cuonDai=!!v;if(v&&active)trungBay=true};
++ return {panel,mounted,present,exit,openUSB,quick,auto,health,end,running,stepList,now,mau,cuon};
+ })();
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index df54ded..04de70d 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -209,6 +209,16 @@ window.M1_EXTRA = [
+     refs:[['Mục 1.2 · IIIa','docs/bao-cao.pdf#page=3'],['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7']],
+     next:['cauhoi','method','limits']
+   },
++  {
++    id:'banhc',q:'Hiệu chuẩn M1 bằng quả cân thế nào?',
++    keys:['cách hiệu chuẩn','hiệu chuẩn bằng quả cân','bàn hiệu chuẩn','phiếu hiệu chuẩn'],
++    answer:'Mở Theo dõi rồi bấm Hiệu chuẩn. Web chỉ từng lần đặt vật đã cân lên tấm ép, tự ghi số từ M1, tính hệ số từng bên, sai số và in phiếu.',
++    why:'Làm theo mục 4.4 của báo cáo: ba vòng tăng rồi giảm tải, một vòng kiểm tra riêng, sau đó đặt cùng một tải ở −10, 0 và +10 mm.',
++    fact:'Bấm Xem thử để xem cách làm bằng số minh họa. M1 chưa có kết quả hiệu chuẩn thật.',
++    source:['Bàn hiệu chuẩn','#hieu-chuan'],
++    refs:[['Bàn hiệu chuẩn','#hieu-chuan'],['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13']],
++    next:['saiso','laplai','vitrubi']
++  },
+   {
+     id:'laplai',q:'Đo lại nhiều lần có ra cùng một số không?',
+     keys:['lặp lại thí nghiệm','độ lặp lại','đo lại nhiều lần'],
+@@ -216,8 +226,8 @@ window.M1_EXTRA = [
+     why:'Kế hoạch: đặt cùng tải tại −10, 0 và +10 mm, rồi tháo ra gá lại và đo tiếp.',
+     fact:'Mục tiêu là hệ số biến thiên không quá 2% khi lặp cùng một tải.',
+     source:['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13'],
+-    refs:[['Mục 4.2 · IIIa','docs/bao-cao.pdf#page=12'],['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13']],
+-    next:['saiso','sample','tieptheo']
++    refs:[['Bàn hiệu chuẩn','#hieu-chuan'],['Mục 4.2 · IIIa','docs/bao-cao.pdf#page=12'],['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13']],
++    next:['banhc','saiso','sample']
+   },
+   {
+     id:'aiep',q:'Ai ép 17 nhịp?',
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 15e0839..54b874c 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -890,7 +890,7 @@ window.M1_EXTRA.push(...[
+  {"id": "phanmem", "q": "Phần mềm của máy và trang web viết bằng gì?", "keys": ["ngôn ngữ lập trình", "viết bằng ngôn ngữ gì", "arduino", "platformio", "freertos"], "answer": "Máy chạy hai luồng FreeRTOS trên ESP32-S3: một luồng đọc cảm biến 200 lần mỗi giây, một luồng vẽ màn hình 10 lần mỗi giây. Trang web viết bằng JavaScript, hình 3D dùng Three.js.", "why": "Tách hai luồng để vẽ màn hình không làm chậm việc đo.", "refs": [["Mục 3.2.3 · BC-TN03", "docs/bc-tn03.pdf#page=9"], ["Hỗ trợ và công cụ đã dùng", "docs/the-le.html#khai-bao"]], "next": ["m11", "support", "e3"], "source": ["Mục 3.2.3 · BC-TN03", "docs/bc-tn03.pdf#page=9"]},
+  {"id": "cach26", "q": "Vì sao hai gối cách nhau 26 mm?", "keys": ["26 mm", "khoảng cách hai gối", "hai gối cách nhau"], "answer": "Khoảng cách này dùng để đổi lực thành vị trí. Mỗi gối cách tâm 13 mm nên độ lệch đọc được nằm trong khoảng ±13 mm.", "why": "Đặt hai gối xa hơn thì vùng đọc rộng hơn nhưng cụm đo to hơn. Hồ sơ ghi 26 mm theo thiết kế, không nêu phép thử với khoảng cách khác.", "refs": [["Mục 2.2 · IIIa", "docs/bao-cao.pdf#page=4"], ["Nguyên lý đo · IIIa", "docs/bao-cao.pdf#page=6"]], "next": ["calc", "m2", "k3"], "source": ["Mục 2.2 · IIIa", "docs/bao-cao.pdf#page=4"]},
+  {"id": "chon50", "q": "Vì sao chọn cảm biến 50 kg?", "keys": ["chọn cảm biến 50 kg", "sao không dùng loại nhỏ hơn"], "answer": "50 kg tương đương khoảng 490 N cho mỗi gối. 17 nhịp cao nhất là 103,16 N, nên còn dư ngay cả khi lực dồn hết về một bên.", "why": "Ở mốc quá tải 420 N của thiết kế, dồn hết về một gối vẫn còn hệ số khoảng 1,2.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"], ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"]], "next": ["k1", "c6", "toida"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
+- {"id": "saiso", "q": "Máy đã hiệu chuẩn chưa, sai số bao nhiêu?", "keys": ["sai số", "độ chính xác", "đã hiệu chuẩn chưa", "có chính xác không"], "answer": "Chưa hiệu chuẩn bằng quả cân nên chưa có sai số để công bố. Mục tiêu là lực sai không quá 5% và vị trí sai không quá 2 mm.", "why": "Kế hoạch thử sáu mức từ 0 đến 40 kg, dùng 36 điểm để tìm hệ số và 12 điểm để kiểm tra lại. Khi chưa làm xong, không dùng số đo để chấm người tập.", "refs": [["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"], ["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"]], "next": ["c18", "m15", "k3"], "source": ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"]},
++ {"id": "saiso", "q": "Máy đã hiệu chuẩn chưa, sai số bao nhiêu?", "keys": ["sai số", "độ chính xác", "đã hiệu chuẩn chưa", "có chính xác không"], "answer": "Chưa hiệu chuẩn bằng quả cân nên chưa có sai số để công bố. Mục tiêu là lực sai không quá 5% và vị trí sai không quá 2 mm.", "why": "Kế hoạch thử sáu mức từ 0 đến 40 kg, dùng 36 điểm để tìm hệ số và 12 điểm để kiểm tra lại. Khi chưa làm xong, không dùng số đo để chấm người tập.", "refs": [["Bàn hiệu chuẩn", "#hieu-chuan"], ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"], ["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"]], "next": ["banhc", "m15", "k3"], "source": ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"]},
+  {"id": "dotre", "q": "Từ lúc ép đến lúc thấy số trên web trễ bao lâu?", "keys": ["độ trễ", "trễ bao nhiêu"], "answer": "Chưa đo. Mục tiêu của dự án là cả hệ thống trễ dưới 100 mili giây.", "why": "Riêng phần xử lý trong mạch có mục tiêu không quá 10 mili giây. Báo cáo xếp việc đo độ trễ cả chuỗi vào phần cần làm tiếp.", "refs": [["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"], ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"]], "next": ["m11", "k5", "saiso"], "source": ["Mục 1.2 · IIIa", "docs/bao-cao.pdf#page=3"]},
+  {"id": "toida", "q": "M1 đo được tối đa bao nhiêu niutơn?", "keys": ["đo tối đa", "giới hạn đo", "lực lớn nhất đo được"], "answer": "Khoảng 420 N khi lực nằm giữa. Tới đó bu lông chạm chặn nên số hiện thấp hơn lực thật. 17 nhịp đã đo cao nhất là 103,16 N.", "why": "Mốc 420 N lấy từ thiết kế tháng 11. Lực càng lệch thì một góc tấm ép càng dễ chạm chặn sớm hơn. Cần thử tải để có số thật.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"], ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"], ["Xem 3D · Quá mạnh", "?xem=sai&phan=manh#cau-tao"]], "next": ["k2", "k1", "mean"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
+  {"id": "dayho", "q": "Rút một sợi dây thì web báo gì?", "keys": ["dây nào hở", "dây nào hỏng", "dây bị tuột", "dây bị đứt", "dò dây"], "answer": "Khi đang nối USB, kênh nào mất tín hiệu thì web tô đỏ đường dây của kênh đó và chỉ ba chỗ cần dò: đầu cảm biến, giắc, chân bo.", "why": "Muốn biết đúng từng lõi dây thì phải nạp chương trình dò dây. Chương trình này chưa chạy thử trên máy thật.", "refs": [["Dò dây M1", "?xem=day#cau-tao"], ["Kiểm tra lỗi M1", "?kiemtra=1#theo-doi"], ["Cách trang kiểm tra lỗi", "docs/kiem-tra-loi.html"]], "next": ["e1", "e2", "u7"], "source": ["Dò dây M1", "?xem=day#cau-tao"]},
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 6756eeb..26b7373 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -150,6 +150,14 @@
+ <p>Đối chiếu <a href="thiet-bi.html">15 ảnh thiết bị</a> với <a href="lap-rap.pdf">ảnh lắp ráp trước khi bọc đệm</a>. Theo <a href="lap-rap.pdf#page=2">phiếu cắt ngày 19/11</a>, đế rộng 140 mm. Cần đo lại trên máy. Kích thước <a href="thiet-bi.html#stl">26 mẫu 3D</a> lấy từ tệp thiết kế.</p>
+ <p>Dùng <strong>Dự toán</strong> hoặc phím B để xem <a href="../data/du-toan.csv">9 khoản dự toán</a> trong <a href="bc-tn03.pdf#page=8">Bảng 4 của BC-TN03</a>. Tổng <strong>780.000 đồng</strong> áp dụng cho cấu hình tháng 11, chưa gồm thân nộm.</p>
+ <p><a href="tien-do-22-12.pdf">Báo cáo tiến độ</a> ngày 22/12 ghi <strong>1.569.362 đồng</strong> cho <a href="chi-phi.html#don-hang">23 đơn hàng</a>, gồm cả dụng cụ và vật tư mua theo gói. <a href="don-hang.pdf">Ảnh đơn hàng</a> không thay thế hóa đơn thuế. Để tính chi phí một bộ, cần kiểm kê linh kiện đã lắp và bổ sung chứng từ còn thiếu. <a href="chi-phi.html#can-bo-sung">10 khoản cần đối chiếu</a> · <a href="../data/chi-phi.xlsx">Bảng kê Excel</a>.</p>
++</details>
++<details>
++<summary id="hieu-chuan">Hiệu chuẩn M1 bằng quả cân</summary>
++
++<p>Mở <a href="../#hieu-chuan">Hiệu chuẩn M1</a>, bấm <strong>Xem thử</strong> một lần để biết cách làm. Khi có vật đã cân thì chọn <strong>Đủ theo báo cáo</strong>, bấm <strong>Kết nối USB</strong> rồi làm theo chỉ dẫn trên màn hình.</p>
++<p>Số đứng yên thì web tự ghi và kêu bíp. Đặt tải nhầm thì bấm vào ô đó để đo lại. Đủ 56 điểm thì in phiếu A4 và lưu CSV. Tắt trang giữa chừng, mở lại vẫn còn các điểm đã ghi.</p>
++<p>Cần: vật nặng đã cân tới 40 kg, thanh gỗ rộng 10 mm, sàn cứng. Ở vạch −10 và +10 mm chỉ đặt tải nhẹ, vì một gối chịu gần hết lực.</p>
++
+ </details>
+ <details>
+ <summary id="khong-mang">Mở khi không có mạng</summary>
+diff --git a/tn03/index.html b/tn03/index.html
+index 28990aa..96255e5 100644
+--- a/tn03/index.html
++++ b/tn03/index.html
+@@ -65,7 +65,7 @@ nut=b;d.documentElement.classList.add('dangTai')}d.addEventListener('click',giu,
+ <h1>Theo dõi lực ép<br>trên mô-đun <em>M1</em></h1>
+ <p>Cắm USB là thấy lực hai bên ngay trên hình. Dây nào hở, trang chỉ đúng sợi đó.</p>
+ <div class="actions"><button class="btn blue" data-live="usb"><i data-i="usb"></i>Kết nối USB</button><button class="btn" data-fault><i data-i="Focus"></i>Quét lỗi 3D</button></div>
+-<div class="extras"><a href="?xem=nhip&amp;phan=do#cau-tao"><i data-i="Hand"></i>Ép trên nộm 3D</a><button data-live="show"><i data-i="Monitor"></i>Trình chiếu</button><button data-live="help"><i data-i="CircleHelp"></i>Cách kết nối</button><button data-live="phone"><i data-i="phone"></i>Ghép điện thoại</button></div>
++<div class="extras"><a href="?xem=nhip&amp;phan=do#cau-tao"><i data-i="Hand"></i>Ép trên nộm 3D</a><button data-live="show"><i data-i="Monitor"></i>Trình chiếu</button><a href="#hieu-chuan"><i data-i="can"></i>Hiệu chuẩn</a><button data-live="help"><i data-i="CircleHelp"></i>Cách kết nối</button><button data-live="phone"><i data-i="phone"></i>Ghép điện thoại</button></div>
+ </div>
+ <div id="stage">
+ <div class="scene" id="scene"><canvas id="webgl" tabindex="0" aria-label="Mô hình M1. Kéo hoặc dùng phím mũi tên để xoay. Dùng phím cộng và trừ để thu phóng. Khi phóng to, giữ Shift và kéo hoặc dùng hai ngón để dịch khung nhìn."></canvas><img id="rendered" alt="Mô phỏng cụm ép M1" hidden>
+@@ -115,6 +115,7 @@ nut=b;d.documentElement.classList.add('dangTai')}d.addEventListener('click',giu,
+    <details open><summary>Đo và phân tích</summary>
+     <a href="#theo-doi">Theo dõi trực tiếp</a>
+     <button type="button" data-fault>Quét lỗi 3D</button>
++    <a href="#hieu-chuan">Hiệu chuẩn bằng quả cân</a>
+     <a class="cloudStation" href="https://tn03-kiem-tra-m1.ai-fafe.chatgpt.site/tram?kiemtra=1#theo-doi" target="_blank" rel="noopener noreferrer">Kiểm tra máy <i data-i="ArrowUpRight" aria-hidden="true"></i></a>
+     <a href="#du-lieu">Kết quả 17 nhịp ép</a>
+     <button type="button" data-do="import">Nhập Excel</button>
