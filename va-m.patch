@@ -1,0 +1,115 @@
+diff --git a/tn03/assets/ep-nom.css b/tn03/assets/ep-nom.css
+index 309c3b5..49ac872 100644
+--- a/tn03/assets/ep-nom.css
++++ b/tn03/assets/ep-nom.css
+@@ -11,7 +11,9 @@ body:not(.inspecting):not(.m1Start) #stage [data-epnom]{display:none}
+ .epLab{display:grid;grid-template-columns:minmax(0,1fr) clamp(209px,21vw,295px);position:absolute;z-index:4;inset:var(--pad) var(--pad) calc(51px + var(--pad));gap:12px;isolation:isolate;align-items:stretch;line-height:1.4}
+ .epFrame{position:relative;min-width:0;min-height:0;isolation:isolate;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 45% 45%,#f5f9fb,#d6e6ee);color:#102c42}
+ .epFrame canvas,.epFrame video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+-.epFrame video{background:#e1edf3}
++/* Hai bên phim nối tiếp đúng màu trời và mặt bàn trong phim nên không lộ mép. Khung gần vuông thì phim phủ kín khung. */
++.epFrame{container:epFrame / size}
++.epFrame video{background:linear-gradient(#c0d2e6,#d1dfec 45%,#dee7f1 77.3%,#bdc1c5 77.4%) left/50% 100% no-repeat,linear-gradient(#c0d2e6,#d1dfec 45%,#dee7f1 73.1%,#bdc1c5 73.2% 91.1%,#e4eef5 91.2%) right/50% 100% no-repeat}
+ .epFrame canvas{touch-action:none;cursor:grab}
+ .epFrame canvas:active{cursor:grabbing}
+ .epPanel{display:flex;flex-direction:column;justify-content:center;gap:clamp(9px,1.5vh,18px);padding:clamp(12px,1.2vw,20px);border:1px solid #b5e2ff2b;background:#0d2339ed;border-radius:16px;min-width:0}
+@@ -97,6 +99,7 @@ body:not(.inspecting):not(.m1Start) #stage [data-epnom]{display:none}
+ #stage.epActive .epSection{min-width:0;min-height:0}
+ #stage.epActive .epPanel{min-height:0;overflow:auto;gap:clamp(8px,2.2cqh,20px);padding:clamp(12px,1.4cqw,20px);justify-content:safe center}
+ #stage.epActive .epFrame video{object-fit:contain}
++@container epFrame (min-aspect-ratio:1/1) and (max-aspect-ratio:36/25){#stage.epActive .epFrame video{object-fit:cover}}
+ #stage.epActive .epFine{font-size:12px}
+ #stage.epActive .epStatus{line-height:1.35}
+ @container m1press (max-width:955px) and (min-height:481px){
+diff --git a/tn03/assets/first-aid.js b/tn03/assets/first-aid.js
+index 7b7b5d6..d7535f0 100644
+--- a/tn03/assets/first-aid.js
++++ b/tn03/assets/first-aid.js
+@@ -12,7 +12,7 @@
+  };
+  const steps=[
+   ['calm',art.ho,'Còn ho được','Bảo người đó <b>ho tiếp</b>. Đứng cạnh theo dõi, chưa vỗ lưng, chưa ép bụng.'],
+-  ['call',art.goi,'Không ho, không nói được','<b>Gọi 115.</b> Cho người đó cúi ra trước, vỗ mạnh giữa hai xương bả vai, <b>tối đa 5 cái</b>.'],
++  ['call',art.goi,'Không ho, không nói được','<a class="faCall" href="tel:115">Gọi 115</a>. Cho người đó cúi ra trước, vỗ mạnh giữa hai xương bả vai, <b>tối đa 5 cái</b>.'],
+   ['press',icon('Hand'),'Vẫn còn kẹt','Ép bụng <b>tối đa 5 lần</b>: giữa rốn và mũi ức, vào trong và lên trên. Lặp lại 5 vỗ, 5 ép.'],
+   ['cpr',art.tim,'Ngã, bất tỉnh','Báo lại 115, <b>ép tim ngay</b>. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng.']
+  ];
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index c1d9bf0..02d27b5 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -156,9 +156,9 @@
+   E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z});S.user=false;};
+   const shifted=p=>({x:p.view.x+p.boom[0],y:p.view.y+p.boom[1],z:p.view.z+p.boom[2]});
+   E.focus=(set,at)=>{E.group=set;wish();if(at){S.go(at);S.setHome(at);}S.touch();};
+-  E.select=(i,fast)=>{E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();mac();E.view(i,fast);S.touch();};
+-  E.setMode=m=>{if(m!==E.mode&&(m==='bo'||E.mode==='bo')){E.vat.rest();E.kit.off();E.untag();}E.mode=m;wish();mac();E.view(E.sel);};
+-  E.setBad=b=>{E.bad=b;E.clock=reduce?E.clock:0;E.vat.rest();mac();E.kit.off();E.untag();const p=E.vat.parts[E.sel];if(p&&p.viewBad)S.go(b?p.viewBad:p.view);S.touch();};
++  E.select=(i,fast)=>{if(!E.vat)return;E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();mac();E.view(i,fast);S.touch();};
++  E.setMode=m=>{if(!E.vat)return;if(m!==E.mode&&(m==='bo'||E.mode==='bo')){E.vat.rest();E.kit.off();E.untag();}E.mode=m;wish();mac();E.view(E.sel);};
++  E.setBad=b=>{if(!E.vat)return;E.bad=b;E.clock=reduce?E.clock:0;E.vat.rest();mac();E.kit.off();E.untag();const p=E.vat.parts[E.sel];if(p&&p.viewBad)S.go(b?p.viewBad:p.view);S.touch();};
+   // cỡ chữ và nút trên hình khi mở toàn màn hình
+   E.scale=k=>{E.k=k;for(const g of E.tags.values())g.w=0;for(const l of labels)l.width=0;if(E.vat)E.view(E.sel,true);S.touch();};
+   E.play=on=>{E.playing=on;S.touch();};E.turnSelf=on=>{E.spin=on;S.touch();};
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index ced2676..65ae7a5 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -233,12 +233,13 @@ dialog.faModal{width:min(1160px,96vw);max-width:none;max-height:97dvh;padding:18
+ .faSteps i{font-style:normal;position:absolute;left:12px;top:11px;width:31px;height:31px;border-radius:50%;justify-content:center;background:#fff;color:var(--tone);font-weight:700;font-size:17px}
+ .faSteps strong{display:block;font-size:20px;line-height:1.25;letter-spacing:-.025em;color:var(--tone)}
+ .faModal .faSteps p{margin-top:7px;font-size:15px;line-height:1.55;color:#24405a}.faSteps p b{color:#10263d}
+-.faNotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
++.faNotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}#popup.faModal .faNotes p{margin:0}
+ .faNotes p{padding:12px 14px;border-radius:13px;background:#f0f5f9;font-size:13.5px;line-height:1.5;color:#33506a}
+ .faNotes b{display:block;font-size:14.5px;color:#142c46;line-height:1.35;margin-bottom:3px}
++.faCall{font-weight:700;color:#b3261e;text-decoration:underline;text-underline-offset:3px}@media(hover:hover){.faCall{color:#10263d;text-decoration:none;pointer-events:none}}   /* chỉ điện thoại mới bấm gọi được */
+ .faNotes .stop{background:#b3261e;color:#ffe9e7}.faNotes .stop b{color:#fff}
+ .faEnd{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:15px;padding-top:12px;border-top:1px solid #dae4ed}
+-.faEnd p{font-size:12.5px;line-height:1.6}.faEnd a{color:#00675f;text-decoration:underline;text-underline-offset:2px;margin-left:8px;white-space:nowrap}
++.faEnd p{font-size:12.5px;line-height:1.6}.faEnd a{color:#00675f;text-decoration:underline;text-underline-offset:2px;margin-right:8px;white-space:nowrap}
+ .faEnd button{flex:none;min-height:43px;padding:6px 16px;border-radius:11px;background:#006e64;color:#fff;font-size:15px;font-weight:600}
+ .faEnd button:hover{background:#00544c!important;color:#fff!important}
+ @media(max-width:900px){.faSteps{grid-template-columns:1fr 1fr;gap:14px}.faSteps li:not(:last-child):after{display:none}.faNotes{grid-template-columns:1fr 1fr}.faSteps div{height:88px}.faSteps .icon{width:46px;height:46px}}
+diff --git a/tn03/assets/press-airway.css b/tn03/assets/press-airway.css
+index ae74ac6..748ec09 100644
+--- a/tn03/assets/press-airway.css
++++ b/tn03/assets/press-airway.css
+@@ -6,7 +6,7 @@
+ }
+ .m1Airway .m1AirwayView{
+  container-type:size;position:relative;display:grid;place-items:center;
+- background:linear-gradient(#c7deed,#eff6fa);overflow:hidden;min-height:0;min-width:0;
++ background:linear-gradient(#eff1fa,#e8f1fa 65%,#d6e3ef);overflow:hidden;min-height:0;min-width:0;
+ }
+ .m1Airway .m1AirwayCrop{position:relative;width:min(100cqw,106.12245cqh);aspect-ratio:416/392;overflow:hidden}
+ .m1Airway .m1AirwayCrop img{
+diff --git a/tn03/docs/giai-phau-m1.html b/tn03/docs/giai-phau-m1.html
+index 0390758..325be7f 100644
+--- a/tn03/docs/giai-phau-m1.html
++++ b/tn03/docs/giai-phau-m1.html
+@@ -38,6 +38,7 @@ li:target{background:#e8f6f3}
+ .violet{color:#743db1}
+ .blue{color:#984400}
+ .alert,.note{padding:15px 18px;border-radius:10px;margin-top:12px}
++main>.note{margin:14px clamp(19px,5vw,60px) 24px}
+ .alert{color:#632514;background:#fff1e7;border-left:4px solid #b33d16}
+ .alert strong{color:#822d11}
+ .note{background:#e8f6f3;color:#17483e}
+diff --git a/tn03/index.html b/tn03/index.html
+index 7fbb80c..90c56fd 100644
+--- a/tn03/index.html
++++ b/tn03/index.html
+@@ -17,6 +17,12 @@
+ <meta name="theme-color" content="#006e64">
+ <link rel="preload" href="assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
++<style>.dangTai,.dangTai button{cursor:progress}</style>
++<script>/* Bấm nút khi trang còn đang tải thì giữ lại, tải xong làm ngay, không để cú bấm bị mất */
++(function(d){var nut=null;function giu(e){if(d.readyState!=='loading'){d.removeEventListener('click',giu,true);return}
++var b=e.isTrusted&&e.target.closest&&e.target.closest('button');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
++if(!nut)d.addEventListener('DOMContentLoaded',function(){d.removeEventListener('click',giu,true);d.documentElement.classList.remove('dangTai');if(nut.isConnected)nut.click()});
++nut=b;d.documentElement.classList.add('dangTai')}d.addEventListener('click',giu,true)})(document)</script>
+ <link rel="stylesheet" href="assets/live.css?v=r57"><link rel="stylesheet" href="assets/rtc.css"><link rel="stylesheet" href="assets/studio.css"><link rel="stylesheet" href="assets/talk.css?v=m1credits"><link rel="stylesheet" href="assets/inspection.css?v=tn03-bio76"><link rel="stylesheet" href="assets/path.css?v=m1nam"><link rel="stylesheet" href="assets/ask.css?v=m1credits"><link rel="stylesheet" href="assets/m1-chat.css?v=1"><link rel="stylesheet" href="assets/cinema.css?v=tn03-bio76"><link rel="stylesheet" href="assets/detach.css?v=m1nam"><link rel="stylesheet" href="assets/press-airway.css?v=nap45">
+ <link rel="stylesheet" href="assets/use-m1.css?v=nap45"><link rel="stylesheet" href="assets/clarity.css?v=mach10"><link rel="stylesheet" href="assets/rescue-ui.css?v=r57"><link rel="stylesheet" href="assets/library.css?v=m1nam">
+ <link rel="stylesheet" href="assets/directory.css?v=m1credits">
