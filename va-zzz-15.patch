@@ -1,0 +1,243 @@
+diff --git a/tn03/assets/app-192.png b/tn03/assets/app-192.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe04bc52cf568a56fe173ada23e3cfa6acb910c6
+GIT binary patch
+literal 1347
+zcmV-J1-$x+P)<h;3K|Lk000e1NJLTq006)M006)U0{{R3WdfWv0000yP)t-s|NsB<
+z`2TX3>n(NuPl)@?*71<F{@3LFJ%j(S$@=>I|0h)EFiNEqIl4Y*+a6Zjo2b=QYqb|N
+znjt)$MvcuY000ESNkl<Zc-rlp>z1P+5QIfdjHuBe@BglIyu?css)^y^IbDBuhpi8x
+zt3hXzgvDa9SS%Kc#bU8oEEbE!VzF2(7K_DVu~@9%NrX0V(teudx6md|*uQ7J@*=d6
+zZ|y&_N$CX<M44wRr5D=^a%;cW{YnUX`<FsEwtpFfo7R3`kjl{ZkP4Ii5kZFbXtJMX
+zSn)mulKlZ8%5a`ymxvHuvRT>Bq6=qh`*9)2J1RYKBa~m-&*DfnWIr|k`6DpG4cRXe
+z3HC>R50`8xcBgtTKt6;DXOvs3#I^XV(b)gkpJ=Q2Mu7Hr6%y83pZx{Qt;0^?yPtAm
+z{{f8XmV^Csb7CLmmZ`GC&~uF-p#v05rw2HtUrZow{G1^O*!0{<<J{0N4@Wh%sB$k)
+zAg@zb09Az_!r48L*G=OPpsG+QG-fKkw0Jg+V*mnzE>m%o4fdS_R8P1Sj@A*`zIy-y
+z!hS2jc5b%s0{|m@Yz5d*uk8B)s9;T9^=5GOZ0!32zzEY;kmbY5zCQqnFr0VMxw$X=
+z!2qf%H_vWfqQ$?r?-u~ag3<o7X@Ua~`U^Yz&H%(yM^Js`zio8t+yEr9tbT`}x9{>)
+zChk8%(A)oWe5m{hg2BFr%azjzdizgLcSA*b0-@5|_j5ZZdl?==^`-qL7sJ>-0EXV?
+z8v=v<b~sV{09ZOpYXr0XY((&8-x{HX_A~cabDw=ZeJjxHXRbdj+IKxP1cUwk!}1G2
+zL9nv#9{?ff?Kj7}-9La4!Pb733F$5m^qs%Xzjppx?NGvD8kmkQRsgMGAmK0z%x5n$
+zKx-VvB>=eJp#hlfXSvgl571k841nxAZ%NS&xf!4}H>(d1UmZwkh0t2q&+eYuX^Ae|
+zGyurHpD%C5kU^K_2LN%{UsPr!gqF5<1AKiZ;hp&k0NVGk_ICghU;9r0k<ETt5C7sY
+zXE+vGSomlAva37y8{zh+lzMd{nVvaB0QQ&M>T0D_-ML*$gMBq2O!Efc{p$57=e1wf
+z)5x`}o83Ny-}cpNt|U%2otD_WZANz0P2AL0<6I57fRgP<_qprb*ze`&A$$V7=W196
+z=tbUv{b~6Wf4gxVz2MjbD7D-sOO$MDrSmnSNDoH!2(U&Vf5W~Me$l;DXaJ>_R}v(I
+ze7-)^*!K>g)HtR6qJSSJ=JN%v)Y%UJ@QwwDkeBlndROa*^AE62HvNYkt8d}T+B8@Q
+zfK3;0oNSuhiUwfQ1>6k342tZB1K4x{+hkkp7tp>l073YtRsD_yDVAhg4lG4#Gsf?q
+z0R>@7HYwj{w&B&+03gyA!M?+G)E1#nwkab_x#iFPfKXEqX4i`-_Fo>3WabE(oqWFO
+zBK?pT`{Uu&(hZH-<KbRdAy}+Bp9rKKDed;XUj$lBjMaWZ4AqG3C)8L#&nTSzA0W8C
+z$RZ(7YRs{`6@DN}O^w(-HQ7GxNAe5llSs+7mhar6AP{0<wjbwzjX_Dac<m?DWQ*5+
+zLWzaYxpfjDhTI|`=n7Iqg&*j!re4SXVX{S*TUZ~-7GG{r5aw8jyK)*3#$>yy{bWqG
+zE88CsLK|SQSS%Kc#bU8oEEbE!VzF2(7K_DVu~;nDM*nw>4mrC$;C%o9002ovPDHLk
+FV1i3ImFWNg
+
+diff --git a/tn03/assets/app.webmanifest b/tn03/assets/app.webmanifest
+new file mode 100644
+index 0000000..6ee6cef
+--- /dev/null
++++ b/tn03/assets/app.webmanifest
+@@ -0,0 +1,15 @@
++{
++  "name": "Hóc dị vật và máy M1",
++  "short_name": "TN03",
++  "lang": "vi",
++  "start_url": "../bat-dau.html",
++  "scope": "../",
++  "display": "standalone",
++  "background_color": "#ffffff",
++  "theme_color": "#ffffff",
++  "icons": [
++    { "src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
++    { "src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
++    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
++  ]
++}
+diff --git a/tn03/assets/bat-dau.css b/tn03/assets/bat-dau.css
+index 7303aa4..990f8e7 100644
+--- a/tn03/assets/bat-dau.css
++++ b/tn03/assets/bat-dau.css
+@@ -49,7 +49,7 @@
+ @media(min-width:601px) and (max-width:900px){.bdHinh{height:42dvh}}
+ .bdThan>p.bdChonGi{margin-top:12px;font-weight:600;color:var(--ink)}.bdChonGi+.bdChon{margin-top:9px}
+ @media(min-width:901px) and (max-height:700px){.bdBuoc{padding-top:10px}.bdThan h1{font-size:27px}.bdThan>p{font-size:16.5px;line-height:1.38}.bdChon button{min-height:56px;padding:5px 13px}.bdChon i{width:38px;height:38px}.bdChon i svg{width:24px;height:24px}.bdChon button:has(i){grid-template-columns:38px 1fr}.bdChon strong{font-size:17px}.bdChon small{margin-top:1px;font-size:14.5px}.bdKq{margin-top:8px;padding:8px 14px;font-size:16.5px}.bdThan>p.bdChonGi{margin-top:8px}.bdChonGi+.bdChon{margin-top:6px}.bdChon{gap:6px}.bdTam{height:96px}.bdDi{padding:8px 24px 9px}.bdDi .tBtn{min-height:44px}.bdCua{gap:10px;margin-top:12px}.bdCua button{min-height:96px;padding:13px 20px}.bdViec li{font-size:16.5px;line-height:1.35}.bdSoi button{min-height:38px}}
+-@media(max-width:900px) and (max-height:480px) and (orientation:landscape){#bd{display:grid;grid-template-columns:44% 56%;grid-template-rows:100%;gap:0;height:calc(100dvh - 58px)}.bdHinh{position:relative;top:0;height:100%;min-height:0}.bdThe{overflow:hidden}.bdThan{overflow:auto}.bdBuoc{padding-top:9px}.bdDi{position:static;padding:7px 14px}.bdDi .tBtn{min-height:42px}.bdThu #bd{height:100dvh;margin:0}.bdTrinh #bd{display:block;height:auto}.bdTrinh .bdHinh{position:absolute}.bdTrinh .bdChu{padding:0 20px 74px}.bdTrinh .bdCham{bottom:64px!important}}
++@media(max-width:900px) and (max-height:480px) and (orientation:landscape){#bd{display:grid;grid-template-columns:44% 56%;grid-template-rows:100%;gap:0;height:calc(100dvh - 58px)}.bdHinh{position:relative;top:0;height:100%;min-height:0}.bdThe{overflow:hidden}.bdThan{overflow:auto}.bdBuoc{padding-top:9px}.bdDi{position:static;padding:7px 14px}.bdDi .tBtn{min-height:42px}.bdThu #bd{height:100dvh;margin:0}.bdTrinh #bd{display:block;height:auto}.bdTrinh .bdHinh{position:absolute}.bdTrinh .bdChu{width:54%;justify-content:center;padding:0 0 34px 24px;background:linear-gradient(90deg,#081526fa,#081526f0 80%,#08152600)}.bdTrinh .bdChu h1{font-size:27px}.bdTrinh .bdChu p{margin-top:7px;font-size:16px;line-height:1.36}.bdTrinh .bdChu ul{gap:6px;margin-top:9px}.bdTrinh .bdChu li{font-size:16px;padding-right:44px}.bdTrinh .bdDoi{width:auto;gap:9px;margin-top:9px}.bdTrinh .bdDoi>div{flex:none;width:168px;padding:6px 11px 2px}.bdTrinh .bdDoi b{font-size:15px}.bdTrinh .bdChu .bdNguon{margin-top:5px;font-size:13.5px}.bdTrinh .bdChu .bdTt{margin-top:10px;font-size:15.5px}.bdTrinh .bdCham{left:24px;bottom:20px!important}.bdTrinh .bdPhim{left:auto;right:14px;bottom:10px}.bdTrinh .bdPhim .thu{flex:none}}
+ .bdTo.xanh{background:var(--blue)}
+ .bdRap{display:grid;gap:4px;margin-top:14px;padding:0;list-style:none;counter-reset:r}.bdRap button{position:relative;display:block;width:100%;min-height:42px;padding:8px 14px 8px 52px;border:0;border-radius:13px;background:none;text-align:left;color:var(--ink)}.bdRap button:before{content:counter(r);counter-increment:r;position:absolute;left:10px;top:6px;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e9eff5;color:#44576f;font-weight:700;font-size:15.5px}.bdRap b{display:block;font-size:18px;font-weight:600;line-height:26px;letter-spacing:-.02em}.bdRap small{display:block;font-size:16.5px;line-height:1.42;color:#2c405b}.bdRap button:hover{background:#f3f7fb}.bdRap .xong:before{background:#cdeae1;color:#0a7452}.bdRap [aria-current=true]{background:#eef8f6}.bdRap [aria-current=true]:before{background:var(--blue);color:#fff}
+ @media(min-width:901px) and (max-height:860px){.bdRap{margin-top:8px;gap:2px}.bdRap button{min-height:36px;padding:5px 12px 5px 48px}.bdRap button:before{top:4px;width:27px;height:27px;font-size:14.5px}.bdRap b{font-size:16.5px;line-height:25px}.bdRap small{font-size:15.5px;line-height:1.36}}
+@@ -63,3 +63,29 @@
+ @media(max-width:900px) and (orientation:portrait){.bdTai{background-size:auto 66%,auto;padding-bottom:10px;font-size:14px}.bdTrinh .bdTai{background-position:center 12%,center;background-size:auto 46%,auto}.bdTrinh .bdTai span{display:none}}
+ /* màn đầu trên điện thoại: hình thấp lại để thấy đủ hai lối và ô đang có người hóc */
+ @media(max-width:900px) and (orientation:portrait){#bd:has(.bdCua) .bdHinh{height:24dvh;min-height:150px}.bdCua{margin-top:14px;gap:10px}#bd:has(.bdCua) .bdCua button{min-height:88px;padding:13px 18px}.bdCua small{font-size:16.5px}.bdGap{margin-top:14px;padding:13px 16px;font-size:17px;line-height:1.45}}
++/* màn đầu trên điện thoại: hình cao vừa đủ lấp phần còn trống, người trong hình to rõ */
++@media(max-width:900px) and (orientation:portrait){body:has(.bdCua) #bd{display:flex;flex-direction:column;gap:0;min-height:calc(100dvh - 59px)}#bd:has(.bdCua) .bdHinh{flex:1 0 150px;height:auto;max-height:52dvh}#bd:has(.bdCua) .bdThe{flex:none}}
++/* điện thoại: thanh địa chỉ lấy mất một phần màn, nên bên trong mỗi lối bỏ thanh đầu trang và gọn lại, để việc cần làm nằm ngay trong màn đầu tiên */
++@media(max-width:700px) and (orientation:portrait),(max-width:960px) and (max-height:480px) and (orientation:landscape){
++.bdTrong .tBar{position:absolute;inset:0 0 auto;z-index:12;border:0;background:none;pointer-events:none}.bdTrong .tBar .tBrand{display:none}.bdTrong .tBar .tBack{font-size:0;display:grid;place-items:center;width:42px;height:42px;margin-left:auto;border-radius:13px;background:#0b1d30d9;pointer-events:auto}
++.bdTrong .tBar .tBack::before{content:"";width:22px;height:22px;background:#fff;-webkit-mask:var(--nha) center/contain no-repeat;mask:var(--nha) center/contain no-repeat;--nha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
++[data-man=may5] .bdNhan{top:auto;bottom:12px}.bdTrong .bdBuoc{padding:9px 16px 0}.bdTrong .bdThan{padding:1px 16px 14px}.bdTrong .bdThan h1{font-size:27px}.bdTrong .bdThan>p{margin-top:4px;font-size:17px;line-height:1.42}
++.bdTrong .bdChon{margin-top:10px;gap:8px}.bdTrong .bdChon button{min-height:62px;padding:8px 13px;gap:12px;border-radius:16px}.bdTrong .bdChon button:has(i){grid-template-columns:42px 1fr}.bdTrong .bdChon i{width:42px;height:42px;border-radius:12px}.bdTrong .bdChon i svg{width:25px;height:25px}.bdTrong .bdChon small{margin-top:1px;font-size:15px;line-height:1.35}.bdTrong .bdChon.nho button{min-height:48px;padding:7px 13px}
++.bdTrong .bdKq{margin-top:10px;padding:11px 15px;font-size:17.5px;line-height:1.4}.bdTrong .bdDem{margin-top:9px;gap:7px}.bdTrong .bdDem>div{padding:8px 13px}.bdTrong .bdTo{min-height:60px;margin-top:10px;font-size:21px}.bdTrong .bdThan details{margin-top:9px}.bdTrong .bdNho{margin-top:10px;font-size:15px!important;line-height:1.42!important}
++.bdTrong .bdDi{padding:8px 16px calc(9px + env(safe-area-inset-bottom))}.bdTrong .bdDi .tBtn{min-height:48px}
++[data-man=hoc5] .bdThan{display:flex;flex-direction:column}[data-man=hoc5] .bdThan>*{flex:none;order:4}[data-man=hoc5] .bdThan>h1{order:0}[data-man=hoc5] .bdThan>.bdTam{order:1}[data-man=hoc5] .bdThan>.bdSo{order:2}[data-man=hoc5] .bdThan>.bdNoi{order:3}[data-man=hoc5] .bdThan>p{margin-top:14px}
++.bdTrong .bdTam{height:clamp(116px,21dvh,176px);margin-top:9px}.bdTrong .bdSo{margin-top:8px}.bdTrong .bdSo div{padding:6px}.bdTrong .bdSo b{font-size:22px;line-height:1.25}.bdTrong .bdNoi{min-height:46px;margin-top:8px;padding:8px 14px;font-size:17px;line-height:1.35}
++.bdTrong .bdHaiNhip{margin-top:10px}.bdTrong .bdHaiNhip>div{padding:9px 13px}.bdTrong .bdY{margin-top:12px;gap:6px}.bdTrong .bdY li{font-size:17px;line-height:1.35}.bdTrong .bdLan{margin-top:11px}.bdTrong .bdRap{margin-top:9px}.bdTrong .bdHang{margin-top:12px!important}.bdTrong .bdHang .tBtn{min-height:46px;padding:7px 14px}}
++@media(max-width:700px) and (orientation:portrait){.bdTrong #bd{display:flex;flex-direction:column;gap:0;min-height:100dvh}.bdTrong .bdHinh{top:0;flex:1 0 auto;flex-basis:max(32dvh,176px);height:auto;min-height:176px;max-height:56dvh}.bdTrong .bdThe{flex:none}}
++/* điện thoại cầm ngang: hình bên trái, việc cần làm bên phải, bỏ thanh đầu trang khi đã vào lối */
++@media(max-width:960px) and (max-height:480px) and (orientation:landscape){.bd:not(.bdTrinh) #bd{display:grid;grid-template-columns:42% 58%;grid-template-rows:100%;gap:0;width:auto;height:calc(100dvh - 67px);margin:0}.bd:not(.bdTrinh) .bdHinh{position:relative;top:0;height:100%;min-height:0;border-radius:0}.bdHinh .kpStage{border-radius:0}.bd:not(.bdTrinh) .bdThe{border:0;border-radius:0;overflow:hidden}.bdThan{overflow:auto;padding:4px 16px 10px}.bd.bdTrong:not(.bdTrinh) #bd{height:100dvh}.bdTrong .tBar{right:auto;width:42%}.bdDi{position:static}.bdTrong .bdBuoc{padding-top:8px}.bdTrong .bdBuoc button{font-size:0;min-height:18px}.bdTrong .bdThan h1{font-size:24px}.bdTrong .bdThan>p{font-size:16px;line-height:1.36}.bdTrong .bdChon{gap:6px;margin-top:7px}.bdTrong .bdChon button{min-height:50px;padding:5px 12px}.bdTrong .bdChon i{width:36px;height:36px}.bdTrong .bdChon button:has(i){grid-template-columns:36px 1fr}.bdTrong .bdChon strong{font-size:16.5px}.bdTrong .bdChon small{font-size:14px}.bdTrong .bdChon.nho button{min-height:42px}.bdTrong .bdDi{padding:6px 16px 8px}.bdTrong .bdDi .tBtn{min-height:42px}.bdTrong .bdTo{min-height:50px;margin-top:8px}.bdTrong .bdDem{gap:6px;margin-top:7px}.bdTrong .bdDem>div{padding:5px 12px}.bdTrong .bdTam{height:112px;margin-top:6px}.bdThan h1{font-size:24px}.bdCua{margin-top:6px;gap:7px}.bdCua button{min-height:60px;padding:7px 16px}.bdCua strong{font-size:20px}.bdCua small{margin-top:1px;font-size:15px}.bdGap{margin-top:8px;padding:9px 14px;font-size:16px;line-height:1.4}.bdGap .tBtn{min-height:44px;margin-top:7px}}
++@media(max-width:700px) and (max-height:620px) and (orientation:portrait){#bd:has(.bdCua) .bdHinh{flex-basis:116px;min-height:116px}#bd:has(.bdCua) .bdThan{padding-top:7px}#bd:has(.bdCua) .bdThan h1{font-size:26px}#bd:has(.bdCua) .bdCua{margin-top:9px;gap:8px}#bd:has(.bdCua) .bdCua button{min-height:70px;padding:9px 16px}.bdCua strong{font-size:22px}.bdCua small{margin-top:2px;font-size:15.5px}.bdGap{margin-top:10px;padding:10px 14px;font-size:16px;line-height:1.4}.bdGap .tBtn{min-height:44px;margin-top:8px}}
++/* điện thoại: nút gọi 115 luôn ở đó trong hai màn đang xử trí */
++.bdGoi{display:none}
++@media(max-width:700px) and (orientation:portrait),(max-width:960px) and (max-height:480px) and (orientation:landscape){[data-man=hoc1] .bdGoi,[data-man=hoc3] .bdGoi{position:absolute;right:15px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:13px;background:#b3261e;color:#fff;font-weight:700;font-size:17px;text-decoration:none}.bdGoi::before{content:"";width:18px;height:18px;background:#fff;-webkit-mask:var(--may) center/contain no-repeat;mask:var(--may) center/contain no-repeat;--may:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1.9.4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.3 1.800.6 2.800.7a2 2 0 0 1 1.700 2z'/%3E%3C/svg%3E")}}
++/* bản trình bày xem trên điện thoại cầm dọc: hình ở trên, chữ ở dưới, không đè lên nhau */
++@media(max-width:900px) and (orientation:portrait){.bdTrinh .bdHinh{display:flex;flex-direction:column}.bdTrinh .bdHinh .kpApp{position:relative;inset:auto;flex:1 1 0;min-height:30dvh}.bdTrinh .bdChu{position:static;flex:none;width:100%;padding:16px 20px calc(100px + env(safe-area-inset-bottom));background:none}.bdTrinh .bdChu h1{font-size:clamp(28px,8.4vw,44px)}.bdTrinh .bdChu p{margin-top:9px;font-size:clamp(17px,4.6vw,24px)}.bdTrinh .bdChu ul{gap:9px;margin-top:12px}.bdTrinh .bdChu li{font-size:clamp(17px,4.6vw,24px)}.bdTrinh .bdDoi{margin-top:11px}.bdTrinh .bdChu .bdNguon{margin-top:7px;font-size:14.5px}.bdTrinh .bdChu .bdTt{margin-top:12px;font-size:17px}.bdTrinh .bdCham{bottom:calc(74px + env(safe-area-inset-bottom))!important}.bdTrinh .bdPhim{bottom:calc(14px + env(safe-area-inset-bottom));opacity:.92}}
++@media(max-width:700px) and (orientation:portrait),(max-width:960px) and (max-height:480px) and (orientation:landscape){.bdVe{top:12px;right:12px;bottom:auto;left:auto;margin:0;padding:8px 13px;font-size:15.5px}.bdVe span{display:none}.bdThu.bd:not(.bdTrinh) #bd{margin:0}}
++@media(max-width:960px) and (max-height:480px) and (orientation:landscape){.bdThu.bd:not(.bdTrinh) #bd{height:100dvh}.bdVe{right:calc(58% + 12px)}}
++@media(min-width:961px){.bdThu .bdMau{bottom:76px}}
++.bdLuu{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.bdLuu[hidden]{display:none}.bdLuu:has(b){display:block}
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index b83d893..52fb0f4 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -5,12 +5,28 @@
+  'use strict';
+  const goc=document.getElementById('bd');if(!goc)return;
+  const TRINH=goc.hasAttribute('data-trinh'),THU=+(/[?&]thu=(\d)/.exec(location.search)||[])[1]||0,$=s=>goc.querySelector(s),N1=v=>v.toFixed(1).replace('.',','),N2=v=>v.toFixed(2).replace('.',',');
++ // Mất mạng vẫn mở lại được: trình duyệt cất sẵn tệp của trang này (sw.js ở gốc web). Mở bằng tệp trong bản mang đi thi thì bỏ qua
++ let daCat=false,moiCai=null;const MAY_CAM=matchMedia('(pointer:coarse)').matches,TRONG_MAN=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
++ if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){
++  const m=document.createElement('link');m.rel='manifest';m.href='assets/app.webmanifest';document.head.append(m);
++  addEventListener('beforeinstallprompt',e=>{e.preventDefault();moiCai=e;luuMay();});
++  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&'catXong' in e.data){daCat=e.data.catXong;document.documentElement.dataset.cat=daCat?'du':'thieu';luuMay();}});
++  addEventListener('load',async()=>{try{
++   await navigator.serviceWorker.register('sw.js',{scope:'./'+(TRINH?'trinh-bay':'bat-dau')});
++   for(let k=0;k<120&&!goc.querySelector('.bdTai.off');k++)await wait(500);await wait(3500);
++   if(!navigator.connection?.saveData)for(const v of ['nhip','nguoi','lap','sai','m1','day'])await window.KPtai.can(v).catch(()=>{});
++   await wait(1500);const may=(await navigator.serviceWorker.ready).active;
++   may.postMessage({giu:[location.origin+location.pathname,...['400','500','600','700'].map(x=>'assets/fonts/'+x+'.woff2').concat(['nhip','nguoi','lap','sai','m1','day'].map(x=>'media/kham-pha/'+x+'-lon.webp')).map(x=>new URL(x,location.href).href),...performance.getEntriesByType('resource').map(x=>x.name)].filter(x=>x.startsWith(location.origin))});
++  }catch(e){}});
++ }
++ function luuMay(){const o=goc.querySelector('.bdLuu');if(!o)return;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);o.hidden=!MAY_CAM||TRONG_MAN||THU>0||!(moiCai||ios||daCat);if(o.hidden)return;
++  o.innerHTML=(moiCai?'<button type="button" class="tBtn" data-cai>Lưu ra màn hình điện thoại</button>':ios?'Mở nhanh lần sau: bấm <b>Chia sẻ</b>, chọn <b>Thêm vào MH chính</b>. ':'')+(daCat?'<span>Mất mạng vẫn mở được trang này.</span>':'');}
+  const GIUA=2,NHE=15,NUA=13,wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const ve=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+  const HO=ve('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'),CAM=ve('<circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/>'),TICK=ve('<path d="M20 6.5L9.5 17.5 4 12"/>'),TIM=ve('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/>');
+  // đòn cân: chỗ hợp lực nằm về bên nào
+  const can=(ten,F,e)=>{const x=170+e*8.6,r=e>0;return `<div><b>${ten}<i>${N2(F)} N</i></b><svg viewBox="0 0 340 158" role="img" aria-label="${ten}, tổng lực ${N2(F)} N, lệch ${r?'phải':'trái'} ${N2(Math.abs(e))} mm"><path d="M170 34V128" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="5 6"/><rect x="34" y="78" width="272" height="12" rx="5" fill="#dcecf7"/><path d="M58 94l13 22h-26z" fill="#5c9dff"/><path d="M282 94l13 22h-26z" fill="#35c795"/><path d="M${x} 20V60" stroke="#ff8a3c" stroke-width="8" stroke-linecap="round"/><path d="M${x} 76l-14-20h28z" fill="#ff8a3c"/><text x="170" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="${r?'#6fe3bb':'#9dc1ff'}">lệch ${r?'phải':'trái'} ${N2(Math.abs(e))} mm</text></svg></div>`;};
+- goc.innerHTML='<div class="bdHinh"><div class="kpApp"><div class="s3 kpStage bdSan"></div></div><div class="bdNhan" hidden></div><p class="bdMau" hidden><span><i></i>Khí hít vào</span><span><i class="d"></i>Phổi không nhận được khí nếu bịt kín</span></p><div class="bdVo" hidden></div><div class="bdTai" data-v="nhip"><span>Đang tải hình 3D</span></div>'+(TRINH?'<div class="bdChu"></div><div class="bdCham"></div><div class="bdPhim"><button type="button" class="thu" data-thu>Thử tình huống</button><button type="button" data-lui aria-label="Bước trước">←</button><button type="button" data-toi aria-label="Bước sau">→</button><button type="button" data-to aria-label="Toàn màn hình" title="Toàn màn hình (F)">⛶</button></div>':'')+'</div>'+(TRINH?'':(THU?'<a class="bdVe" href="trinh-bay.html#'+THU+'">← Về bài trình bày</a>':'')+'<section class="bdThe"><nav class="bdBuoc" aria-label="Các màn"></nav><div class="bdThan"></div><div class="bdDi"><button type="button" class="tBtn" data-lui>Quay lại</button><button type="button" class="tBtn main" data-toi>Tiếp theo</button></div></section>');
++ goc.innerHTML='<div class="bdHinh"><div class="kpApp"><div class="s3 kpStage bdSan"></div></div><div class="bdNhan" hidden></div><p class="bdMau" hidden><span><i></i>Khí hít vào</span><span><i class="d"></i>Phổi không nhận được khí nếu bịt kín</span></p><div class="bdVo" hidden></div><div class="bdTai" data-v="nhip"><span>Đang tải hình 3D</span></div>'+(TRINH||THU?'':'<a class="bdGoi" href="tel:115">Gọi 115</a>')+(TRINH?'<div class="bdChu"></div><div class="bdCham"></div><div class="bdPhim"><button type="button" class="thu" data-thu>Thử tình huống</button><button type="button" data-lui aria-label="Bước trước">←</button><button type="button" data-toi aria-label="Bước sau">→</button><button type="button" data-to aria-label="Toàn màn hình" title="Toàn màn hình (F)">⛶</button></div>':'')+'</div>'+(TRINH?'':(THU?'<a class="bdVe" href="trinh-bay.html#'+THU+'">← <span>Về bài </span>trình bày</a>':'')+'<section class="bdThe"><nav class="bdBuoc" aria-label="Các màn"></nav><div class="bdThan"></div><div class="bdDi"><button type="button" class="tBtn" data-lui>Quay lại</button><button type="button" class="tBtn main" data-toi>Tiếp theo</button></div></section>');
+  if(THU){document.body.classList.add('bdThu');document.title='Thử tình huống';}
+  const gon=s=>THU?s.replace(/<a (?:class="tBtn" )?href="(?:https?:|\.\/)[^>]*>([\s\S]*?)<\/a>/g,(m,x)=>/class="tBtn"/.test(m)?'':x):s;
+  const mau=$('.bdMau'),san=$('.bdSan'),nhan=$('.bdNhan'),dau=$('.bdVo'),tai=$('.bdTai');
+@@ -68,7 +84,7 @@
+    await window.KPtai.can(c.v);if(n!==luot)return;if(!E){E=window.KP.engine(san,{});window.BD_E=E;}
+    await E.load(c.v);if(n!==luot)return;const V=E.vat;if(!V.frame0)V.frame0=V.frame;V.frame=V.frame0;for(const x of V.nodes){if(x.want)x.want.h=0;if(x.group&&x.anTam){x.group.visible=true;x.anTam=false;}}for(const o of V.hat||[])o.visible=true;V.hat=null;
+    window.KP.thu=c.thu||null;datBi(null);datKhi(null);if(them.length)datBa(null);E.select(c.k?window.KP_DATA[c.v].phan.findIndex(p=>p.id===c.k):-1,true);if(c.ho)E.setBad(true);if(c.che)E.setMode(c.che);
+-   if(c.may)E.S.go(c.may(E.S.goal,san.clientWidth/Math.max(1,san.clientHeight)),true);E.S.shift(c.dx&&innerWidth>900?c.dx:0,TRINH&&innerWidth<=900?.19:0);san.classList.toggle('kin',!!c.kin);san.classList.toggle('coTen',!!c.che);E.clock=c.t||0;E.play(!!c.chay);
++   if(c.may)E.S.go(c.may(E.S.goal,san.clientWidth/Math.max(1,san.clientHeight)),true);E.S.shift(c.dx&&(innerWidth>900||innerWidth>innerHeight)?c.dx:0,0);san.classList.toggle('kin',!!c.kin);san.classList.toggle('coTen',!!c.che);E.clock=c.t||0;E.play(!!c.chay);
+    if(c.im){const an=V.nodes.filter(x=>c.chi?!c.chi.includes(x.key):x.key==='di-vat'||x.key==='tay');let da=0;V.frame=(...a)=>{if(da<3){V.frame0.apply(V,a);da++;}E.kit.off();V.kit?.off?.();E.untag();for(const x of an){x.group.visible=false;x.anTam=true;}if(!V.hat){V.hat=[];V.root.traverse(o=>{if(o.isInstancedMesh&&o.visible)V.hat.push(o);});}for(const o of V.hat)o.visible=false;c.moi?.(a[0]);};}
+    else if(c.moi)V.frame=(...a)=>{if(c.moi(a[0])!==true)V.frame0.apply(V,a);};   // moi trả về true: khung này vừa đổi trạng thái, để khung sau vẽ
+    if(c.rap!==undefined){V.frame=rap(V,c.rap);E.S.user=true;E.play(true);}
+@@ -136,21 +152,21 @@
+   yeu:{ten:'Có thể nguồn điện đang yếu',c:{v:'m1',k:'usb',chay:true,nhan:'Cổng USB trên hộp'},lam:'<ol class="bdViec"><li>Đổi sang cổng USB khác trên máy tính.</li><li>Bỏ bộ chia USB, cắm thẳng.</li><li>Đổi cáp khác, ngắn hơn.</li></ol>',mua:'Cáp USB truyền dữ liệu, loại đầu USB-C.'},
+   on:{ten:'Máy đang đọc được hai bên',tot:1,c:{v:'m1',k:'dam',chay:true,nhan:'Hai dầm đo lực'},lam:'<p>Nhấc tay khỏi tấm ép, trừ bì rồi tập.</p>'}};
+  const MAN={
+-  '':{ten:[],man:[()=>{canh({v:'nhip',k:'',chay:true,kin:true});return '<h1 tabindex="-1">Bạn đang cần gì?</h1><div class="bdCua"><button type="button" class="hoc" data-loi="hoc"><strong>Có người bị hóc</strong><small>Nhận ra, làm gì, tập ép cho đúng</small></button><button type="button" class="may" data-loi="may"><strong>Máy M1 có lỗi</strong><small>Ba câu hỏi, chỉ đúng chỗ trên hình 3D</small></button></div><div class="bdGap"><p><b>Đang có người hóc thật?</b> Người lớn không ho, không nói được thì <a href="tel:115">gọi 115</a>, vỗ lưng 5 cái, ép bụng 5 cái, lặp lại.</p><button type="button" class="tBtn" data-gap>Xem từng bước</button></div>';}]},
++  '':{ten:[],man:[()=>{canh({v:'nhip',k:'',chay:true,kin:true,may:(g,a)=>({dist:2120*Math.max(1,.82/a)})});return '<h1 tabindex="-1">Bạn đang cần gì?</h1><div class="bdCua"><button type="button" class="hoc" data-loi="hoc"><strong>Có người bị hóc</strong><small>Nhận ra, làm gì, tập ép cho đúng</small></button><button type="button" class="may" data-loi="may"><strong>Máy M1 có lỗi</strong><small>Ba câu hỏi, chỉ đúng chỗ trên 3D</small></button></div><div class="bdGap"><p><b>Đang có người hóc thật?</b> Người lớn không ho, không nói được thì <a href="tel:115">gọi 115</a>, vỗ lưng 5 cái, ép bụng 5 cái, lặp lại.</p><button type="button" class="tBtn" data-gap>Xem từng bước</button></div>';}]},
+   hoc:{ten:['Dấu hiệu','Kẹt ở đâu','Làm gì','Ép đúng','Tập với M1','Kết quả'],man:[
+    ()=>{const d=DAU[chon];canh(d?d.c:{v:'nhip',k:'hoc',t:4,chay:true,kin:true});
+     return '<h1 tabindex="-1">Có phải bị hóc không?</h1>'+(d?hop(d.lop,d.muc,d.lam):'<p>Nhìn xem người đó <b>còn ho được không</b>. Chọn điều đang thấy.</p>')+nut('chon',DAU,chon)+nguon();},
+-   ()=>{const q=CHO[cho];canh({v:'nguoi',k:'phe-quan',im:true,kin:true,chay:true,nhan:'Có thể kẹt ở '+q.noi,may:(g,a)=>({yaw:.42,pitch:.04,dist:a<.9?1120:960,x:0,y:1402,z:0}),xong(){const at=q.c.at();datBi(at,10.5);datKhi(at);E.S.touch();},moi(t){if(khi?.g.visible)khi.ve(t);if(bi)bi.scale.setScalar(10.5+.9*Math.sin(t*3.4));}});
++   ()=>{const q=CHO[cho];canh({v:'nguoi',k:'phe-quan',im:true,kin:true,chay:true,nhan:'Có thể kẹt ở '+q.noi,may:(g,a)=>({yaw:.42,pitch:.04,dist:a<.9?1120:a>1.4?1010:960,x:0,y:a>1.4?1424:1402,z:0}),xong(){const at=q.c.at();datBi(at,10.5);datKhi(at);E.S.touch();},moi(t){if(khi?.g.visible)khi.ve(t);if(bi)bi.scale.setScalar(10.5+.9*Math.sin(t*3.4));}});
+     return '<h1 tabindex="-1">Dị vật kẹt ở đâu?</h1><p>Người sơ cứu <b>không cần đoán</b> dị vật nằm ở đâu. Hãy nhìn xem người đó <b>còn ho và nói được không</b>.</p><p class="bdChonGi">Muốn hiểu thêm, chọn điều đang thấy:</p>'+nut('cho',CHO,cho)+hop('','M1 giúp gì?',q.giup)+'<p class="bdNho">Muốn biết đúng chỗ phải chụp hoặc nội soi. Hình minh họa, M1 không phát hiện dị vật. Theo <a href="https://www.ncbi.nlm.nih.gov/books/NBK553186/" target="_blank" rel="noopener">StatPearls</a>. Bản thử, chờ bác sĩ duyệt.</p>';},
+    ()=>{const xong=ep>=5,o=vo<5?0:1;canh(xong?{v:'nhip',k:'bat',chay:true,kin:true,nhan:'Lúc dị vật bật ra',kieu:'tot',may:g=>({dist:g.dist*1.14})}:o?{v:'nhip',k:'ep',kin:true,nhan:'Ép vào trong và lên trên',t:.3}:{v:'lap',k:'lung',im:true,chi:['nom2'],kin:true,nhan:'Vỗ giữa hai xương bả vai',may:(g,a)=>({yaw:2.72,pitch:.1,dist:a<.9?1500:1240,x:0,y:1330,z:-20}),xong(){dau.hidden=false;theo();}});
+     return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(xong?'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button>`)+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
+-   ()=>{const q=SAI[sai];canh({v:'sai',k:q.ma,chay:true,kin:true});
++   ()=>{const q=SAI[sai];canh({v:'sai',k:q.ma,chay:true,kin:true,may:(g,a)=>({dist:g.dist*(a>1.4?.74:1)})});
+     return '<h1 tabindex="-1">Ép sao cho đúng?</h1><p>Hình trái là ép đúng. Chọn một lỗi để so ở hình phải.</p>'+nut('sai',SAI.map((x,k)=>({ma:k,ten:x.ten})),sai)+hop('nang','','<b>'+q.so+'</b> '+q.cau)+hop('','','<b>Mạnh bao nhiêu là đủ?</b> Chưa có con số niutơn nào được công nhận cho người thật. Ép dứt khoát, đúng chỗ, vào trong và lên trên. Dị vật ra là dừng. Ép xong phải đi khám.');},
+    ()=>{canh({v:'nhip',k:'do',thu:{f1:0,f2:0,total:0},nhan:'Số minh họa'});
+     return '<h1 tabindex="-1">Tập với M1</h1><p>17 nhịp thật trên nộm đo được 55,29 đến 103,16 N. Hai nhịp này <b>mạnh gần bằng nhau nhưng tay lệch về hai phía</b>:</p><div class="bdHaiNhip"><div><b>R03<em>64,62 N</em></b><small class="phai">lệch phải 5,16 mm</small></div><div><b>R10<em>69,56 N</em></b><small class="trai">lệch trái 6,29 mm</small></div></div><button type="button" class="bdTam" aria-label="Tấm ép. Nhấn giữ để ép, chỗ nhấn là chỗ đặt tay"><span class="trai">Trái</span><span class="phai">Phải</span><i></i><b></b></button><div class="bdSo"><div><small class="trai">Bên trái</small><b data-s="0">0,0</b></div><div><small>Tổng lực (N)</small><b data-s="2">0,0</b></div><div><small class="phai">Bên phải</small><b data-s="1">0,0</b></div></div><div class="bdNoi" role="status"></div><p class="bdNho">Số trong bài thử này là minh họa, chưa phải số đo từ máy. Số đo thật chưa hiệu chuẩn, chỉ để so sánh. Có M1 thì mở <a href="./#luyen-ep">Luyện 5 nhịp với số đo thật</a>.</p>';},
+    ()=>{canh({v:'nhip',k:'do',thu:{f1:0,f2:0,total:0},kin:true});if(do1)return doNhanh();const n=lan.length,trai=lan.filter(x=>x.e<-GIUA).length,phai=lan.filter(x=>x.e>GIUA).length,F=lan.map(x=>x.F);
+     const loi=n<5?'Hãy ép đủ 5 lần ở màn trước.':!trai&&!phai?'<b>Cả 5 lần đều ở gần giữa.</b> Giữ tay như vậy.':trai&&phai?'<b>Lúc lệch trái, lúc lệch phải.</b> Nhìn chỗ đặt tay trước mỗi lần ép.':trai?`<b>${trai} lần dồn về bên trái.</b> Lần sau dời nắm tay sang phải một chút.`:`<b>${phai} lần dồn về bên phải.</b> Lần sau dời nắm tay sang trái một chút.`;
+-    return '<h1 tabindex="-1">Em vừa làm thế nào?</h1>'+hop(trai+phai?'nang':'','',loi)+(n?'<div class="bdLan">'+lan.map((x,k)=>`<div>Lần ${k+1}<u><i style="--x:${50+x.e/NUA*46}%"></i></u><span>${N1(x.F)} N, ${mucLech(x.e)}</span></div>`).join('')+'</div><p class="bdNho">Lần mạnh nhất hơn lần nhẹ nhất '+N1(Math.max(...F)-Math.min(...F))+' N. Số minh họa.</p>':'')+BAY+'<p class="bdHang"><button type="button" class="tBtn main" data-do="mo">Đố nhanh 3 câu</button><button type="button" class="tBtn" data-tap>Tập lại</button><a class="tBtn" href="./?xem=nhip&phan=ket-qua#cau-tao">Xem 17 nhịp đo thật</a></p>';}]},
++    return '<h1 tabindex="-1">Em vừa làm thế nào?</h1>'+hop(trai+phai?'nang':'','',loi)+(n?'<div class="bdLan">'+lan.map((x,k)=>`<div>Lần ${k+1}<u><i style="--x:${50+x.e/NUA*46}%"></i></u><span>${N1(x.F)} N, ${mucLech(x.e)}</span></div>`).join('')+'</div><p class="bdNho">Lần mạnh nhất hơn lần nhẹ nhất '+N1(Math.max(...F)-Math.min(...F))+' N. Số minh họa.</p>':'')+BAY+'<p class="bdHang"><button type="button" class="tBtn main" data-do="mo">Đố nhanh 3 câu</button><button type="button" class="tBtn" data-tap>Tập lại</button><a class="tBtn" href="./?xem=nhip&phan=ket-qua#cau-tao">Xem 17 nhịp đo thật</a></p><p class="bdNho bdLuu" hidden></p>';}]},
+   may:{ten:['Cách ráp','Có khói?','Màn hình?','Số có đổi?','Chỗ sửa'],man:[
+    ()=>{const roi=cum===-1,g=cum>4;canh(roi?{v:'m1',k:'',che:'apart',nhan:'Kéo để xoay 360°'}:{v:'m1',k:'',rap:cum,nhan:'Kéo để xoay 360°',may:(q,a)=>g?{yaw:.5,pitch:.44,dist:a<.9?1010:850,x:84,y:26,z:-8}:{yaw:.62,pitch:.36,dist:a<.9?690:585,x:4,y:44,z:0}});
+     return '<h1 tabindex="-1">Máy ráp thế nào?</h1><ol class="bdRap'+(roi?' het':'')+'">'+RAP.map((r,k)=>`<li><button type="button" data-cum="${k}" aria-current="${k===cum}" class="${k<cum?'xong':''}"><b>${r.ten}</b>${k===cum?'<small>'+r.chu+'</small>':''}</button></li>`).join('')+'</ol>'+(roi?'':'<button type="button" class="bdTo xanh" data-cum="'+(cum>=RAP.length-1?0:cum+1)+'">'+(cum>=RAP.length-1?'Ráp lại từ đầu':'Ráp phần tiếp theo')+'</button>')+'<p class="bdHang"><button type="button" class="tBtn" data-cum="'+(roi?0:-1)+'">'+(roi?'Ráp từng phần':'Tách rời, xem tên từng phần')+'</button><a class="tBtn" href="./?xem=lap#cau-tao">Gắn M1 lên nộm</a></p>';},
+@@ -164,10 +180,10 @@
+     return '<h1 tabindex="-1">'+(h.tot?'Máy ổn':'Xem chỗ này')+'</h1>'+hop(h.tot?'':'nang','','<b>'+h.ten+'.</b>')+(h.c.ho?'<div class="bdSoi" role="group" aria-label="So chỗ lỗi với lúc cắm đúng"><button type="button" data-ho="1" aria-pressed="true">Đang lỗi</button><button type="button" data-ho="0" aria-pressed="false">Cắm đúng</button></div>':'')+h.lam+(h.mua?'<details><summary>Mua linh kiện nào?</summary><p>Chỉ mua khi đã cắm lại mà vẫn lỗi. '+h.mua+'</p><p><a href="./docs/chi-phi.html#don-hang">Xem 23 đơn hàng</a></p></details>':'')+'<p class="bdHang">'+(h.tot?'<a class="tBtn" href="./#luyen-ep">Luyện 5 nhịp</a>':'<a class="tBtn" href="./?xem=day'+(h.c.v==='day'?'&phan='+h.c.k+'&ho=1':'')+'#cau-tao">Dò từng sợi trên 3D</a><a class="tBtn" href="./?kiemtra=r57#theo-doi">Quét lỗi qua USB</a>')+'</p>'+(h.tot?'':'<p class="bdNho">Quét lỗi tự động theo quy tắc có sẵn, chỉ chỗ cần xem. Máy không tự biết linh kiện nào cháy.</p>');}]}
+  };
+  function mo(n,giu){const L=MAN[loi].man;i=Math.min(L.length-1,Math.max(0,n));tapThoi();if(loi!=='hoc'||i!==5)do1=null;
+-  buoc.hidden=!loi;buoc.innerHTML=MAN[loi].ten.map((t,k)=>`<button type="button" data-man="${k}" class="${k<i?'qua':''}"${k===i?' aria-current="step"':''} aria-label="Màn ${k+1}: ${t}">${t}</button>`).join('');
++  buoc.hidden=!loi;goc.dataset.man=loi?loi+(i+1):'';document.body.classList.toggle('bdTrong',!!loi);buoc.innerHTML=MAN[loi].ten.map((t,k)=>`<button type="button" data-man="${k}" class="${k<i?'qua':''}"${k===i?' aria-current="step"':''} aria-label="Màn ${k+1}: ${t}">${t}</button>`).join('');
+   const y=than.scrollTop;than.innerHTML=gon(L[i]());lui.parentNode.hidden=!loi;lui.textContent=i?'Quay lại':'Chọn lối khác';toi.textContent=i===L.length-1?'Về đầu':'Tiếp theo';
+   if(giu)than.scrollTop=y;else{than.scrollTop=0;if(innerWidth<=900)scrollTo({top:0});than.querySelector('h1')?.focus({preventScroll:true});}
+-  if(loi==='hoc'&&i===4)noi();try{history.replaceState(null,'','#'+(loi?loi+'-'+(i+1):''));}catch{}}
++  if(loi==='hoc'&&i===4)noi();luuMay();try{history.replaceState(null,'','#'+(loi?loi+'-'+(i+1):''));}catch{}}
+  /* --- đếm vỗ và ép */
+  function lam(){
+   if(vo<5){vo++;dau.classList.remove('vo');void dau.offsetWidth;dau.classList.add('vo');if(vo===5){dem();sau(620,()=>mo(2,true));return;}}
+@@ -202,6 +218,7 @@
+   else if('kho' in d){kho=d.kho;kho==='co'?lai('[data-kho=co]'):mo(2);}
+   else if('den' in d){den=d.den;mo(den==='co'?3:4);}
+   else if('so' in d){so1=d.so;den='co';mo(4);}
++  else if('cai' in d){moiCai?.prompt();moiCai?.userChoice.then(()=>{moiCai=null;luuMay();});}
+   else if('man' in d)mo(+d.man);else if('lam' in d)lam();else if('lai' in d){vo=ep=0;mo(2,true);}else if('tap' in d){lan=[];mo(4);}
+   else if('lui' in d){if(i)mo(loi==='may'&&i===4&&den==='khong'?2:i-1);else{loi='';mo(0);}}
+   else if('toi' in d){if(i===MAN[loi].man.length-1){loi='';chon=-1;cum=cho=sai=vo=ep=0;lan=[];kho=den=so1='';mo(0);}else{if(loi==='hoc'&&i===4&&lan.length&&lan.length<5){noi('Còn '+(5-lan.length)+' lần nữa là đủ 5.','lech');than.querySelector('.bdTam')?.focus();return;}mo(i+1);}}});
+diff --git a/tn03/bat-dau.html b/tn03/bat-dau.html
+index e94774b..cf0dbbb 100644
+--- a/tn03/bat-dau.html
++++ b/tn03/bat-dau.html
+@@ -8,6 +8,9 @@
+ <meta name="description" content="Có người bị hóc thì làm gì, dị vật có thể kẹt ở đâu, tập ép bụng trên nộm với M1, và cách tìm lỗi của máy.">
+ <title>Bắt đầu từ đây · TN03</title>
+ <link rel="icon" href="assets/logo.svg">
++<link rel="apple-touch-icon" href="assets/app-192.png">
++<meta name="mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="TN03">
+ <link rel="preload" href="assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="assets/trang.css?v=bd1">
+ <link rel="stylesheet" href="assets/kham-pha.css?v=bd1">
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 3d83dfb..d0df0f8 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -82,8 +82,8 @@ window.M1_EXTRA = [
+   {
+     id:'khongmang',q:'Không có mạng thì dùng được không?',
+     keys:['chạy không cần mạng','mất internet','không có wifi','bản không mạng'],
+-    answer:'Có bản chạy không cần mạng: giải nén rồi mở index.html bằng Chrome hoặc Edge. M1 cũng tự hiện số trên màn hình của máy, không cần mạng.',
+-    why:'Bản đó có đủ 3D, video, tài liệu và đọc USB. Chỉ trợ lý trực tuyến, ghép điện thoại và đường dẫn ra ngoài là cần mạng.',
++    answer:'Dùng được. Máy tính thì mở bản mang đi thi đã giải nén. Điện thoại đã mở “Bắt đầu từ đây” một lần thì mất mạng vẫn mở lại được. M1 tự hiện số trên màn hình của máy, không cần mạng.',
++    why:'Bản mang đi thi có đủ 3D, video, tài liệu và đọc USB. Chỉ trợ lý trực tuyến, ghép điện thoại và đường dẫn ra ngoài là cần mạng.',
+     fact:'Nhóm nên chép sẵn bản này vào máy tính và một USB trước ngày thi.',
+     source:['Vận hành và trình chiếu','docs/van-hanh.html'],
+     refs:[['Vận hành và trình chiếu','docs/van-hanh.html'],['Mở trạm đo','#theo-doi']],
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 6a35949..8234134 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -142,7 +142,7 @@
+ </details>
+ <details><summary>Mở khi không có mạng</summary>
+  <div id="phan-5">
+- <p>Giải nén <b>TN03-khong-mang.zip</b> ra máy tính hoặc USB, rồi mở <b>index.html</b> bằng Chrome hoặc Edge. 3D, video, tài liệu và đọc USB vẫn chạy.</p>
++ <p>Giải nén <b>TN03-di-thi.zip</b> ra máy tính hoặc USB, rồi mở <b>00-MO-DAY-TRUOC.html</b> bằng Chrome hoặc Edge. 3D, video, tài liệu và đọc USB vẫn chạy.</p>
+  <p>Máy không hiện được hình 3D thì dùng ảnh và phim.</p>
+  <p>Trong thư mục, <code>assets/</code> chứa giao diện và mô hình, <code>data/</code> chứa số liệu, <code>docs/</code> chứa hồ sơ, <code>media/</code> chứa phim và <code>slides/</code> chứa bài chiếu.</p>
+  </div>
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 016b6a6..9e712f2 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -183,7 +183,8 @@
+ <details>
+ <summary id="khong-mang">Mở khi không có mạng</summary>
+ 
+-<p>Dùng bản chạy không cần mạng của nhóm, tệp <strong>TN03-khong-mang.zip</strong>. Giải nén cả thư mục ra máy tính hoặc USB, bấm chuột phải vào <strong>index.html</strong> rồi mở bằng Chrome hoặc Edge.</p>
++<p><strong>Trên máy tính đi thi:</strong> giải nén tệp <strong>TN03-di-thi.zip</strong> ra máy tính hoặc USB, bấm chuột phải vào <strong>00-MO-DAY-TRUOC.html</strong> rồi mở bằng Chrome hoặc Edge.</p>
++<p><strong>Trên điện thoại:</strong> mở <a href="../bat-dau.html">Bắt đầu từ đây</a> một lần khi có mạng, chờ khoảng nửa phút. Lần sau mất mạng vẫn mở lại được.</p>
+ <p>3D, video, tài liệu và đọc USB vẫn chạy. Mỗi lần mở lại trang, trình duyệt hỏi chọn cổng một lần. Mở thử trên đúng máy sẽ mang đi thi.</p>
+ 
+ </details>
