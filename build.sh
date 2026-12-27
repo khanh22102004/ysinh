@@ -43,11 +43,12 @@ cd tn03
 mkdir d
 cp -R *.html assets data docs media slides firmware d/
 
-# Phim nặng thì thả thẳng vào kho, không nằm trong bản vá. Có tệp này thì Phòng video tự hiện phim Một nhịp ép.
-if [ -f "$GOC/mot-nhip-ep.mp4" ]; then
-  cp "$GOC/mot-nhip-ep.mp4" d/media/
-  sed -i '2s/<html /<html data-phim-nhip /' d/index.html
-fi
+# Tệp nặng như phim và poster không nằm trong bản vá. Thả cả thư mục "them" vào kho thì tệp nào về đúng chỗ tệp đó,
+# ví dụ them/media/mot-nhip-ep.mp4 và them/docs/poster.pdf.
+if [ -f "$GOC/mot-nhip-ep.mp4" ]; then cp "$GOC/mot-nhip-ep.mp4" d/media/; fi
+if [ -d "$GOC/them" ]; then cp -R "$GOC/them/." d/; fi
+# Có phim thì đánh dấu để Phòng video hiện phim Một nhịp ép.
+if [ -f d/media/mot-nhip-ep.mp4 ]; then sed -i '2s/<html /<html data-phim-nhip /' d/index.html; fi
 
 # 5. Gộp tệp của trang chính cho nhanh. Không gộp được thì vẫn dùng trang chưa gộp.
 if command -v node >/dev/null 2>&1; then
