@@ -1,0 +1,231 @@
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index 02d27b5..731fd0f 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -153,7 +153,8 @@
+   }
+   // rest() cất hết các phần thêm vào. Phần nào vẫn đang cần thì phải cho hiện lại, kể cả khi độ mờ của nó không đổi
+   const mac=()=>{for(const n of E.vat.nodes){dress(n);n.lastFade=NaN;}};
+-  E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y:q.y,z:q.z});S.user=false;};
++  // Khung thấp: hàng nút trên cùng che nhãn của bảng dây (v.ha), nên hạ hình xuống vừa đủ.
++  E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1),y=q.y+(i<0&&v.ha&&W>H*1.3?Math.min(24,Math.max(0,(608-H)*.27))*2*dist*Math.tan(S.cam.fov*Math.PI/360)/H:0);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z});S.user=false;};
+   const shifted=p=>({x:p.view.x+p.boom[0],y:p.view.y+p.boom[1],z:p.view.z+p.boom[2]});
+   E.focus=(set,at)=>{E.group=set;wish();if(at){S.go(at);S.setHome(at);}S.touch();};
+   E.select=(i,fast)=>{if(!E.vat)return;E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();mac();E.view(i,fast);S.touch();};
+diff --git a/tn03/assets/kham-pha-cat.js b/tn03/assets/kham-pha-cat.js
+index 9dbfb26..b726749 100644
+--- a/tn03/assets/kham-pha-cat.js
++++ b/tn03/assets/kham-pha-cat.js
+@@ -11,7 +11,7 @@
+  KP.boDoc=async function(E,B){
+   const {T}=E,{all,nodes,P,J}=B.tools,V3=T.Vector3,R=E.S.renderer,tl=new T.TextureLoader(),
+    tex=f=>new Promise((ok,no)=>tl.load(f+'?v=gp2',t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());ok(t);},undefined,()=>no(new Error('Không tải được '+f)))),
+-   [data,cat,niem,dau]=await Promise.all([window.loadMesh3D('co-the.bin'),tex('media/3d/co-the/cat.webp'),tex('media/3d/co-the/niem-mac.webp'),tex('media/kham-pha/cat-dau.webp')]);
++   [data,cat,niem,dau]=await Promise.all([window.loadMesh3D('co-the.bin'),tex('media/3d/co-the/cat.webp'),tex('media/3d/co-the/niem-mac.webp'),tex('media/kham-pha/cat-dau.webp'),window.KPtai&&Promise.all(['assets/patient-face.js','assets/kham-pha-dau.js'].map(window.KPtai)).catch(()=>{})]);
+   R.localClippingEnabled=true;
+   const mk=k=>{const n=KP.node(T,-1,[.02,.2,1.7]);n.key=k;n.nopick=true;n.group.visible=false;n.now.a=n.want.a=0;B.root.add(n.group);return n;},da=mk('nua-da'),mat=mk('mat-cat'),
+    giua=new T.Plane(new V3(-1,0,0),X),co=new T.Plane(new V3(0,-1,0),9999),mach=co.clone();
+@@ -33,8 +33,14 @@
+    if(y<1230||x>12||x<-66)continue;let a=0,dz=0,dy=0;for(let k=0;k<n.length;k+=4){const u=z-n[k]/10,v=y-n[k+1]/10,q=u*u+v*v;if(q>1200)continue;const w=Math.exp(-q/98);a+=w;dz+=w*n[k+2];dy+=w*n[k+3];}
+    if(a<1e-3)continue;const s=Math.min(1,a*2)*(1-ease(-x,3,64))/a/10;Q[i+1]+=dy*s;Q[i+2]+=dz*s;}
+   g.setAttribute('position',new T.BufferAttribute(Q,3));g.setAttribute('color',g0.attributes.color);g.setIndex(g0.index);g.computeVertexNormals();g.morphAttributes=g0.morphAttributes;g.morphTargetsRelative=true;
+-  const moc=['press','open'].map((k,i)=>[i?J:P,(i?J:P).find(q=>q[0]===all.da)?.[1]]),ao=(p,o={})=>{const m=new T.Mesh(o.g||g,KP.mat(T,{metalness:0,clippingPlanes:[giua],...p},da));m.frustumCulled=false;KP.hang(da,m);if(!o.g)for(const [L,i] of moc)if(i!==undefined)L.push([m,i]);return m;};
+-  ao({vertexColors:true,roughness:.56,clearcoat:.1,clearcoatRoughness:.5,envMapIntensity:.42});ao({color:0x8e4638,roughness:.8,envMapIntensity:.25,side:T.BackSide});
++  const moc=['press','open'].map((k,i)=>[i?J:P,(i?J:P).find(q=>q[0]===all.da)?.[1]]),ao=(p,o={})=>{const m=new T.Mesh(o.g||g,KP.mat(T,{metalness:0,clippingPlanes:[giua],...p},da,o.paint?{paint:o.paint}:{}));m.frustumCulled=false;KP.hang(da,m);if(!o.g)for(const [L,i] of moc)if(i!==undefined)L.push([m,i]);return m;};
++  /* Từ cổ trở lên là nửa mặt có tóc, tai, mắt (kham-pha-dau.js), thân mặc áo phông tay ngắn. Không tải được thì giữ thân và đầu trơn như trước */
++  const dauM=window.makePatientFace&&KP.dauHoc?KP.dauHoc(T,g,X):null,VAI='.40,.49,.56',bo=dauM?`if(vFp.y>${KP.MEP})discard;`:'',DA={vertexColors:true,roughness:.56,clearcoat:.1,clearcoatRoughness:.5,envMapIntensity:.42},THIT={color:0x8e4638,roughness:.8,envMapIntensity:.25,side:T.BackSide};
++  if(!dauM){ao(DA);ao(THIT);}
++  else{const them=(q,p,o)=>{const m=new T.Mesh(q,KP.mat(T,{metalness:0,clippingPlanes:[giua],...p},da,o));m.frustumCulled=false;KP.hang(da,m);if(q.morphAttributes.position)J.push([m,0]);};
++   ao({vertexColors:true,roughness:.8,envMapIntensity:.4},{paint:bo+`float tay=smoothstep(158.,166.,abs(vFp.x)),e=tay*(1.-smoothstep(1262.,1264.,vFp.y)),vien=tay*(1.-smoothstep(1272.,1273.,vFp.y));diffuseColor.rgb=mix(vec3(${VAI})*(.86+.14*fn(vFp.xy*.9)+.10*fn(vec2(vFp.y*.04,vFp.x*.03+vFp.z*.03)))*(1.-.22*vien),diffuseColor.rgb,e);`});ao(THIT,{paint:bo});
++   them(KP.boCo(T,Q,g0.index.array),{color:0xffffff,roughness:.9,side:T.DoubleSide},{paint:KP.GAN(VAI)});
++   {const co={paint:`if(vFp.y<${KP.MEP}-5.)discard;`};them(dauM.da,DA,co);them(dauM.da,THIT,co);}them(dauM.toc,{vertexColors:true,side:T.DoubleSide,...KP.DAU.toc},KP.TOC);them(dauM.mat,{vertexColors:true,...KP.DAU.mat});}
+   ao({vertexColors:true,roughness:.7,envMapIntensity:.3,side:T.DoubleSide},{g:B.tools.nap()});
+   /* --- từ cổ trở lên đã có mặt cắt, nên các ống và mạch chỉ hiện phần nằm trong ngực */
+   for(const k of ['khi-quan','thuc-quan','tim'])for(const o of nodes[k].meshes){if(!o.name)continue;o.material.clippingPlanes=[k==='tim'?mach:co];o.material.needsUpdate=true;}
+diff --git a/tn03/assets/kham-pha-cuu.js b/tn03/assets/kham-pha-cuu.js
+index 95105bc..05a2417 100644
+--- a/tn03/assets/kham-pha-cuu.js
++++ b/tn03/assets/kham-pha-cuu.js
+@@ -1,5 +1,5 @@
+ /* Người cứu đứng sau, vòng hai tay ra trước bụng người bị hóc.
+-   Thân và đầu dùng lại lưới da của mô hình cơ thể. Hai cánh tay vẽ lại theo vị trí đôi bàn tay, nên tay ép tới đâu cánh tay theo tới đó.
++   Thân dùng lại lưới da của mô hình cơ thể, đầu lấy từ kham-pha-dau.js. Hai cánh tay vẽ lại theo vị trí đôi bàn tay, nên tay ép tới đâu cánh tay theo tới đó.
+    Tư thế là minh họa, không phải số đo. */
+ (()=>{
+  'use strict';
+@@ -12,7 +12,7 @@
+   const M=new T.Matrix4().makeTranslation(16,1018,-252).multiply(new T.Matrix4().makeRotationZ(-.075)).multiply(new T.Matrix4().makeTranslation(0,-1000,0));
+   const share=g=>{const q=new T.BufferGeometry();q.setAttribute('position',g.attributes.position);q.setAttribute('normal',g.attributes.normal);q.setIndex(g.index);return q;},
+    put=(g,m)=>{const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.matrix.copy(M);o.frustumCulled=false;return KP.hang(node,o);};
+-  /* Áo phủ lên thân: san phẳng chi tiết da bên dưới, nới ra vài milimét cho giống vải. Cổ và mặt giữ nguyên */
++  /* Áo phủ lên thân: san phẳng chi tiết da bên dưới, nới ra vài milimét cho giống vải. Vai và cổ giữ nguyên */
+   const ao=(()=>{const g=share(da),P=da.attributes.position.array,ix=da.index.array,n=P.length/3,Q=goc,S=new Float32Array(n*3),D=new Uint16Array(n),vai=new Float32Array(n),nut=new Uint8Array(n);
+    // hai tay buông của lưới gốc ép sát vào sườn, lỗ tay áo khép về một điểm: thân kín, không hở nách
+    for(let i=0;i<n;i++){const x=P[i*3],y=P[i*3+1],L=y<1322?mix(178,153,ease(y,1150,1206)):mix(153,212,clamp((y-1322)/98,0,1)),a=Math.abs(x);vai[i]=1-ease(y,1392,1424);
+@@ -21,14 +21,12 @@
+    for(let v=0;v<26;v++){S.fill(0);D.fill(0);for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=ix[t+e],b=ix[t+(e+1)%3];for(let k=0;k<3;k++){S[a*3+k]+=Q[b*3+k];S[b*3+k]+=Q[a*3+k];}D[a]++;D[b]++;}
+     const c=v%2?-.52:.5;for(let i=0;i<n;i++)if(vai[i]&&D[i]&&!nut[i])for(let k=0;k<3;k++)Q[i*3+k]+=(S[i*3+k]/D[i]-Q[i*3+k])*c*vai[i]*(v%2?.96:1);}
+    g.setAttribute('position',new T.BufferAttribute(Q,3));g.computeVertexNormals();const N=g.attributes.normal.array;for(let i=0;i<n;i++){if(nut[i]){N[i*3]=Math.sign(P[i*3]);N[i*3+1]=N[i*3+2]=0;}for(let k=0;k<3;k++)Q[i*3+k]+=N[i*3+k]*4.5*vai[i];if(P[i*3+1]<913)Q[i*3+1]=905;}return g;})();
+-  // áo dài tay cùng màu tay áo đang có
+-  put(ao,KP.mat(T,{color:0xffffff,roughness:.84,metalness:0,side:T.DoubleSide},node,{paint:`float ax=abs(vFp.x);
+-   float e=smoothstep(1441.,1444.,vFp.y+9.*smoothstep(0.,70.,ax)-6.*smoothstep(10.,60.,vFp.z));float w=.86+.14*fn(vFp.xy*.9)+.12*fn(vec2(vFp.y*.04,vFp.x*.03+vFp.z*.03));
+-   vec3 ao=vec3(${AO})*w,nh=vec3(.60,.36,.24);diffuseColor.rgb=mix(ao,nh,e)*(gl_FrontFacing?1.:.12);`}));
+-  // khép miệng: lưới gốc hở quanh môi, lót một mảnh da ngay phía sau theo đúng độ cong của mặt
+-  {const p=[],c=[],ix=[],NX=16,NY=12;for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const X=(i/NX*2-1)*36,y=1512+j/NY*31,a=(X/40)**2,b=(y-1530)/25,moi=Math.exp(-(((y-1534.6)/3.4)**2))*(1-ease(Math.abs(X),19,27));
+-    p.push(X-.65,y,84.75-26.34*a+6.19*a*a+9.66*b-1.2*b*b-3.49*b**3-5.27*a*b-5.4*a*b*b+1.13*b**4+8.48*a*a*b-2.1);c.push(mix(.60,.22,moi),mix(.36,.075,moi),mix(.24,.06,moi));if(i<NX&&j<NY){const k=j*(NX+1)+i;ix.push(k,k+1,k+NX+1,k+1,k+NX+2,k+NX+1);}}
+-   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(c),3));g.setIndex(ix);g.computeVertexNormals();put(g,KP.mat(T,{vertexColors:true,roughness:.84,metalness:0,side:T.DoubleSide},node));}
++  // áo dài tay cổ tròn, cùng màu tay áo. Phía trên cổ áo không vẽ nữa vì đã có đầu riêng
++  put(ao,KP.mat(T,{color:0xffffff,roughness:.84,metalness:0,side:T.DoubleSide},node,{paint:`if(vFp.y>${KP.MEP})discard;
++   float w=.86+.14*fn(vFp.xy*.9)+.12*fn(vec2(vFp.y*.04,vFp.x*.03+vFp.z*.03));diffuseColor.rgb=vec3(${AO})*w*(gl_FrontFacing?1.:.12);`}));
++  put(KP.boCo(T,ao.attributes.position.array,ao.index.array),KP.mat(T,{color:0xffffff,roughness:.9,metalness:0,side:T.DoubleSide},node,{paint:KP.GAN(AO)}));
++  // đầu có tóc, tai, mắt
++  {const d=KP.dauCuu(T);for(const k in d)put(d[k],KP.mat(T,{vertexColors:true,metalness:0,side:k==='mat'?T.FrontSide:T.DoubleSide,...KP.DAU[k]},node,k==='da'?{paint:`if(vFp.y<${KP.MEP}-9.)discard;`}:k==='toc'?KP.TOC:{}));}
+   // đế chung cho cả hai người
+   {const g=new T.CylinderGeometry(1,1.02,13,72).scale(248,1,322).translate(6,868,-128),o=new T.Mesh(g,KP.mat(T,{color:0x14263a,roughness:.95,metalness:0,envMapIntensity:.25},node));KP.hang(node,o);}
+   const skin=new T.Color(0xd9a283),cuff=new T.Color(0x24384a),shirt=new T.Color().setRGB(...AO.split(',').map(Number));
+diff --git a/tn03/assets/kham-pha-dau.js b/tn03/assets/kham-pha-dau.js
+new file mode 100644
+index 0000000..ee95297
+--- /dev/null
++++ b/tn03/assets/kham-pha-dau.js
+@@ -0,0 +1,49 @@
++/* Đầu người có tóc, tai, mắt cho hai nhân vật trong 3D: người cứu và nửa mặt còn nguyên của người bị hóc.
++   Lưới gốc là đầu người trong patient-face.js (MakeHuman, CC0). Ở đây chỉ gộp lưới, nắn cho khớp cổ áo hoặc khớp mặt cắt và chỉnh màu.
++   Hai gương mặt là hình vẽ chung, không phải người thật. Đơn vị mm, cùng hệ trục với mô hình cơ thể. */
++(()=>{
++ 'use strict';
++ const {clamp,mix,ease}=KP,TAU=Math.PI*2,DY=1178,DZ=81;let goc=null;
++ // tách ba nhóm lưới (da, tóc, mắt), bỏ răng lưỡi vì miệng khép. ham: độ dời khi há hàm, dùng để biết đỉnh nào thuộc hàm dưới
++ const tach=T=>{if(goc)return goc;const hop=new T.Group(),F=window.makePatientFace(T,hop),cau=new T.SphereGeometry(1,22,16),L={da:[],toc:[],mat:[]};let da;
++  hop.traverse(o=>{if(/^Mặt/.test(o.name))da=o.geometry.attributes.position;});F.pose(1,.55,.1);const mo=da.array.slice();F.pose(0,.55,.1);const ham=mo.map((v,i)=>v-da.array[i]);hop.updateMatrixWorld(true);
++  hop.traverse(o=>{if(!o.isMesh)return;const k=/^Mặt/.test(o.name)?'da':/^(Tóc|Các lọn|Chân mày)/.test(o.name)?'toc':/^(Củng mạc|Viền tròng|Mống|Đồng tử|Ánh mắt)/.test(o.name)?'mat':'';if(k)L[k].push([(k==='mat'?cau:o.geometry).clone().applyMatrix4(o.matrixWorld),o.material.color]);});
++  const gop=ds=>{let n=0,m=0;for(const [g] of ds){n+=g.attributes.position.count;m+=g.index.count;}const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),I=new Uint32Array(m);let a=0,b=0;
++   for(const [g,c] of ds){const k=g.attributes.position.count,q=g.attributes.color;P.set(g.attributes.position.array,a*3);N.set(g.attributes.normal.array,a*3);for(let i=0;i<k;i++)C.set(q?q.array.subarray(i*3,i*3+3):[c.r,c.g,c.b],(a+i)*3);for(let i=0;i<g.index.count;i++)I[b+i]=g.index.array[i]+a;a+=k;b+=g.index.count;}
++   for(let i=0;i<P.length;i+=3){P[i+1]+=DY;P[i+2]+=DZ;}return {P,N,C,I};};
++  // bỏ lòng miệng vẽ sẵn (mặt quay vào trong), vì mặt cắt đã có lòng miệng riêng
++  const D=gop(L.da),I=[],trong=i=>{const x=D.P[i*3],y=D.P[i*3+1]-1536,z=D.P[i*3+2]-34;return Math.abs(x)<40&&Math.abs(y)<46&&z>-50&&z<46&&x*D.N[i*3]+y*D.N[i*3+1]+z*D.N[i*3+2]<0;};
++  for(let t=0;t<D.I.length;t+=3)if(!(trong(D.I[t])&&trong(D.I[t+1])&&trong(D.I[t+2])))I.push(D.I[t],D.I[t+1],D.I[t+2]);D.I=new Uint32Array(I);
++  return goc={da:D,toc:gop(L.toc),mat:gop(L.mat),ham};};
++ const luoi=(T,q)=>{const g=new T.BufferGeometry(),A=a=>new T.BufferAttribute(a,3);g.setAttribute('position',A(q.P));g.setAttribute('normal',A(q.N));g.setAttribute('color',A(q.C));g.setIndex(new T.BufferAttribute(q.I,1));return g;},
++  ban=q=>({P:q.P.slice(),N:q.N.slice(),C:q.C.slice(),I:q.I}),
++  // môi bớt đỏ, da về cùng tông với bàn tay; tóc đen ánh nâu
++  mau=(q,k,[r,g,b]=[1,1,1])=>{const C=q.C;for(let i=0;i<C.length;i+=3){if(k==='da'){const m=clamp((C[i]/C[i+1]-2.5)/1.4,0,1)*.72;C[i]=mix(C[i],.47,m)*r;C[i+1]=mix(C[i+1],.2,m)*g;C[i+2]=mix(C[i+2],.14,m)*b;}else if(k==='toc'){C[i]*=1.5;C[i+1]*=1.25;C[i+2]*=1.1;}}return q;};
++ const lap=r=>{const n=r.length,o=r.slice();for(let i=0;i<n;i++)if(!r[i]){let a=1,b=1;while(a<n&&!r[(i-a+n)%n])a++;while(b<n&&!r[(i+b)%n])b++;o[i]=(r[(i-a+n)%n]*b+r[(i+b)%n]*a)/(a+b);}return o;},muot=(r,k)=>{let a=r;const n=r.length;while(k--)a=a.map((v,i)=>(a[(i+n-1)%n]+2*v+a[(i+1)%n])/4);return a;};
++ KP.DAU={da:{roughness:.66},toc:{roughness:.6},mat:{roughness:.28}};KP.TOC={paint:'if(!gl_FrontFacing)diffuseColor.rgb*=.18;'};   // mặt trong của tóc tối hẳn
++ /* Người cứu: cổ nới dần xuống cho nằm gọn trong cổ áo, đầu hơi cúi */
++ KP.dauCuu=function(T){const G=tach(T),V=T.Vector3,X=new V(1,0,0),GAY=new V(0,1496,-26),v=new V(),cui=(A,i,w,o)=>{v.set(A[i],A[i+1],A[i+2]);if(o)v.sub(o);v.applyAxisAngle(X,w);if(o)v.add(o);A[i]=v.x;A[i+1]=v.y;A[i+2]=v.z;},ra={};
++  for(const k of ['da','toc','mat']){const q=mau(ban(G[k]),k,[1.07,1.12,1.3]),{P,N}=q;for(let i=0;i<P.length;i+=3){if(k==='da'){const t=1-ease(P[i+1],1462,1516);P[i]*=1+.17*t;P[i+2]=-23+(P[i+2]+23)*(1+.2*t);}const w=.11*ease(P[i+1],1470,1550);cui(P,i,w,GAY);cui(N,i,w);}ra[k]=luoi(T,q);}
++  return ra;};
++ /* Bo cổ áo dệt gân: đi đúng theo mép áo, đo từ chính lưới thân. Mép áo là mặt phẳng y = CO - .1(z+20), trước thấp sau cao */
++ KP.CO=1480;KP.MEP=`${KP.CO.toFixed(1)}-.1*(vFp.z+20.)`;
++ const NA=120,vong=(Q,ix)=>{const r=Array(NA).fill(0),f=i=>Q[i*3+1]-KP.CO+.1*(Q[i*3+2]+20);
++  for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=ix[t+e],b=ix[t+(e+1)%3],fa=f(a),fb=f(b);if(fa*fb>0||fa===fb)continue;const u=fa/(fa-fb),x=mix(Q[a*3],Q[b*3],u),z=mix(Q[a*3+2],Q[b*3+2],u)+20,k=Math.round((Math.atan2(x,z)/TAU+1)*NA)%NA;r[k]=Math.max(r[k],Math.hypot(x,z));}
++  const l=lap(r);return l.map((_,i)=>{let R=0;for(let k=-4;k<=4;k++)R+=l[(i+k+NA)%NA]/9;return R;});};
++ KP.boCo=function(T,Q,ix){const NM=12,p=[],q=[],l=vong(Q,ix);
++  for(let i=0;i<NA;i++){const R0=l[i],a=i/NA*TAU;for(let j=0;j<NM;j++){const h=j/NM*TAU,cao=8*Math.sin(h),R1=R0+.6+2.7*Math.cos(h)-.3*cao,z=R1*Math.cos(a);p.push(R1*Math.sin(a),KP.CO-.1*z+cao,z-20);const c=i*NM+j,d=i*NM+(j+1)%NM,e=((i+1)%NA)*NM+j,g=((i+1)%NA)*NM+(j+1)%NM;q.push(c,e,d,e,g,d);}}
++  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setIndex(q);g.computeVertexNormals();return g;};
++ KP.GAN=mau=>`float g=sin(atan(vFp.x,vFp.z+20.)*110.);diffuseColor.rgb=vec3(${mau})*(.62+.34*smoothstep(-.5,.7,g));`;
++ /* Người bị hóc: nắn cho đường viền giữa mặt trùng mặt cắt và há hàm cùng lúc với mặt cắt.
++    g là lưới da của thân, x0 là chỗ cắt */
++ KP.dauHoc=function(T,g,x0){const G=tach(T),D=g.attributes.position.array,DI=g.index.array,Y0=1612,Z0=-8,NB=180;
++  const vien=(P,I)=>{const r=Array(NB).fill(0);for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e]*3,b=I[t+(e+1)%3]*3,fa=P[a]-x0,fb=P[b]-x0;if(fa*fb>0||fa===fb)continue;const u=fa/(fa-fb),y=mix(P[a+1],P[b+1],u),z=mix(P[a+2],P[b+2],u);if(y<(z<34?1520:1488))continue;const k=Math.round(((Math.atan2(y-Y0,z-Z0)/TAU)%1+1)%1*NB)%NB;r[k]=Math.max(r[k],Math.hypot(y-Y0,z-Z0));}return r;};
++  // phía cổ (không có đường viền để so) thì giữ nguyên, không nắn
++  const V=vong(D,DI),da=ban(G.da),rd=vien(D,DI),rm=vien(da.P,da.I),ld=lap(rd),lm=lap(rm),co0=i=>{const a=((i/NB*360+180)%360)-180;return a<-64&&a>-122;},de=muot(ld.map((v,i)=>co0(i)?0:v-lm[i]),3),rM=muot(lm,1),doc=(r,a)=>{const u=((a/TAU)%1+1)%1*NB,i=Math.floor(u);return mix(r[i%NB],r[(i+1)%NB],u-i);};
++  const nan=(q,co)=>{const P=q.P;for(let i=0;i<P.length;i+=3){const y=P[i+1]-Y0,z=P[i+2]-Z0,a=Math.atan2(y,z),w=(1-.55*ease(Math.abs(P[i]),12,76))*ease(P[i+1],1478,1492),k=1+doc(de,a)*w/doc(rM,a);P[i+1]=Y0+y*k;P[i+2]=Z0+z*k;
++    if(co){const x=P[i],v=P[i+2]+20,g=Math.atan2(x,v),u=(g/TAU+1)*NA,j=Math.floor(u),R=mix(V[j%NA],V[(j+1)%NA],u-j)-3,t=(1-ease(P[i+1],1476,1494))*ease(1.05-Math.abs(g),0,.6),q=mix(1,Math.max(P[i+1]>1481?1:0,R/Math.hypot(x,v)),t);P[i]=x*q;P[i+2]=v*q-20;}}return q;};
++  nan(da,true);const ra={da:luoi(T,mau(da,'da',[1.11,1.25,1.5])),toc:luoi(T,mau(nan(ban(G.toc)),'toc')),mat:luoi(T,nan(ban(G.mat)))};ra.da.computeVertexNormals();ra.toc.computeVertexNormals();
++  // há hàm: xoay 15 độ quanh khớp hàm, đúng như mặt cắt
++  const P=da.P,M=new Float32Array(P.length),H=G.ham,s=.262,c=.965;for(let i=0;i<P.length;i+=3){const u=P[i+1]-1583,v=P[i+2]+6,w=ease(Math.hypot(H[i],H[i+1],H[i+2]),3.5,26);M[i+1]=w*(u*(c-1)-v*s);M[i+2]=w*(u*s+v*(c-1));}
++  ra.da.morphAttributes.position=[new T.BufferAttribute(M,3)];ra.da.morphTargetsRelative=true;return ra;};
++})();
+diff --git a/tn03/assets/kham-pha-day.js b/tn03/assets/kham-pha-day.js
+index 57cffd1..3627e85 100644
+--- a/tn03/assets/kham-pha-day.js
++++ b/tn03/assets/kham-pha-day.js
+@@ -104,7 +104,7 @@
+   for(const d of dây){const o=new T.Mesh(new T.TubeGeometry(d.path,40,6,6),new T.MeshBasicMaterial());o.visible=false;KP.hang(d.n,o);}
+   const lamps=[],sun=new T.DirectionalLight(0xfff6ea,2.2);sun.position.set(-300,420,620);sun.target.position.set(-120,0,0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-420,right:420,top:330,bottom:-330,near:100,far:1500});sun.shadow.normalBias=.6;sun.shadow.bias=-.0004;sun.shadow.radius=4;const fill=new T.DirectionalLight(0xdbe9ff,.9);fill.position.set(500,160,400);const back=new T.DirectionalLight(0xdbe9ff,.9);back.position.set(100,200,-600);lamps.push(sun,sun.target,fill,back,new T.HemisphereLight(0xffffff,0x9fb4c8,.9));lamps.forEach(l=>root.add(l));
+   const GV={g1:{yaw:-.2,pitch:.12,dist:900,x:-76,y:30,z:10},g2:{yaw:-.2,pitch:.12,dist:900,x:-76,y:10,z:10},g3:{yaw:-.2,pitch:.12,dist:930,x:-76,y:-10,z:10},tft:{yaw:-.2,pitch:.1,dist:800,x:50,y:-10,z:10},dam:{yaw:-.2,pitch:.14,dist:640,x:-380,y:30,z:10}};
+-  return {root,nodes:list,parts,kit,lamps,shadows:true,exposure:1,aspect:1.62,noModes:true,limits:{minDist:120,maxDist:2400},home:{yaw:-.22,pitch:.13,dist:1010,x:PX+4,y:PY+4,z:8},
++  return {root,nodes:list,parts,kit,lamps,shadows:true,exposure:1,aspect:1.62,noModes:true,ha:true,limits:{minDist:120,maxDist:2400},home:{yaw:-.22,pitch:.13,dist:1010,x:PX+4,y:PY+4,z:8},
+    nhom:g=>GV[g],
+    // thử tự dò: mỗi sợi 0,22 giây, dừng ở sợi hở
+    scan(id,done){scan={k:0,t:0,id,done,list:['nguon','sda','scl','dt1','sck1','dt2','sck2','fsr1','fsr2','lung1','lung2','lung3']};E.S.touch();},
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index a98ed20..646da61 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -152,3 +152,8 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ .kpApp:not(.kpTinh) .kpLoad img[src*="/sai-"]{width:100%;height:auto;top:51%}
+ .kpApp:not(.kpTinh) .kpLoad img[src*="/m1-"]{width:100%;height:86%}
+ .kpApp:not(.kpTinh) .kpLoad img[src*="/day-"]{width:100%;height:112%}
++/* Bảng dây nằm ngang: trên điện thoại đứng, khung vừa đủ cao để danh sách dây ở gần hình hơn */
++@media(max-width:600px) and (orientation:portrait){.kpApp:not(.kpRong)[data-vat=day] .kpStage{height:min(41dvh,400px);min-height:300px}}
++/* Điện thoại nhỏ 360 px: hai cụm nút trên và dải bốn chặng không đè nhau, không bị cắt */
++@media(max-width:379px){.kpApp:not(.kpRong) .kpTop{left:8px;gap:5px}.kpApp:not(.kpRong) .kpTop button{padding:7px 10px;gap:6px;font-size:13.5px}.kpApp:not(.kpRong) .kpTop :is(.kpPlay,.kpTo){width:40px;padding:0}.kpApp:not(.kpRong) .kpAngle{right:8px}.kpApp:not(.kpRong) .kpAngle button{min-width:36px}.kpApp:not(.kpRong) .kpAngle output{min-width:38px;font-size:14px}.kpApp:not(.kpRong) .kpChuoi button{padding:6px 5px;font-size:12.5px}.kpApp:not(.kpRong) .kpChuoi svg{width:9px;height:9px}}
++@media(max-width:600px){.kpApp:not(.kpRong) .kpTitle em{display:inline-block}}
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index 56da1f0..690eb71 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -4,8 +4,8 @@
+  'use strict';
+  const D=window.KP_DATA,V='?v=gp2',TAU=Math.PI*2,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const has={'assets/fasteners.js':()=>window.makeBolt,'assets/mounts.js':()=>window.M1Mounts,'assets/circuits.js':()=>window.M1Circuits,'assets/harness.js':()=>window.linkM1Wires,'assets/model.js':()=>window.makeM1,'assets/box.js':()=>window.makeController,'assets/co-the-3d.js':()=>window.loadMesh3D,'data/ban-tay.js':()=>window.BAN_TAY,'data/duong-khi.js':()=>window.KP_AIR};
+- const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();
+- const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};
++ const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();
++ const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};window.KPtai=script;
+  const ICON={quay:'<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4.6h-4.6"/>',trai:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',phai:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',phat:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',dung:'<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',het:'<path d="M14 6l-6 6 6 6"/>',to:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',nho:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',usb:'<path d="M12 20V5M8.6 8.2 12 4l3.4 4.2M12 16l-5-3v-2.6M12 13.5l5-3V8.6"/>'},svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
+  window.KPmount=function(root,{vat='',phan='',ho=false,chi,onState,more=null,level='h1'}={}){
+   const TABS=(chi||Object.keys(D)).filter(k=>D[k]&&D[k].phan.length);
+diff --git a/tn03/assets/project.js b/tn03/assets/project.js
+index 75e5a88..e725cb6 100644
+--- a/tn03/assets/project.js
++++ b/tn03/assets/project.js
+@@ -283,7 +283,7 @@ function project(){
+  '<div class="guideLinks"><a href="docs/huong-dan.html">'+icon('BookOpen')+' Hướng dẫn</a><button data-nom-view="studio">'+icon('Orbit')+' Nộm 3D</button><button data-do="gallery">'+icon('Images')+' Ảnh thực tế</button><a href="docs/the-le.html">'+icon('FileText')+' Hồ sơ dự thi</a></div>'+
+   '<section class="projectResults"><div><div class="eyebrow">THỰC NGHIỆM &nbsp; / &nbsp; 21.12.2026</div><h2>Hai nhịp ép, hai hướng lệch</h2><p>Nhịp R03 dồn lực sang phải, nhịp R10 dồn lực sang trái. Tổng lực chênh 4,94 N, còn hai vị trí hợp lực ước tính cách nhau <b>11,45 mm</b>.</p><button class="link forceJump" data-load-link>Xem lực trên 3D</button><a class="link" href="#du-lieu">Đối chiếu 17 nhịp '+icon('ArrowRight')+'</a></div><div class="peakCompare">'+
+  [D.rows[2],D.rows[9]].map(r=>'<div><div class="row"><b>'+r.id+' &nbsp; '+fmt(r.total)+' N</b><strong class="'+(r.e<0?'trai':'phai')+'">'+(r.e<0?'lệch trái ':'lệch phải ')+fmt(Math.abs(r.e))+' mm</strong></div><div class="ratio"><i style="width:'+100*(1-r.share)+'%"></i></div><div class="row"><span>Trái '+fmt(r.f1)+' N</span><span>Phải '+fmt(r.f2)+' N</span></div></div>').join('')+'</div></section>'+
+- '<p class="readScope"><a href="docs/bao-cao.pdf#page=11">Bảng 6 · Trang 11, Phụ lục IIIa ↗</a> Dữ liệu đo trên nộm. Hai cảm biến còn cần hiệu chuẩn. Số liệu này chưa xác định được mức lực an toàn cho người.</p>'+
++ '<p class="readScope"><a href="docs/bao-cao.pdf#page=11">Bảng 6 · Trang 11, Phụ lục IIIa ↗</a> Dữ liệu đo trên nộm. Từng số được làm tròn riêng nên tổng có thể chênh 0,01 N. Hai cảm biến còn cần hiệu chuẩn. Số liệu này chưa xác định được mức lực an toàn cho người.</p>'+
+  '<details class="beginMore"><summary>Minh chứng và hồ sơ dự thi</summary><section class="method"><h3>Từ số đo đến báo cáo</h3><p>Đọc <a href="docs/bao-cao.pdf#page=11">Bảng 6</a> để kiểm tra 17 nhịp trên nộm. Xem <a href="docs/minh-chung.html">nguồn số liệu</a> và <a href="docs/poster-doi-chieu.pdf">poster dự thảo 4 trang</a> để đối chiếu hình ảnh, kết quả và giới hạn đo.</p><div class="actions"><a class="small blue" href="docs/the-le.html">Thể lệ và hồ sơ</a><a class="small" href="docs/the-le.html#tieu-chi">20 tiêu chí chấm</a><a class="small" href="docs/the-le.html#khai-bao">Khai báo AI và hỗ trợ</a></div></section></details>'+
+  '<details class="beginMore"><summary>Ảnh lắp trên nộm và từng bộ phận</summary>'+manikinPanel()+studyEntry()+'</details>'+
+  '<details class="beginMore"><summary>Hai gối đo hoạt động thế nào?</summary>'+
+diff --git a/tn03/data/kham-pha.js b/tn03/data/kham-pha.js
+index 5d4718d..1992549 100644
+--- a/tn03/data/kham-pha.js
++++ b/tn03/data/kham-pha.js
+@@ -2,7 +2,7 @@
+    "loi" là nút đổi sang tình huống sai hoặc hỏng. "nguon" nằm trong mục Nguồn. */
+ window.KP_URL=location.href;
+ window.KP_DATA={
+- nhip:{nguon:['Cơ thể dựng từ <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a>. Dự án đã giảm số mặt, tô màu lại, dựng lại phổi, phế quản, mạch máu, đĩa đệm theo số đo trên lưới gốc và vẽ thêm một số phần. Độ dịch chuyển vẽ minh họa, chuyển động được làm chậm lại.'],tab:'Một nhịp ép',ten:'Một nhịp ép',tieude:'Từ lúc hóc đến lúc <em>bật ra</em>',cau:'Xem một nhịp ép đi qua từng phần của cơ thể.',kieu:'buoc',chuoi:[['ep','Tay ép'],['hoanh','Cơ hoành lên'],['phoi','Phổi bị ép'],['bat','Bật ra']],phan:[
++ nhip:{nguon:['Cơ thể dựng từ <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a>. Dự án đã giảm số mặt, tô màu lại, dựng lại phổi, phế quản, mạch máu, đĩa đệm theo số đo trên lưới gốc và vẽ thêm một số phần. Gương mặt và mái tóc dựng từ lưới <a href="https://github.com/makehumancommunity/makehuman" target="_blank" rel="noopener">MakeHuman, CC0</a>, là hình vẽ chung, không phải người thật. Độ dịch chuyển vẽ minh họa, chuyển động được làm chậm lại.'],tab:'Một nhịp ép',ten:'Một nhịp ép',tieude:'Từ lúc hóc đến lúc <em>bật ra</em>',cau:'Xem một nhịp ép đi qua từng phần của cơ thể.',kieu:'buoc',chuoi:[['ep','Tay ép'],['hoanh','Cơ hoành lên'],['phoi','Phổi bị ép'],['bat','Bật ra']],phan:[
+   {id:'tho',ten:'Thở bình thường',cau:'Khí qua mũi, họng, xuống phổi rồi trở ra.',so:'Đường thở thông'},
+   {id:'hoc',ten:'Bị hóc',cau:'Dị vật bịt cửa thanh quản. Không thở, không nói, không ho được.',so:'Gọi 115 và xử trí ngay',nguon:['Nếu còn ho mạnh thì để người đó tự ho. Không ho được mới vỗ lưng tối đa 5 cái, rồi ép bụng tối đa 5 cái, lặp lại xen kẽ.','<a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener">Hội đồng Hồi sức Anh 2025</a>, <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf" target="_blank" rel="noopener">Hội Tim mạch Hoa Kỳ 2025</a>']},
+   {id:'tay',ten:'Đặt tay đúng chỗ',cau:'Đứng sau, đặt nắm tay trên rốn, dưới mũi ức.',so:'Không đè lên xương',loi:['Đặt quá cao','Đè lên mũi ức và xương sườn, dễ gãy.'],nguon:['<a href="https://www.ncbi.nlm.nih.gov/books/NBK531467/" target="_blank" rel="noopener">StatPearls, Abdominal Thrust Maneuver</a>']},
+diff --git a/tn03/docs/tai-lieu-tham-khao.html b/tn03/docs/tai-lieu-tham-khao.html
+index 56f64c8..760e673 100644
+--- a/tn03/docs/tai-lieu-tham-khao.html
++++ b/tn03/docs/tai-lieu-tham-khao.html
+@@ -36,6 +36,7 @@
+ <h3 id="co-the-3d">Dữ liệu cơ thể và hình giải phẫu</h3>
+ <ul>
+ <li><strong>Mô hình cơ thể.</strong> <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener noreferrer">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a>, công bố trong <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener noreferrer">Mitsuhashi và cộng sự, <em>Nucleic Acids Research</em>, 2009</a>. Gói lưới đọc qua <a href="https://github.com/ashemag/human-atlas" target="_blank" rel="noopener noreferrer">human-atlas</a>.</li>
++<li><strong>Gương mặt và mái tóc trong 3D.</strong> <a href="https://github.com/makehumancommunity/makehuman" target="_blank" rel="noopener noreferrer">MakeHuman</a>, lưới người cơ sở, CC0. Hình vẽ chung, không phải người thật.</li>
+ <li><strong>Dùng ở đâu.</strong> <a href="../?xem=nhip#cau-tao">Một nhịp ép và cơ thể 3D</a>, <a href="../giai-phau.html">trang giải phẫu</a>, <a href="../?use=throat#cau-tao">mặt cắt họng 15 mốc</a>, hình nhìn xuyên trong <a href="../?xem=sai#cau-tao">Ép sai thì sao?</a>, phim <a href="../#giai-phau-m1">Cơ chế thở, nuốt và ho</a> và khung mặt cắt trong phim <a href="../#quy-trinh">Gắn máy, trừ bì và đo lực</a>.</li>
+ <li><strong>Dự án đã sửa gì.</strong> Đổi hệ trục, giảm số mặt, làm mượt, tô màu, khớp vài phần từ bản 3.0 sang bản 4.0, đặt cơ quan vào kích thước nộm và làm chuyển động. Sụn sườn 8 đến 10, niêm mạc, khẩu cái mềm, mỡ, mạc treo ruột, tủy sống, tuyến yên, vòng rốn và đĩa đệm D12 – L1 do dự án vẽ thêm. Đốt sống cổ C4 đến D1 được lùi ra sau tối đa 6 mm và ống sống cổ nới thêm 3 mm, vì trong dữ liệu gốc cột sống cổ nằm quá sát khí quản, không đủ chỗ cho thực quản.</li>
+ <li><strong>Đối chiếu.</strong> Vị trí và tên gọi đã so với <a href="https://xray.vn/atlas-dau-co-netter-v6/" target="_blank" rel="noopener noreferrer">Netter, Atlas giải phẫu đầu mặt cổ, bản 6</a>, các hình 36, 63, 67, 79 và 81. Dự án tự dựng hình, không chép hình trong sách.</li>
+diff --git a/tn03/giai-phau.html b/tn03/giai-phau.html
+index c851b40..915adb3 100644
+--- a/tn03/giai-phau.html
++++ b/tn03/giai-phau.html
+@@ -57,6 +57,7 @@
+  <h3>Mô hình</h3>
+  <p>Tạng, xương, cơ và mạch lấy từ <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International</a>, công bố trong <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener">Mitsuhashi và cộng sự, 2009</a>. Gói lưới đọc qua dự án <a href="https://github.com/ashemag/human-atlas" target="_blank" rel="noopener">human-atlas</a>.</p>
+  <p>Dự án đã đổi hệ trục, giảm số mặt, làm mượt, tô màu lại và khớp phổi, da, cơ thẳng bụng, cơ chéo trong, cơ ngang bụng từ bản 3.0 sang bản 4.0. Sụn sườn 8 đến 10, niêm mạc, khẩu cái mềm, mỡ, mạc treo ruột, tủy sống, tuyến yên, vòng rốn và đĩa đệm D12 – L1 do dự án vẽ thêm. Đốt sống cổ C4 đến D1 được lùi ra sau tối đa 6 mm và ống sống cổ nới thêm 3 mm, vì trong dữ liệu gốc cột sống cổ nằm quá sát khí quản, không đủ chỗ cho thực quản. Mạc nối lớn không có trong dữ liệu nên không được vẽ.</p>
++ <p>Gương mặt và mái tóc của hai người trong cảnh ép bụng dựng từ lưới <a href="https://github.com/makehumancommunity/makehuman" target="_blank" rel="noopener">MakeHuman, CC0</a>. Đây là hình vẽ chung, không phải người thật.</p>
+  <h3>Kiến thức</h3>
+  <ul><li>Vị trí đặt tay và biến chứng của ép bụng: <a href="https://www.ncbi.nlm.nih.gov/books/NBK531467/" target="_blank" rel="noopener">StatPearls, Abdominal Thrust Maneuver</a></li><li>Dị vật đường thở: <a href="https://www.ncbi.nlm.nih.gov/books/NBK499941/" target="_blank" rel="noopener">StatPearls, Foreign Body Airway Obstruction</a></li><li>Cơ hoành và thành bụng: <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax" target="_blank" rel="noopener">OpenStax Anatomy and Physiology 2e, mục 11.4</a></li><li>Áp suất trong ngực khi ép bụng: <a href="https://doi.org/10.1136/thoraxjnl-2016-209540" target="_blank" rel="noopener">Pavitt và cộng sự, Thorax 2017</a></li><li>Các bước sơ cứu: hai hướng dẫn năm 2025 dẫn ở phần “Khi gặp người hóc dị vật”</li></ul>
+  <h3>Giới hạn</h3>
