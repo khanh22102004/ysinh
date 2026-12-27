@@ -1,0 +1,75 @@
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index 597dc83..efe3a5d 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -37,7 +37,7 @@
+    if(d.kieu==='sai')return `<div class="kpList buoc sai">${d.phan.map((q,i)=>`<button type="button" data-i="${i}"><i>${i+1}</i><span>${esc(q.ten)}<small class="${q.m1[0]}">${MAY[q.m1[0]]}</small></span></button>`).join('')}</div>${nutTour()}`;
+    if(d.kieu!=='day')return `<div class="kpList ${d.kieu||''}">${d.phan.map((q,i)=>`<button type="button" data-i="${i}">${d.kieu==='buoc'?`<i>${i+1}</i>`:`<img src="${pic(name,q.id)}" alt="" width="96" height="72" loading="lazy">`}<span>${esc(q.ten)}</span></button>`).join('')}</div>${nutTour()}`;
+    const on=doc.on,ok=on&&!doc.day.length,nut=(k,t,c='kpGo',i='')=>`<button type="button" class="${c}" ${k}>${i}${t}</button>`;
+-   const top=!on?'':doc.im&&!doc.day.length&&doc.talk?`<p class="kpDoc cho">${esc(window.M1R57.cau(doc.talk))}</p>${window.Live.stepList(doc.talk)}`:doc.im&&!doc.day.length?'<p class="kpDoc cho">Đã nối, đang chờ máy gửi số</p><p class="kpCach">Máy phải đang gửi RAW_LOG hoặc chạy <a href="firmware/do-day/do-day.ino" download>chương trình tự dò</a>.</p>':ok?`<p class="kpDoc ok${doc.live?' song':''}">${doc.live?'Máy đang canh, chưa sợi nào hở':doc.press?'Ấn lần lượt vùng bụng và lưng':doc.done?'Đã dò xong, không thấy dây hở':'Đang đọc từ máy, chưa thấy dây hở'}</p>${doc.live&&doc.press?'<p class="kpCach">Năm dây chạm: ấn từng vùng bụng và lưng để dò.</p>':''}`:`<p class="kpDoc bad">${doc.chac?doc.day.length>1?'Các sợi này hở':'Sợi này hở':'Một trong các sợi này hở'}</p>${!doc.chac&&doc.ma?`<p class="kpCach">M1 báo mã ${esc(doc.ma)}.</p>`:''}${tuot()}<div class="kpNghi">${doc.day.map(id=>{const i=d.phan.findIndex(p=>p.id===id);return `<button type="button" data-i="${i}">${vo(d.phan[i].day)}<span>${esc(d.phan[i].ten)}</span></button>`;}).join('')}</div>${doc.chac?'':`<p class="kpCach">Muốn biết đúng một sợi, nạp <a href="firmware/do-day/do-day.ino" download>chương trình tự dò</a>.</p>`}`;
++   const top=!on?'':doc.im&&!doc.day.length&&doc.talk?`<p class="kpDoc cho">${esc(window.M1R57.cau(doc.talk))}</p>${window.Live.stepList(doc.talk)}`:doc.im&&!doc.day.length?'<p class="kpDoc cho">Đã nối, đang chờ máy gửi số</p><p class="kpCach">Máy phải đang gửi RAW_LOG hoặc chạy <a href="docs/kiem-tra-loi.html#tu-do" target="_blank" rel="noopener">chương trình tự dò</a>.</p>':ok?`<p class="kpDoc ok${doc.live?' song':''}">${doc.live?'Máy đang canh, chưa sợi nào hở':doc.press?'Ấn lần lượt vùng bụng và lưng':doc.done?'Đã dò xong, không thấy dây hở':'Đang đọc từ máy, chưa thấy dây hở'}</p>${doc.live&&doc.press?'<p class="kpCach">Năm dây chạm: ấn từng vùng bụng và lưng để dò.</p>':''}`:`<p class="kpDoc bad">${doc.chac?doc.day.length>1?'Các sợi này hở':'Sợi này hở':'Một trong các sợi này hở'}</p>${!doc.chac&&doc.ma?`<p class="kpCach">M1 báo mã ${esc(doc.ma)}.</p>`:''}${tuot()}<div class="kpNghi">${doc.day.map(id=>{const i=d.phan.findIndex(p=>p.id===id);return `<button type="button" data-i="${i}">${vo(d.phan[i].day)}<span>${esc(d.phan[i].ten)}</span></button>`;}).join('')}</div>${doc.chac?'':`<p class="kpCach">Muốn biết đúng một sợi, nạp <a href="docs/kiem-tra-loi.html#tu-do" target="_blank" rel="noopener">chương trình tự dò</a>.</p>`}`;
+    const dau={ok:'<em>Tốt</em>',open:'<em class="err">Hở</em>',press:doc.live?'<em class="cho">Chưa ấn</em>':''};
+    return top+`<div class="kpDay">${window.M1_DAY.nhom.map(([g,t,s,c],k)=>`<details name="kpNhom" data-g="${g}"${g===nhom?' open':''}><summary><i style="background:${c};color:${g==='g2'?'#1a1f27':'#fff'}">${/^g\d/.test(g)?g[1]:''}</i><span>${esc(t)}<small>${esc(s)}</small></span></summary><div>${d.phan.map((q,i)=>q.day.g===g?`<button type="button" data-i="${i}">${vo(q.day)}<span>${esc(q.ten)}</span>${dau[doc.check[q.day.ma]]||''}</button>`:'').join('')}</div></details>`).join('')}</div>`+(on?(doc.live&&ok?nut('data-thu','Chấm thử '+window.KPthu.SOI.length*window.KPthu.LAN+' lượt'):'')+nut('data-ngat','Ngắt kết nối','kpPhu'):window.Live?nut('data-usb','Đọc lỗi từ máy','kpGo',svg('usb'))+nut('data-do','Xem thử máy tự dò','kpPhu'):nut('data-do','Xem thử máy tự dò','kpGo',svg('phat')));
+   }
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index b7c878e..15e0839 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -911,7 +911,7 @@ window.M1_EXTRA.push(...[
+  {"id": "cvla", "q": "Độ lệch chuẩn và hệ số biến thiên là gì?", "keys": ["độ lệch chuẩn là gì", "cv là gì", "hệ số biến thiên là gì"], "answer": "Độ lệch chuẩn cho biết các số đo tản ra quanh trung bình bao nhiêu. Hệ số biến thiên, viết tắt là CV, bằng độ lệch chuẩn chia cho trung bình, tính theo phần trăm.", "why": "Ví dụ, tổng lực của 17 nhịp có trung bình 80,12 N và độ lệch chuẩn 12,25 N, nên CV khoảng 15,3%. Con số này nói các lần ép khác nhau, không phải sai số của máy.", "refs": [["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]], "next": ["thongke", "m16", "saiso"], "source": ["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]},
+  {"id": "cau", "q": "Cầu Wheatstone là gì?", "keys": ["cầu wheatstone", "cầu điện trở", "mạch cầu"], "answer": "Bốn điện trở nối thành một vòng, trong đó có lá đo dán trên dầm. Khi dầm cong, điện trở đổi rất ít. Cầu biến phần đổi đó thành điện áp nhỏ để HX711 đọc.", "why": "Mỗi dầm của M1 có bốn dây: hai dây cấp điện cho cầu, hai dây đưa điện áp về mạch đọc.", "refs": [["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"], ["Xem 3D · Dò dây", "?xem=day#cau-tao"]], "next": ["c7", "c6", "sododay"], "source": ["Xem 3D · Hai dầm đo lực", "?xem=m1&phan=dam#cau-tao"]},
+  {"id": "nanggiu", "q": "Máy nặng bao nhiêu, có chống nước không, bền bao lâu?", "keys": ["máy nặng bao nhiêu", "khối lượng máy", "chống nước", "tuổi thọ", "vệ sinh máy"], "answer": "Hồ sơ chưa ghi khối lượng, khả năng chống nước, cách vệ sinh và tuổi thọ, nên em chưa trả lời bằng con số được.", "why": "Có thể đo thêm: cân cả bộ, rồi ép lặp nhiều lần và xem mốc 0 có trôi không. Phần đã tính là độ bền của hai gối khi lực lệch.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]], "next": ["k1", "mica", "toida"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
+- {"id": "manguon", "q": "Mã nguồn và chương trình nạp cho mạch ở đâu?", "keys": ["mã nguồn", "source code", "firmware", "chương trình arduino"], "answer": "Chương trình dò dây do-day.ino tải ngay trong mục Dò dây. Chương trình đo bản R57 chưa đưa lên web.", "why": "do-day.ino chỉ dùng để tìm sợi dây hở và chưa chạy thử trên máy thật.", "refs": [["Mở mục Dò dây", "?xem=day#cau-tao"], ["Cách nối USB", "docs/gpt-usb.html"]], "next": ["sododay", "phanmem", "tailieu"], "source": ["Mở mục Dò dây", "?xem=day#cau-tao"]},
++ {"id": "manguon", "q": "Mã nguồn và chương trình nạp cho mạch ở đâu?", "keys": ["mã nguồn", "source code", "firmware", "chương trình arduino"], "answer": "Chương trình dò dây do-day.ino nằm ở trang Kiểm tra lỗi, kèm cách sao lưu R57 trước khi nạp. Chương trình đo bản R57 chưa đưa lên web.", "why": "do-day.ino chỉ dùng để tìm sợi dây hở và chưa chạy thử trên máy thật.", "refs": [["Tự dò từng sợi dây", "docs/kiem-tra-loi.html#tu-do"], ["Mở mục Dò dây", "?xem=day#cau-tao"], ["Cách nối USB", "docs/gpt-usb.html"]], "next": ["sododay", "phanmem", "tailieu"], "source": ["Mở mục Dò dây", "?xem=day#cau-tao"]},
+  {"id": "khongep", "q": "Khi nào thì không ép bụng?", "keys": ["khi nào không ép bụng", "còn ho được", "lúc nào không nên ép"], "answer": "Còn ho, nói hoặc thở được thì chưa ép, bảo họ ho tiếp. Trẻ dưới 1 tuổi thì vỗ lưng và ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực. Đã bất tỉnh thì ép tim.", "why": "Không ho, không nói được thì gọi 115 ngay. Người đã được ép bụng nên đi khám.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "y6", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "saukhi", "q": "Dị vật ra rồi thì làm gì tiếp?", "keys": ["dị vật ra rồi", "hết hóc rồi", "sau khi hết hóc"], "answer": "Cho người đó ngồi nghỉ, xem đã thở và nói bình thường chưa. Đã được ép bụng thì nên đi khám. Còn ho kéo dài, khó nuốt hoặc thấy vướng ở họng thì phải đi khám ngay.", "why": "Ép bụng có thể làm tổn thương bên trong mà lúc đầu chưa thấy rõ.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["y5", "hocthat", "khongep"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "taptren", "q": "Tập ép bụng lên bạn hay đeo M1 lên người được không?", "keys": ["tập ép lên bạn", "đeo m1 lên người", "thử ép trên người"], "answer": "Không. Ép thật lên người khỏe có thể làm tổn thương nội tạng. Chỉ ép thật trên nộm, và M1 chỉ gắn lên nộm.", "why": "Với bạn cùng tập, chỉ luyện cách đứng, chỗ đặt tay và gọi 115, không ép.", "refs": [["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"], ["Tổng quan 37 ca biến chứng, 2022", "https://doi.org/10.5847/wjem.j.1920-8642.2022.038"]], "next": ["y5", "nomnao", "limits"], "source": ["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"]},
+diff --git a/tn03/docs/kiem-tra-loi.html b/tn03/docs/kiem-tra-loi.html
+index 5245974..b16e03c 100644
+--- a/tn03/docs/kiem-tra-loi.html
++++ b/tn03/docs/kiem-tra-loi.html
+@@ -67,6 +67,7 @@ details p{margin-block:11px}
+ <div class="jump">
+  <a class="play" href="../?kiemtra=1#theo-doi">Mở kiểm tra M1 <span>USB</span></a>
+  <a href="#r57">Dùng với R57</a>
++ <a href="#tu-do">Tự dò từng sợi dây</a>
+  <a href="#nguon-dien">Dấu hiệu sụt áp</a>
+  <a href="#quy-tac">Cách đọc kết quả</a>
+  <a href="#nguon">Nguồn kiểm chứng</a>
+@@ -106,6 +107,23 @@ details p{margin-block:11px}
+ </tbody></table>
+ <p class="muted">Bên trái là bo HX711 số 1, bên phải là bo số 2 theo bảng chân R57. Nhóm nên rút thử từng bên một lần để đối chiếu.</p>
+ </section>
++<section id="tu-do">
++<h2>Tự dò từng sợi dây</h2>
++<p>Bản R57 chỉ cho biết bên nào mất số. Muốn máy chỉ đúng một sợi thì nạp chương trình tự dò, dò xong nạp lại R57.</p>
++<div class="danger"><p><strong>Nạp chương trình tự dò là ghi đè lên R57.</strong> Chưa có tệp sao lưu thì đừng nạp. Có bo ESP32-S3 dự phòng thì nạp vào bo đó rồi cắm thay, máy chính giữ nguyên.</p></div>
++<ol>
++ <li><p><strong>Sao lưu R57.</strong> Cài Python, cắm M1 vào cổng COM hoặc UART, mở cửa sổ lệnh rồi gõ hai dòng dưới. Đổi COM5 thành cổng của M1.</p>
++<pre>pip install esptool
++esptool --chip esp32s3 --port COM5 --baud 460800 read-flash 0 0x1000000 r57.bin</pre>
++<p>Tệp sao lưu phải nặng đúng 16 MB. Tệp này giữ cả chương trình lẫn hệ số hiệu chuẩn. Chép thêm một bản ra ổ USB.</p></li>
++ <li><p><strong>Nạp chương trình tự dò.</strong> Tải <a href="../firmware/do-day/do-day.ino" download>do-day.ino</a>, mở bằng Arduino IDE. Chọn bo ESP32S3 Dev Module, USB CDC On Boot để Disabled, Flash Size 16MB, rồi bấm Upload.</p></li>
++ <li><p><strong>Dò dây.</strong> Mở <a href="../?xem=day#cau-tao">Dò dây</a>, bấm Đọc lỗi từ máy. Sợi nào hở, trang mở đúng sợi đó.</p></li>
++ <li><p><strong>Nạp lại R57.</strong> Đóng trang web để nhả cổng, rồi gõ:</p>
++<pre>esptool --chip esp32s3 --port COM5 --baud 460800 write-flash 0 r57.bin</pre>
++<p>Mở Theo dõi, ép thử một nhịp để chắc số đo đã về như cũ.</p></li>
++</ol>
++<p class="muted">Chương trình tự dò đã biên dịch được cho ESP32-S3 (lõi Arduino 3.1.1) nhưng chưa chạy thử trên máy thật. Làm cùng người phụ trách mạch và xong trước ngày thi vài hôm.</p>
++</section>
+ <section id="thieu-du-lieu">
+ <h2>M1 vẫn gửi dữ liệu nhưng thiếu một kênh</h2>
+ <p>Đọc tên kênh trên cảnh báo rồi nhìn vùng được đánh dấu trên mô hình. Ví dụ, <strong>F₂</strong> là lực ở gối phải. Kiểm tra đầu dây của gối này và đầu nối tại mạch đọc. Nếu thiếu cả hai bên, kiểm tra đường chung trước.</p>
+diff --git a/tn03/firmware/do-day/do-day.ino b/tn03/firmware/do-day/do-day.ino
+index c51c8ed..34a3c84 100644
+--- a/tn03/firmware/do-day/do-day.ino
++++ b/tn03/firmware/do-day/do-day.ino
+@@ -3,6 +3,8 @@
+   Rút sợi nào, máy báo đúng sợi đó. Cắm lại, máy báo đã tốt.
+   Bo: ESP32-S3 DevKitC-1 N16R8. Chân theo sơ đồ V15 (08/12/2026) và bảng chân R57.
+ 
++  TRƯỚC KHI NẠP: chương trình này ghi đè lên R57. Sao lưu R57 theo trang docs/kiem-tra-loi.html, mục Tự dò từng sợi dây.
++
+   Cách dùng
+    1. Nạp chương trình này bằng Arduino IDE: bo "ESP32S3 Dev Module", USB CDC On Boot: Disabled.
+    2. Mở trang TN03 bằng Chrome, mục Cấu tạo, Dò dây, bấm "Đọc lỗi từ máy", chọn cổng của M1.
