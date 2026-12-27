@@ -1,0 +1,27 @@
+diff --git a/tn03/assets/kham-pha-cuu.js b/tn03/assets/kham-pha-cuu.js
+index 05a2417..2292325 100644
+--- a/tn03/assets/kham-pha-cuu.js
++++ b/tn03/assets/kham-pha-cuu.js
+@@ -52,6 +52,8 @@
+     g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;
+    };
+   },L=arm(1),Rr=arm(-1);let cu=null;
+-  return {node,frame(){const on=node.group.visible&&node.now.a>.35;if(on!==cu){cu=on;for(const o of stubs)o.visible=!on;}if(!node.group.visible)return;HG.updateMatrix();L();Rr();}};
++  return {node,frame(){const on=node.group.visible&&node.now.a>.35;if(on!==cu){cu=on;for(const o of stubs)o.visible=!on;}if(!node.group.visible)return;HG.updateMatrix();L();Rr();},
++   // rời cảnh này thì trả lại hai cổ tay áo, vì cảnh Ép sai và Cơ thể dùng chung đôi tay
++   nghi(){cu=null;for(const o of stubs)o.visible=true;}};
+  };
+ })();
+diff --git a/tn03/assets/kham-pha-nhip.js b/tn03/assets/kham-pha-nhip.js
+index e526615..19724dd 100644
+--- a/tn03/assets/kham-pha-nhip.js
++++ b/tn03/assets/kham-pha-nhip.js
+@@ -70,7 +70,7 @@
+   const nodesAll=[...ALL,...M];
+   return {...B,parts,nodes:nodesAll,noModes:true,home:bo?{yaw:1.1,pitch:.05,dist:2360,x:0,y:1290,z:-86}:{yaw:.62,pitch:.07,dist:2400,x:0,y:1284,z:-92},lac:bo?.36:0,limits:{minDist:150,maxDist:3600},
+    tat:(n,sel)=>!!bo&&sel<0&&ALL.includes(n)&&!TRONG.includes(n.key)&&n!==N['di-vat']&&n!==N.tay,
+-   rest(){B.rest();if(bo)bo.bat(false);B.tools.bo=false;dots.material.depthTest=false;tint(0);lo(false);tft.draw('SẴN SÀNG ÉP','0.0',true);for(const n of M)n.group.visible=false;},
++   rest(){B.rest();cuu.nghi();if(bo)bo.bat(false);B.tools.bo=false;dots.material.depthTest=false;tint(0);lo(false);tft.draw('SẴN SÀNG ÉP','0.0',true);for(const n of M)n.group.visible=false;},
+    frame(t,sel,bad,b){const mo=laBo(sel);if(bo){bo.bat(mo);B.tools.bo=mo;dots.material.depthTest=mo&&Math.sin(E.S.view.yaw)<-.02;}
+     if(sel<0){for(const n of ALL)if(n!==N.tay)n.group.scale.setScalar(1);N.thanh.fade=0;if(bo)bo.toan(t);else B.tools.whole(t,0);cuu.frame();ten2();return;}
+     for(const n of ALL)if(n!==N.tay){n.group.position.set(0,0,0);n.group.scale.setScalar(1);}N.thanh.fade=0;step[ID[sel]](t);cuu.frame();const c=['ep','hoanh','phoi','bat'].indexOf(ID[sel]);E.chuoi(c===3&&bad?2:c,c<0);}};
