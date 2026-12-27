@@ -1,0 +1,284 @@
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index ca7b6b8..757028a 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -5,7 +5,7 @@
+  const D=window.KP_DATA,V='?v=gp2',TAU=Math.PI*2,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const has={'assets/fasteners.js':()=>window.makeBolt,'assets/mounts.js':()=>window.M1Mounts,'assets/circuits.js':()=>window.M1Circuits,'assets/harness.js':()=>window.linkM1Wires,'assets/model.js':()=>window.makeM1,'assets/box.js':()=>window.makeController,'assets/co-the-3d.js':()=>window.loadMesh3D,'data/ban-tay.js':()=>window.BAN_TAY,'data/duong-khi.js':()=>window.KP_AIR,'assets/patient-face.js':()=>window.makePatientFace};
+  const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();
+- const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.async=false;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};window.KPtai=script;
++ const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.async=false;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};window.KPtai=script;script.can=v=>{truoc(v);return Promise.all((NEED[v]||[]).map(script));};
+  // mạng chậm: gọi lưới và ảnh mặt cắt ngay lúc bấm, song song với mã, không đợi lần lượt
+  const CAT=['3d/co-the/co-the-360.bin','3d/co-the/co-the.bin','3d/co-the/cat.webp','3d/co-the/niem-mac.webp','kham-pha/cat-dau.webp'],KEM={nhip:CAT,sai:CAT,nguoi:CAT.slice(0,1)},goi=new Set(),truoc=v=>{if(window.TN_MESH_SRC||!/^http/.test(location.protocol))return;for(const f of KEM[v]||[]){if(goi.has(f))continue;goi.add(f);const l=document.createElement('link');l.rel='preload';l.as=/bin$/.test(f)?'fetch':'image';l.crossOrigin='anonymous';l.href='media/'+f+V;document.head.append(l);}};
+  const ICON={quay:'<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4.6h-4.6"/>',trai:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',phai:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',phat:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',dung:'<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',het:'<path d="M14 6l-6 6 6 6"/>',to:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',nho:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',loa:'<path d="M4.5 9.6v4.8h3.3L12 18V6L7.8 9.6zM15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>',usb:'<path d="M12 20V5M8.6 8.2 12 4l3.4 4.2M12 16l-5-3v-2.6M12 13.5l5-3V8.6"/>'},svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
+diff --git a/tn03/assets/talk.css b/tn03/assets/talk.css
+index 30c07f7..4c03425 100644
+--- a/tn03/assets/talk.css
++++ b/tn03/assets/talk.css
+@@ -40,6 +40,8 @@ body:has(#stage.solo) #resumeDeck{right:calc(min(39vw,458px) + 25px)}
+ #slides .talkMain{display:flex;min-width:0;overflow:hidden;position:relative}
+ #slidePane{min-width:0;flex:1;display:grid;place-items:center;position:relative;grid-template-rows:minmax(0,1fr)}
+ #slidePic,#slideVe,#slideVe svg{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:pan-y;user-select:none}#slidePic[hidden],#slideVe[hidden]{display:none}#slideVe svg{display:block}
++#slideVe{font-family:Be,sans-serif}#slideVe .thay{transition:opacity .5s}#slideVe.co3D .thay,#slideVe.doi image.thay{opacity:0}#slide3D.kin .kpTag{visibility:hidden}
++#slide3D{position:absolute;z-index:2;height:auto;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#slide3D.len{opacity:1;visibility:visible;transition:opacity .5s}#slide3D.tran{z-index:1;background:radial-gradient(at 64% 44%,#33536a,#152c43 54%,#081526 98%);box-shadow:none}#slideVe.phu{position:relative;z-index:2;pointer-events:none}#slide3D .kpTag{font-size:var(--chu);padding:.32em .7em;border-radius:.55em}
+ #notesPanel{width:clamp(290px,28vw,520px);flex-shrink:0;background:#f4f8ff;color:#1d3655;overflow:auto;padding:22px 24px;overscroll-behavior:contain}
+ #slides .noteTop{justify-content:space-between;color:#096761;font-size:12px;letter-spacing:.09em}
+ #slides .noteTop button{min-height:29px;padding:5px;color:#174270;background:#e4edfb}
+diff --git a/tn03/assets/talk.js b/tn03/assets/talk.js
+index bcb441a..8d28abf 100644
+--- a/tn03/assets/talk.js
++++ b/tn03/assets/talk.js
+@@ -1,4 +1,4 @@
+-/* TN03 · Presenter tools. Static slide images follow the archived December report. */
++/* TN03 · Công cụ trình chiếu. Slide vẽ thẳng trên trang (slides/deck.js), số liệu theo báo cáo tháng 12. */
+ (() => {
+  'use strict';
+  const deck=$('#slides'),back=$('#resumeDeck'),slides=window.DECK;
+@@ -6,7 +6,7 @@
+  const keywords=['hợp lực','gối đo lực','hai gối','cảm biến màng','mô-đun cảm biến M1','tổng lực','phản lực','độ lệch','Wi-Fi','USB','AI','cây quyết định','chưa đo trực tiếp','độ nhạy','kiểm chứng','R03','R09','R10','14 nhịp lệch trái','3 nhịp lệch phải','17 nhịp','4,94 niutơn','11,45 milimét','một microgiây','48 lần','không tải','lực dồn','trên nộm'];
+  // chỉ tô đúng từ, không tô "ai" nằm trong "hai"
+  const tuKhoa=new RegExp('(?<![\\p{L}\\d])('+keywords.join('|')+')(?![\\p{L}\\d])','giu'),highlight=v=>text(v).replace(tuKhoa,m=>m.toLowerCase()==='ai'&&m!=='AI'?m:'<strong>'+m+'</strong>');
+- const notesExtra=['Đặt câu hỏi, rồi dừng một nhịp.','Mở Máy M1, bấm Tách rời để chỉ hai gối dưới tấm ép.','Chỉ chiều dương về phía gối phải.','Nếu không có máy, nói “Em xin dùng ảnh để chỉ vị trí đo” rồi mở phim thật.','Mở Lực 3D để thấy R03 và R10 đứng cạnh nhau.','17 nhịp liên tiếp thuộc cùng một loạt.','Phân biệt số lần sụt tín hiệu với số nhịp ép.','Tốc độ xử lý chưa đánh giá được độ chính xác.','Nêu phép thử tiếp theo cho từng câu hỏi.','Dừng đồng hồ. Bốn slide tiếp theo dành cho phản biện.'];
++ const notesExtra=['Đặt câu hỏi, rồi dừng một nhịp.','Kéo hình để xoay. Muốn tách rời từng phần thì mở Máy M1.','Mũi tên cam sang phải thì F₂ dài ra và eₓ dương.','Nếu không có máy, nói “Em xin dùng ảnh để chỉ vị trí đo” rồi mở phim thật.','Mở Lực 3D để thấy R03 và R10 đứng cạnh nhau.','17 nhịp liên tiếp thuộc cùng một loạt.','Phân biệt số lần sụt tín hiệu với số nhịp ép.','Tốc độ xử lý chưa đánh giá được độ chính xác.','Nêu phép thử tiếp theo cho từng câu hỏi.','Dừng đồng hồ. Bốn slide tiếp theo dành cho phản biện.'];
+  let now=0,cues=false,spent=0,start=null,interval=null,fullscreenHere=false,down;
+  const instruments=[['nhip','Orbit','Một nhịp ép'],['sai','Hand','Ép sai'],['m1','Layers','Máy M1'],['day','Focus','Dò dây'],['force','Activity','Lực 3D'],['news','Play','Bản tin'],['actual','Camera','Phim thật'],['usb','Monitor','Trạm đo']];
+  // công cụ hợp nhất với từng slide, nút của nó sáng lên. Phần tử thứ hai là bước mở sẵn
+@@ -25,7 +25,8 @@
+  function display(n){
+    now=Math.max(0,Math.min(slides.length-1,n));
+    const s=slides[now];
+-   choose.value=String(now);img.alt=s.title;const ve=s.ve?.(),oVe=$('#slideVe');img.hidden=!!ve;oVe.hidden=!ve;if(ve)oVe.innerHTML=ve;else img.src='slides/'+s.img;
++   choose.value=String(now);img.alt=s.title;let ve='';try{ve=s.ve?.()||''}catch(e){console.warn('Dùng ảnh slide cũ',e)}const oVe=$('#slideVe');img.hidden=!!ve;oVe.hidden=!ve;dungVe?.();dungVe=null;oVe.classList.remove('co3D','phu','doi');if(ve)oVe.innerHTML=ve;else img.src='slides/'+s.img;
++   if(deck.open){dungVe=ve&&s.sau?.(oVe);song(s.kp)}
+    $('#which').textContent=pad(now+1)+' / '+slides.length;get('prev').disabled=now===0;get('next').disabled=now===slides.length-1;
+    $('#talkProgress').style.width=((now+1)*100/slides.length)+'%';
+    $('#sectionType').textContent=now<10?'BÀI THI  ·  5 PHÚT':'PHẢN BIỆN  ·  '+pad(now-9);
+@@ -35,6 +36,31 @@
+    panel.scrollTop=0;
+    if(slides[now+1]&&!slides[now+1].ve)new Image().src='slides/'+slides[now+1].img;
+  }
++ /* Mô hình 3D sống ngay trên slide: một sân khấu dùng chung, đặt đúng ô của slide. Hình chụp nằm sẵn bên dưới,
++    mô hình dựng xong mới hiện lên. Máy không có WebGL thì giữ nguyên hình chụp. */
++ let dungVe=null,san=null,E3=null,luot3=0,hong3=false,hen3=0;
++ function dat3(){
++   const o=slides[now].kp?.o;if(!san||!o)return;
++   const p=$('#slidePane'),k=Math.min(p.clientWidth/1440,p.clientHeight/810),x=(p.clientWidth-1440*k)/2,y=(p.clientHeight-810*k)/2;
++   Object.assign(san.style,{left:x+o[0]*k+'px',top:y+o[1]*k+'px',width:o[2]*k+'px',height:o[3]*k+'px',borderRadius:slides[now].kp.tran?0:26*k+'px'});san.style.setProperty('--chu',Math.max(11,24*k)+'px')
++ }
++ function nghi3(){luot3++;clearTimeout(hen3);if(san)san.classList.remove('len');E3?.play(false)}
++ async function song(q){
++   nghi3();if(!q||hong3||!window.KPtai?.can)return;const n=luot3,oVe=$('#slideVe');
++   // máy khoẻ thì mô hình lên ngay, khỏi hiện hình chụp. Quá 2,5 giây chưa xong mới cho hình chụp hiện ra
++   oVe.classList.add('doi');hen3=setTimeout(()=>oVe.classList.remove('doi'),2500);
++   if(!san){san=document.createElement('div');san.id='slide3D';san.className='s3 kpStage';$('#slidePane').append(san);new ResizeObserver(dat3).observe($('#slidePane'));
++     // chỉ hiện slide: bấm nhẹ lên hình thì sang trang như chỗ khác, kéo thì xoay
++     let x0=0,y0=0;san.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});san.addEventListener('pointerup',e=>{if(deck.classList.contains('clean')&&Math.hypot(e.clientX-x0,e.clientY-y0)<8)display(now+(e.clientX<innerWidth*.33?-1:1))})}
++   san.classList.toggle('tran',!!q.tran);san.classList.toggle('kin',!!q.kin);dat3();
++   try{
++     await window.KPtai.can(q.vat);if(n!==luot3)return;
++     E3=E3||window.KP.engine(san,{});await E3.load(q.vat);if(n!==luot3||!deck.open)return;
++     E3.select(window.KP_DATA[q.vat].phan.findIndex(p=>p.id===q.phan),true);if(q.lech)E3.setBad(true);
++     E3.S.shift(q.tran||0,0);if(q.gan)E3.S.go({dist:E3.S.goal.dist*q.gan},true);E3.S.canvas.tabIndex=-1;E3.play(!matchMedia('(prefers-reduced-motion:reduce)').matches);E3.S.touch();
++     setTimeout(()=>{if(n===luot3){san.classList.add('len');oVe.classList.add('co3D');oVe.classList.toggle('phu',!!q.tran);const s=slides[now+1]?.kp;if(s)window.KPtai.can(s.vat).catch(()=>{})}},260)
++   }catch(e){console.warn('Slide dùng hình chụp',e);hong3=true;san.hidden=true;oVe.classList.remove('doi')}
++ }
+  function setNotes(v){
+    cues=v;panel.hidden=!v;get('notes').setAttribute('aria-pressed',String(v));
+  }
+@@ -74,7 +100,7 @@
+    if(deck.open)return;
+    if(dialog.open)dialog.close();if(stage.classList.contains('large'))full();
+    if(document.body.classList.contains('beam'))Live.exit();
+-   back.hidden=true;display(now);setNotes(cues);deck.showModal();window.GiuMan?.('chieu',true);menu(false);clock();
++   back.hidden=true;setNotes(cues);deck.showModal();display(now);window.GiuMan?.('chieu',true);menu(false);clock();
+    deck.focus({preventScroll:true})
+  }
+  function clean(v){
+@@ -83,7 +109,7 @@
+    if(on){TalkMic.stop();setNotes(false)}
+  }
+  function finish(){
+-   clean(false);
++   clean(false);nghi3();dungVe?.();dungVe=null;
+    TalkMic.stop();setTime(false);deck.close();window.GiuMan?.('chieu',false);back.hidden=true;
+    if(location.hash==='#thuyet-trinh')history.replaceState(null,'','#tong-quan');
+    if(fullscreenHere&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+@@ -92,7 +118,7 @@
+  function demo(id,playNow){
+    TalkMic.stop();
+    if(id==='force')return window.openDuoM1();
+-   deck.close();
++   nghi3();dungVe?.();dungVe=null;deck.close();
+    if(khung3D.includes(id)&&window.KPgan){
+      // phủ khung Khám phá 3D kín màn. Hết bước cuối hoặc bấm nút ở góc là về đúng slide này
+      const [g,phan]=nen[now]||[];back.hidden=true;if(stage.classList.contains('large'))full();if(document.body.classList.contains('beam'))Live.exit();
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index 4205c52..1d7b528 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -101,7 +101,7 @@
+  <ul>
+  <li><b>Đặng Gia Khánh</b> hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Anh cũng đề nghị chỉnh sửa mô phỏng và phim. Cần đối chiếu phạm vi làm thực tế với học sinh và trường. Dòng tên trên web không xác nhận tư cách người hướng dẫn hay chuyên gia.</li>
+  <li><b>ChatGPT và Codex</b> hỗ trợ lập trình, chỉnh sửa giao diện, dựng lại các cảnh minh họa, tổng hợp quy định, hỏi đáp, biên tập tóm tắt và poster dự thảo. Kiểm tra lại nội dung với báo cáo gốc và biểu mẫu chính thức.</li>
+- <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 27/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, dựng lại cảnh trong hai phim, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên.</li>
++ <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 27/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, dựng lại cảnh trong hai phim, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, vẽ lại 14 slide trên web, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên.</li>
+  <li><b>Three.js, Blender, ModernGL và FFmpeg</b> phục vụ mô phỏng 3D, dựng hình và ghép phim. Cơ quan lấy từ <a href="tai-lieu-tham-khao.html#co-the-3d">dữ liệu BodyParts3D</a>, giấy phép CC BY 4.0. <a href="../media/voice-credit.txt?v=gp2">VieNeu-TTS v3 Turbo</a> tạo lời đọc bằng giọng Anh Khôi. Cảnh thực hành trên nộm là minh họa dựng lại.</li>
+  <li><b>AI trên thiết bị</b> là vấn đề riêng. Thử chạy thuật toán trên bo chưa cung cấp độ chính xác đã kiểm chứng. Cần nhãn độc lập để đánh giá. Trạm kiểm tra máy là phần phát triển thêm.</li>
+  </ul>
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index a5d7d77..307d3df 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -44,7 +44,7 @@
+ <details>
+ <summary>Điều khiển bài thuyết trình và chuyển cảnh</summary>
+ 
+-<p><a href="../#thuyet-trinh">Mở 14 slide</a> hoặc bấm <strong>S</strong>. Slide 1–10 dành cho phần trình bày 5 phút và 11–14 dành cho phản biện. Dùng mũi tên trái, phải hoặc vuốt ngang để chuyển trang. Bấm <strong>N</strong> để xem lời nói, <strong>F</strong> để bật toàn màn hình nếu trình duyệt hỗ trợ. Khi dùng máy chiếu ở chế độ nhân đôi, hãy ẩn lời nói trước khi trình bày. Bấm đồng hồ để bắt đầu hoặc tạm dừng. Bấm <strong>H</strong> hoặc biểu tượng mắt để ẩn các thanh công cụ. Chạm bên trái hoặc bên phải để chuyển slide, bấm <strong>H</strong> lần nữa để hiện thanh công cụ. <strong>Thử mic</strong> hiển thị mức âm đầu vào trên máy, không phát qua loa hay lưu âm thanh. Trang dừng thử mic khi chuyển công cụ hoặc ẩn thẻ.</p>
++<p><a href="../#thuyet-trinh">Mở 14 slide</a> hoặc bấm <strong>S</strong>. Slide 1–10 dành cho phần trình bày 5 phút và 11–14 dành cho phản biện. Slide 1, 2 và 10 có mô hình 3D chạy sẵn, kéo chuột để xoay. Dùng mũi tên trái, phải hoặc vuốt ngang để chuyển trang. Bấm <strong>N</strong> để xem lời nói, <strong>F</strong> để bật toàn màn hình nếu trình duyệt hỗ trợ. Khi dùng máy chiếu ở chế độ nhân đôi, hãy ẩn lời nói trước khi trình bày. Bấm đồng hồ để bắt đầu hoặc tạm dừng. Bấm <strong>H</strong> hoặc biểu tượng mắt để ẩn các thanh công cụ. Chạm bên trái hoặc bên phải để chuyển slide, bấm <strong>H</strong> lần nữa để hiện thanh công cụ. <strong>Thử mic</strong> hiển thị mức âm đầu vào trên máy, không phát qua loa hay lưu âm thanh. Trang dừng thử mic khi chuyển công cụ hoặc ẩn thẻ.</p>
+ <p>Từ thanh công cụ của bài nói, chuyển sang phim, mô hình hoặc trạm đo rồi dùng nút <strong>Slide</strong> để quay lại. Trong <strong>Bu lông M5</strong>, bấm <strong>Tách chốt</strong> để xem bu lông, vòng đệm, đai ốc, hai lát mica và ống chặn của bản tháng 11. Hình 4a và mục 3.1.1 trong BC-TN03 là nguồn của góc cận cảnh. Chọn <strong>Phim</strong> để xem <a href="../media/chot.mp4?v=m1credits">chuyển động tháo và ráp chốt</a> khi không dùng thao tác xoay trực tiếp. Ren, vòng đệm và khe minh họa cần kiểm tra trước khi gia công.</p>
+ <p>Trong phần Cấu tạo, <strong>Lực 3D</strong> dùng hai mũi tên cùng thang tỉ lệ để so sánh 17 đỉnh trong Bảng 6 của Phụ lục IIIa tháng 12. Chọn R03 và R10 để thấy phía chịu tải lớn hơn thay đổi. Bài chiếu và mô hình ở Cấu tạo lưu nguyên số liệu báo cáo. Để xem số đo mới, dùng <strong>Theo dõi</strong> hoặc nhập tệp Excel ở mục <strong>Thực nghiệm</strong>. Trình duyệt thiếu WebGL hiển thị hình dựng tĩnh thay cho các chuyển động tương tác.</p>
+ 
+diff --git a/tn03/slides/deck.js b/tn03/slides/deck.js
+index bec7827..c609d1b 100644
+--- a/tn03/slides/deck.js
++++ b/tn03/slides/deck.js
+@@ -70,21 +70,123 @@ window.DECK=[
+     "img": "14.webp"
+   }
+ ];
+-// Slide 3 và 6 vẽ thẳng trên trang để cùng mã màu với mô hình: trái xanh dương, phải xanh lá, tổng lực màu cam.
++/* Bài trình chiếu vẽ thẳng trên trang: nét ở mọi máy chiếu, cùng mã màu với mô hình 3D.
++   Trái xanh dương, phải xanh lá, tổng lực màu cam. Lời nói và số liệu giữ nguyên bài tháng 12.
++   ve(): hình của slide. kp: ô đặt mô hình 3D sống, tran là phủ kín slide và dịch hình sang phải. sau(): chuyển động, trả về hàm dừng. */
+ (()=>{
+- const T='#2463d8',P='#0f9a76',C='#e8620e',M='#0a2a40',X='#3b5468',khung=(ten,ruot)=>`<svg viewBox="0 0 1440 810" role="img" aria-label="${ten}"><rect width="1440" height="810" fill="#fff"/><g fill="${M}">${ruot}</g></svg>`,
+-  chu=(x,y,co,dam,t,them='')=>`<text x="${x}" y="${y}" font-size="${co}" font-weight="${dam}" ${them}>${t}</text>`,to=(m,t)=>`<tspan fill="${m}">${t}</tspan>`,
+-  tia=(x,y1,y2,m)=>{const d=y2>y1?1:-1;return `<path d="M${x} ${y1}V${y2-d*16}" stroke="${m}" stroke-width="6"/><path d="M${x-12} ${y2-d*20}h24l-12 ${d*20}z" fill="${m}"/>`;};
+- DECK[2].ve=()=>khung('Tính vị trí hợp lực từ hai số đo',chu(73,113,54,700,'Tính vị trí hợp lực từ hai số đo')
+-  +`<path d="M447 236V492" stroke="#7b8d9c" stroke-width="2" stroke-dasharray="7 6"/><rect x="110" y="329" width="674" height="28" rx="4" fill="#12324a"/><rect x="110" y="470" width="674" height="16" rx="3" fill="#93a4b1"/><rect x="250" y="440" width="80" height="30" rx="4" fill="${T}"/><rect x="564" y="440" width="80" height="30" rx="4" fill="${P}"/>`
+-  +tia(290,434,364,T)+tia(604,434,364,P)+tia(509,222,326,C)+`<path d="M449 300H507M457 294l-8 6 8 6M499 294l8 6-8 6" fill="none" stroke="${M}" stroke-width="2.4"/>`
+-  +chu(478,284,24,600,'eₓ','text-anchor="middle"')+chu(533,254,25,700,'Hợp lực quy đổi',`fill="${C}"`)+chu(110,310,23,600,'Tấm nhận tải')+chu(312,412,29,700,'F₁',`fill="${T}"`)+chu(626,412,29,700,'F₂',`fill="${P}"`)
+-  +chu(290,520,25,700,'Gối trái',`fill="${T}" text-anchor="middle"`)+chu(290,550,22,500,'−13 mm',`fill="${T}" text-anchor="middle"`)+chu(447,520,22,600,'0','text-anchor="middle"')+chu(604,520,25,700,'Gối phải',`fill="${P}" text-anchor="middle"`)+chu(604,550,22,500,'+13 mm',`fill="${P}" text-anchor="middle"`)
+-  +chu(878,226,30,600,'Tổng lực',`fill="${X}"`)+chu(876,296,56,700,to(C,'F')+' = '+to(T,'F₁')+' + '+to(P,'F₂'))+chu(878,398,30,600,'Độ lệch ngang (mm)',`fill="${X}"`)+chu(876,466,46,700,'eₓ = 13 × ('+to(P,'F₂')+' − '+to(T,'F₁')+') / '+to(C,'F'))
+-  +chu(73,652,28,400,'Mỗi gối cách tâm 13 mm. Khi tấm ép gần cân bằng, dấu của eₓ cho biết bên chịu tải lớn hơn.')+chu(73,720,33,700,'eₓ '+to(T,'âm khi lệch trái')+', bằng 0 ở tâm và '+to(P,'dương khi lệch phải')+'.'));
+- DECK[5].ve=()=>{const R=SAMPLE_TN03.rows,y=v=>221+(6-v)*23.5,b=1236/R.length;
+-  return khung('14 nhịp lệch trái, 3 nhịp lệch phải',chu(73,113,54,700,to(T,'14 nhịp lệch trái')+', '+to(P,'3 nhịp lệch phải'))+chu(73,176,27,400,'Độ lệch ngang tại đỉnh lực (mm)',`fill="${X}"`)+chu(1362,176,27,600,'Tổng lực trung bình 80,12 N','text-anchor="end"')
+-  +[6,4,2,0,-2,-4,-6,-8].map(v=>`<path d="M126 ${y(v)}H1362" stroke="${v?'#dfe7ee':'#51687a'}" stroke-width="2"/>`+chu(112,y(v)+8,22,400,String(v).replace('-','−'),`text-anchor="end" fill="${X}"`)).join('')
+-  +R.map((r,i)=>{const x=126+b*(i+.5),h=y(r.e)-y(0),d=h>0?1:-1,k=Math.min(5,Math.abs(h)/2);return `<path fill="${r.e<0?T:P}" d="M${x-22} ${y(0)}V${y(r.e)-d*k}q0 ${d*k} ${k} ${d*k}h${44-2*k}q${k} 0 ${k} ${-d*k}V${y(0)}z"/>`+chu(x,590,21,400,r.id,`text-anchor="middle" fill="${X}"`);}).join('')
+-  +chu(73,672,33,700,'Cả 17 nhịp đều ghi nhận tiếp xúc ở bụng tại đỉnh.')+chu(73,730,27,400,'Riêng R09, kênh phải giảm xuống −1,02 N khi nhả tay. Em giữ nhịp này để kiểm tra.',`fill="${X}"`));};
++ const T='#2463d8',P='#0f9a76',C='#e8620e',M='#0a2a40',X='#466073',L='#00685f',N='#eef4f8',G='#c9d6e0',D='#c2362b',Tn='#cfe0fb',Pn='#c3ebdd',
++  R=window.SAMPLE_TN03?.rows||[],nhip=id=>R.find(r=>r.id===id),so=(v,k=2)=>v.toFixed(k).replace('.',',').replace('-','−'),dau=v=>(v>0?'+':'')+so(v),
++  chu=(x,y,co,dam,t,them='')=>`<text x="${x}" y="${y}" font-size="${co}" font-weight="${dam}" ${them}>${t}</text>`,
++  doan=(x,y,co,dam,L,them='',cao=1.34)=>`<text x="${x}" y="${y}" font-size="${co}" font-weight="${dam}" ${them}>${L.map((t,i)=>`<tspan x="${x}" dy="${i?co*cao:0}">${t}</tspan>`).join('')}</text>`,
++  to=(m,t)=>`<tspan fill="${m}">${t}</tspan>`,mo=`fill="${X}"`,giua='text-anchor="middle"',phai='text-anchor="end"',
++  o=(x,y,w,h,m=N,r=22,them='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${m}" ${them}/>`,
++  // mũi tên thẳng đứng hoặc nằm ngang, đầu nhọn ở điểm cuối
++  ten=(x1,y1,x2,y2,m,d=8)=>{const a=Math.atan2(y2-y1,x2-x1),h=d*2.6,c=Math.cos(a),s=Math.sin(a),bx=x2-h*c,by=y2-h*s;return `<path d="M${x1} ${y1}L${bx+c} ${by+s}" stroke="${m}" stroke-width="${d}"/><path d="M${x2} ${y2}L${bx-s*h*.62} ${by+c*h*.62}L${bx+s*h*.62} ${by-c*h*.62}z" fill="${m}"/>`;},
++  dung=(x,y,r=19)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${P}"/><path d="M${x-r*.42} ${y+r*.04}l${r*.3} ${r*.32} ${r*.56}-${r*.64}" fill="none" stroke="#fff" stroke-width="${r*.2}" stroke-linecap="round" stroke-linejoin="round"/>`,
++  sai=(x,y,r=19)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${D}"/><path d="M${x-r*.34} ${y-r*.34}l${r*.68} ${r*.68}m0-${r*.68}l-${r*.68} ${r*.68}" stroke="#fff" stroke-width="${r*.2}" stroke-linecap="round"/>`,
++  tron=(x,y,n,m=L,r=21)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${m}"/>`+chu(x,y+r*.4,r*1.12,700,n,`${giua} fill="#fff"`),
++  nguoi=(x,y,k,m)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="${m}"><circle r="15" cy="-30"/><path d="M-26 28v-14a26 26 0 0 1 52 0v14z"/></g>`,
++  ta=(x,y,k,t,m='#54697a')=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-14-62h28M-7-62v12h14v-12" fill="none" stroke="${m}" stroke-width="7"/><path d="M-24-50h48l10 50h-68z" fill="${m}"/>${t?`<text y="-16" font-size="21" font-weight="700" fill="#fff" ${giua}>${t}</text>`:''}</g>`,
++  khung=(i,ten,ruot,toi)=>`<svg viewBox="0 0 1440 810" role="img" aria-label="${ten}">${toi?`<defs><radialGradient id="nenToi" cx=".64" cy=".44" r=".78"><stop stop-color="#33536a"/><stop offset=".55" stop-color="#152c43"/><stop offset="1" stop-color="#081526"/></radialGradient><linearGradient id="manToi"><stop stop-color="#081526" stop-opacity=".92"/><stop offset=".5" stop-color="#081526" stop-opacity=".7"/><stop offset="1" stop-color="#081526" stop-opacity="0"/></linearGradient></defs>`:''}<rect width="1440" height="810" fill="${toi?'url(#nenToi)" class="thay':'#fff'}"/>${toi?'<rect width="960" height="810" fill="url(#manToi)"/>':''}<g fill="${toi?'#fff':M}">${ruot}</g><g fill="${toi?'#8fb0c6':'#6b8293'}">${chu(73,776,19,600,'TN03 · M1')+chu(1367,776,19,600,i+1,phai)}</g></svg>`,
++  tieuDe=t=>chu(73,112,54,700,t,'letter-spacing="-1.4"'),
++  // tấm ép nhìn ngang: hai gối, lực đặt lệch e mm, k điểm ảnh cho một mm
++  tam=(x,y,k,e,f1,f2,q={})=>{const W=17.5*k,cao=v=>v*(q.n||1.5),m=q.toi?'#dcebf5':'#12324a',c=q.toi?'#7fa0b8':'#93a4b1',tx=q.toi?'#78a9ff':T,px=q.toi?'#4fd6a8':P,cx=q.toi?'#ff9550':C;
++   return `<path d="M${x} ${y-20}V${y+26}" stroke="${c}" stroke-width="2.4" stroke-dasharray="6 6"/>${o(x-W,y-7,2*W,14,m,5)}`+[[-13,f1,tx],[13,f2,px]].map(([v,f,mm])=>`<path d="M${x+v*k} ${y+9}l15 25h-30z" fill="${c}"/>`+ten(x+v*k,y+46+cao(f),x+v*k,y+40,mm,q.d||9)).join('')+ten(x+e*k,y-14-cao(f1+f2),x+e*k,y-10,cx,q.d||9);};
++ const S=window.DECK,ve=(i,f)=>{S[i].ve=()=>f(i);};
++
++ ve(0,i=>khung(i,S[i].title,chu(76,150,24,600,'VẬT LÝ KỸ THUẬT  ·  2026–2027','fill="#7fe9d2" letter-spacing="1"')
++  +doan(70,292,92,700,['Lực ép dồn','về bên nào?'],'letter-spacing="-3"',1.12)
++  +doan(76,474,27,500,['Thiết kế mô-đun cảm biến tích hợp trí','tuệ nhân tạo hỗ trợ học tập, đánh giá','kỹ thuật ép bụng sơ cứu hóc dị vật','đường thở trên mô hình nộm'],'fill="#d2e3f1"',1.42)
++  +chu(76,688,25,600,'Nguyên mẫu M1','fill="#7fe9d2"')
++  +'<image class="thay" href="media/kham-pha/m1-lon.webp?v=gp2" x="590" y="120" width="800" height="600"/>',1));
++ S[0].kp={vat:'nhip',phan:'do',lech:1,tran:.2,gan:.94,o:[0,0,1440,810]};
++
++ ve(1,i=>khung(i,S[i].title,tieuDe(S[i].title)
++  +[['Một cảm biến màng','Ép mạnh là bão hòa',0],['Thanh trượt','Đẩy xiên là kẹt',0],['Hai gối đo lực','Biết lực dồn về bên nào',1]].map(([a,b,ok],k)=>{const y=172+k*142;return o(73,y,456,118,ok?'#ddf3ea':N)+(ok?dung(122,y+59,24):sai(122,y+59,24))+chu(168,y+53,30,700,a)+chu(168,y+90,24,500,b,mo);}).join('')
++  +doan(73,640,25,500,['Năm cảm biến màng còn lại chỉ để','biết có chạm: hai ở bụng, ba ở lưng.'],mo)
++  +o(570,172,797,526,'#17344c',26)+'<image class="thay" href="media/kham-pha/m1-lon.webp?v=gp2" x="620" y="172" width="700" height="525"/>'));
++ S[1].kp={vat:'m1',phan:'dam',o:[570,172,797,526]};
++
++ ve(2,i=>khung(i,S[i].title,tieuDe(S[i].title)
++  +`<path d="M447 212V500" stroke="#7b8d9c" stroke-width="2.4" stroke-dasharray="7 7"/>`+o(110,340,674,26,'#12324a',5)+o(110,486,674,16,'#93a4b1',4)+o(247,456,86,30,T,5)+o(561,456,86,30,P,5)
++  +'<g id="hopLuc"></g>'
++  +chu(110,322,24,600,'Tấm ép')+chu(290,538,26,700,'Gối trái',`fill="${T}" ${giua}`)+chu(290,569,23,500,'−13 mm',`fill="${T}" ${giua}`)+chu(447,538,23,600,'0',giua)+chu(604,538,26,700,'Gối phải',`fill="${P}" ${giua}`)+chu(604,569,23,500,'+13 mm',`fill="${P}" ${giua}`)
++  +chu(878,226,30,600,'Tổng lực',mo)+chu(876,298,58,700,to(C,'F')+' = '+to(T,'F₁')+' + '+to(P,'F₂'))+chu(878,400,30,600,'Độ lệch ngang, mm',mo)+chu(876,470,47,700,'eₓ = 13 × ('+to(P,'F₂')+' − '+to(T,'F₁')+') / '+to(C,'F'))
++  +['Lệch trái','Ở giữa','Lệch phải'].map((t,k)=>`<g class="bac" data-k="${k}">${o(73+k*438,618,418,92,N)}${chu(73+k*438+209,676,30,700,t+[' · eₓ âm',' · eₓ bằng 0',' · eₓ dương'][k],`${giua} fill="${[T,M,P][k]}"`)}</g>`).join('')));
++ // lực đi qua đi lại, hai mũi tên dưới gối dài ngắn theo đúng công thức đòn bẩy
++ S[2].sau=el=>{const g=el.querySelector('#hopLuc'),B=[...el.querySelectorAll('.bac')];let id=0;const t0=performance.now(),yen=matchMedia('(prefers-reduced-motion:reduce)').matches,
++   hinh=e=>{const f=120,f1=f/2*(1-e/13),f2=f/2*(1+e/13),x=447+e*157/13,k=e<-1.2?0:e>1.2?2:1;
++    g.innerHTML=ten(290,456,290,452-f1*.78,T,8)+ten(604,456,604,452-f2*.78,P,8)+ten(x,206,x,336,C,9)+chu(x,192,25,700,'Lực tay ép',`fill="${C}" ${giua}`)+chu(318,432,29,700,'F₁',`fill="${T}"`)+chu(632,432,29,700,'F₂',`fill="${P}"`)+(Math.abs(e)>1.6?`<path d="M449 292H${x-(e>0?4:-4)}" stroke="${M}" stroke-width="2.6"/>`+chu((447+x)/2,280,24,700,'eₓ',giua):'');
++    B.forEach((b,i)=>b.style.opacity=i===k?1:.32);};
++  if(yen){hinh(6);return()=>{};}const chay=()=>{hinh(8.4*Math.sin((performance.now()-t0)/1000*.62+.9));id=requestAnimationFrame(chay);};chay();return()=>cancelAnimationFrame(id);};
++
++ ve(3,i=>{const x=t=>716+t*651,y=v=>520-v*3.1,d=(m,k,w)=>`<path d="M${x(0)} ${y(0)}H${x(.2)}C${x(.33)} ${y(0)} ${x(.36)} ${y(m)} ${x(.5)} ${y(m)}S${x(.67)} ${y(0)} ${x(.8)} ${y(0)}H${x(1)}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linecap="round"/>`;
++  return khung(i,S[i].title,tieuDe(S[i].title)+`<clipPath id="ao4"><rect x="73" y="172" width="590" height="526" rx="24"/></clipPath><image href="assets/photos/z04.webp" x="8" y="166" width="720" height="540" preserveAspectRatio="xMidYMid slice" clip-path="url(#ao4)"/>`
++  +`<g clip-path="url(#ao4)"><rect x="73" y="626" width="590" height="72" fill="#0a2a40" fill-opacity=".86"/></g>`+chu(98,672,26,600,'Máy thật, nhìn ngang: hai gối dưới tấm ép','fill="#fff"')
++  +`<path d="M${x(0)} ${y(0)}H${x(1)}" stroke="${G}" stroke-width="2"/>`+d(44,T,5)+d(38,P,5)+d(92,C,8)
++  +[[.12,0,1],[.5,92,2],[.88,0,3]].map(([t,v,n])=>`<path d="M${x(t)} ${y(v)}V560" stroke="${L}" stroke-width="2" stroke-dasharray="4 6"/>`+tron(x(t),582,n,L,22)).join('')
++  +chu(x(.5),y(92)-20,25,700,'Tổng lực',`fill="${C}" ${giua}`)+chu(x(.5)+12,y(44)-13,23,700,'Trái',`fill="${T}"`)+chu(x(.5)+12,y(38)+40,23,700,'Phải',`fill="${P}"`)
++  +[[.12,'Trừ bì',['đưa số về 0']],[.5,'Đỉnh lực',['đọc hai bên,','xem có chạm bụng']],[.88,'Nhả tay',['xem kênh nào','sụt bất thường']]].map(([t,a,b])=>chu(x(t),640,28,700,a,giua)+doan(x(t),673,22,500,b,`${mo} ${giua}`,1.28)).join('')
++  +chu(1367,196,21,500,'Đường minh họa',`${mo} ${phai}`));});
++
++ ve(4,i=>khung(i,S[i].title,tieuDe(S[i].title)+['R03','R10'].map((id,k)=>{const r=nhip(id),y=176+k*232,n=7.6,x0=196,a=r.f1*n,b=r.f2*n;
++   return chu(73,y+58,42,700,id)+`<path d="M${x0+14} ${y}H${x0+a-2}V${y+86}H${x0+14}a14 14 0 0 1-14-14v-58a14 14 0 0 1 14-14z" fill="${T}"/><path d="M${x0+a+2} ${y}H${x0+a+b-14}a14 14 0 0 1 14 14v58a14 14 0 0 1-14 14H${x0+a+2}z" fill="${P}"/>`
++   +chu(x0+a/2,y+55,33,700,so(r.f1),`fill="#fff" ${giua}`)+chu(x0+a+b/2,y+55,33,700,so(r.f2),`fill="#fff" ${giua}`)
++   +chu(x0,y+124,24,600,'Trái',`fill="${T}"`)+chu(x0+a+b,y+124,24,600,'Phải',`fill="${P}" ${phai}`)
++   +chu(752,y+58,42,700,so(r.total)+' N',`fill="${C}"`)
++   +tam(1190,y+44,9.4,r.e,r.f1,r.f2,{n:.9,d:8})+chu(1190,y+176,26,700,(r.e>0?'lệch phải ':'lệch trái ')+so(Math.abs(r.e))+' mm',`${giua} fill="${r.e>0?P:T}"`);}).join('')
++  +o(73,642,420,90,'#fdeee3')+chu(97,701,42,700,'4,94 N',`fill="${C}"`)+chu(256,697,24,500,'chênh tổng lực',mo)+o(516,642,851,90)+chu(540,701,42,700,'11,45 mm')+chu(760,697,24,500,'là khoảng cách giữa hai vị trí hợp lực trên tấm ép',mo)));
++
++ ve(5,i=>{const y=v=>228+(6-v)*24.6,b=1236/17;return khung(i,S[i].title,chu(73,112,54,700,to(T,'14 nhịp lệch trái')+', '+to(P,'3 nhịp lệch phải'),'letter-spacing="-1.4"')+chu(73,172,26,500,'Độ lệch ngang tại đỉnh lực, mm',mo)+chu(1367,172,26,600,'Tổng lực trung bình 80,12 N',phai)
++  +[6,4,2,0,-2,-4,-6,-8].map(v=>`<path d="M126 ${y(v)}H1367" stroke="${v?'#dfe7ee':'#51687a'}" stroke-width="2"/>`+chu(112,y(v)+8,22,500,String(v).replace('-','−'),`${phai} ${mo}`)).join('')
++  +R.map((r,k)=>{const x=126+b*(k+.5),h=y(r.e)-y(0),d=h>0?1:-1,q=Math.min(6,Math.abs(h)/2),n=['R03','R10'].includes(r.id);return `<path fill="${r.e<0?T:P}" d="M${x-23} ${y(0)}V${y(r.e)-d*q}q0 ${d*q} ${q} ${d*q}h${46-2*q}q${q} 0 ${q} ${-d*q}V${y(0)}z"/>`+chu(x,618,21,n?700:500,r.id+(r.id==='R09'?'*':''),`${giua} ${n?'':mo}`);}).join('')
++  +chu(73,676,30,700,'Cả 17 nhịp đều có tín hiệu chạm bụng tại đỉnh.')+chu(73,722,25,500,'* R09: kênh phải xuống −1,02 N khi nhả tay. Em giữ nhịp này để kiểm tra.',mo));});
++
++ ve(6,i=>khung(i,S[i].title,tieuDe(S[i].title)+chu(73,168,26,500,'Không ai chạm vào tấm ép. Mỗi pha 5 giây, mỗi vạch đỏ là một lần xuống dưới −0,9 N.',mo)
++  +[['Tắt',0],['Tắt, trừ bì',0],['Bật',48],['Tắt lại',0]].map(([t,n],k)=>{const x=73+k*330,w=304,y=334,bat=n>0;let g='';
++    for(let q=0;q<n;q++){const u=x+16+q*(w-32)/(n-1),h=58+34*Math.abs(Math.sin(q*2.13))+18*Math.abs(Math.sin(q*5.7));g+=`<path d="M${u.toFixed(1)} ${y}V${(y+h).toFixed(1)}" stroke="${D}" stroke-width="3.2" stroke-linecap="round"/>`;}
++    const cx=x+w/2,song=[14,26,38].map(r=>`<path d="M${cx-r*.72} ${254-r*.72}a${r*1.02} ${r*1.02} 0 0 1 ${r*1.44} 0" fill="none" stroke="${bat?D:'#9db0bd'}" stroke-width="6" stroke-linecap="round"/>`).join('')+`<circle cx="${cx}" cy="258" r="5.5" fill="${bat?D:'#9db0bd'}"/>`+(bat?'':`<path d="M${cx-27} 264L${cx+27} 214" stroke="#9db0bd" stroke-width="6" stroke-linecap="round"/>`);
++    return o(x,192,w,420,bat?'#fdecea':N)+song+chu(cx,306,26,700,'Wi-Fi '+t.toLowerCase(),giua)+`<path d="M${x+16} ${y}H${x+w-16}" stroke="${bat?D:'#51687a'}" stroke-width="3"/>`+g+`<path d="M${x+16} ${y+52}H${x+w-16}" stroke="#7b8d9c" stroke-width="2" stroke-dasharray="5 6"/>`+(k?'':chu(x+18,y+80,20,500,'−0,9 N',mo))+chu(cx,582,84,700,n,`${giua} fill="${bat?D:M}"`);}).join('')
++  +chu(73,680,31,700,'Vì vậy M1 gửi số qua cáp USB.')+chu(73,724,24,500,'Khi tắt lại, độ lệch chuẩn giảm từ 0,527 N xuống 0,236 N. Cơ chế gây nhiễu còn phải đo thêm.',mo)));
++
++ ve(7,i=>khung(i,S[i].title,tieuDe(S[i].title)+o(73,168,628,420,'#ddf3ea',26)+dung(124,220,23)+chu(162,230,29,700,'Đã đo: chạy nhanh')+chu(104,378,120,700,'1 µs','letter-spacing="-3"')
++   +doan(108,446,26,500,['Thời gian xử lý trung vị của một cây','quyết định mẫu, 1.000 lượt trên ESP32-S3.'],mo)+chu(108,548,24,600,'Số này chỉ cho biết phép tính nhanh.')
++   +o(739,168,628,420,N,26)+`<circle cx="790" cy="220" r="23" fill="#f5a524"/><path d="M790 207v14l9 7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+chu(828,230,29,700,'Chưa đo: chấm có đúng không')
++   +nguoi(840,356,1.05,L)+doan(904,342,26,600,['Cần người chấm','độc lập'],'',1.3)+nguoi(812,490,.86,'#8ba2b1')+nguoi(866,490,.86,'#8ba2b1')+doan(914,474,26,600,['Cần dữ liệu của người chưa có','trong tập huấn luyện'],'',1.3)
++   +o(73,620,1294,102,'#fdeee3')+chu(105,682,29,700,'Cảnh báo ở nhịp R09 do quy tắc phần mềm tạo ra, không phải do AI.')));
++
++ ve(8,i=>khung(i,S[i].title,tieuDe(S[i].title)
++   +o(73,168,628,520,N,26)+tron(122,222,1,L,25)+chu(164,233,33,700,'Máy đo có đúng không?')+o(147,452,480,18,'#12324a',6)+[[-10,.36],[0,1],[10,.36]].map(([v,m])=>`<g opacity="${m}">${ta(387+v*14.2,451,1.5,'kg')}</g>`).join('')+[-10,0,10].map(v=>`<path d="M${387+v*14.2} 478v16" stroke="${X}" stroke-width="3"/>`+chu(387+v*14.2,524,24,600,(v>0?'+':'')+String(v).replace('-','−')+(v?'':' mm'),giua)).join('')
++   +doan(108,584,25,500,['Hiệu chuẩn từng bên, đặt cùng tải ở ba','vị trí, rồi tháo ra gá lại và đo lần nữa.'],mo)
++   +o(739,168,628,520,N,26)+tron(788,222,2,L,25)+chu(830,233,33,700,'Người học có tiến bộ không?')
++   +[[774,'Nhóm A',1],[1064,'Nhóm B',0]].map(([x,t,co])=>o(x,268,270,264,'#fff',18)+[0,1,2].map(k=>nguoi(x+73+k*62,352,.88,co?L:'#8ba2b1')).join('')+chu(x+135,422,27,700,t,giua)+chu(x+135,460,23,600,co?'xem phản hồi':'không xem',`${giua} fill="${co?L:X}"`)+chu(x+135,492,23,500,'khi luyện',`${giua} ${mo}`)).join('')
++   +doan(774,584,25,500,['Tập cùng số nhịp. Lúc kiểm tra,','cả hai nhóm đều tắt phản hồi.'],mo)
++   +chu(73,734,24,600,'Đây là kế hoạch. Chưa thử trên người học.',`fill="${C}"`)));
++
++ ve(9,i=>khung(i,S[i].title,doan(73,190,64,700,['Tổng lực chưa cho biết','lực dồn về bên nào.'],'letter-spacing="-2"',1.16)
++   +[['R03',230],['R10',560]].map(([id,x])=>{const r=nhip(id);return tam(x,424,8.6,r.e,r.f1,r.f2,{n:.74,d:8,toi:1})+chu(x,552,29,700,id+(r.e>0?' lệch phải':' lệch trái'),`${giua} fill="${r.e>0?'#6fe3bb':'#9dc1ff'}"`);}).join('')
++   +doan(76,622,26,500,['M1 giúp giáo viên mở lại từng nhịp ép trên nộm. Các số đo','chưa xác lập ngưỡng lực an toàn cho người thật.'],'fill="#d2e3f1"')
++   +chu(76,718,30,700,'Em cảm ơn thầy cô.','fill="#7fe9d2"')+'<image class="thay" href="media/kham-pha/nhip-lon.webp?v=gp2" x="770" y="150" width="680" height="510"/>',1));
++ S[9].kp={vat:'nhip',tran:.25,kin:1,o:[0,0,1440,810]};
++
++ ve(10,i=>{const k=34,x0=752,y0=160;let g='',n=0,a=0,b=0;R.forEach((p,r)=>{g+=chu(x0+r*k+3,y0+r*k+6,16,600,p.id,mo)+(r<16?chu(x0+r*k+15,y0+16*k+38,14.5,600,p.id.slice(1),`${giua} ${mo}`):'');R.forEach((q,c)=>{if(c>=r)return;n++;const gan=Math.abs(p.total-q.total)<=5,trai=p.e*q.e<0;if(gan)a++;if(gan&&trai)b++;g+=`<rect x="${x0+c*k}" y="${y0+r*k-13}" width="${k-4}" height="${k-4}" rx="6" fill="${gan?trai?C:'#7fb3e8':'#e6edf2'}"/>`;});});
++   return khung(i,S[i].title,tieuDe(S[i].title)+chu(73,262,96,700,b+' trong '+a,`fill="${C}" letter-spacing="-2.5"`)+doan(76,322,30,600,['cặp nhịp có tổng lực chênh không quá','5 N lại lệch về hai phía.'])
++    +[[C,b,'gần bằng lực, lệch hai phía'],['#7fb3e8',a-b,'gần bằng lực, cùng phía'],['#e6edf2',n-a,'tổng lực chênh hơn 5 N']].map(([m,s,t],r)=>o(76,428+r*56,34,34,m,8)+chu(176,454+r*56,27,700,s,phai)+chu(194,454+r*56,26,500,t,mo)).join('')
++    +doan(76,640,24,500,['Ghép 17 nhịp được '+n+' cặp. Mốc 5 N chọn sau khi','đo để mô tả. Các cặp dùng chung nhịp nên','không độc lập với nhau.'],mo)+g);});
++
++ ve(11,i=>khung(i,S[i].title,tieuDe(S[i].title)+`<path d="M280 246H1160" stroke="${G}" stroke-width="6"/>`
++   +[['15/12','R55 · 461 bản tin',['Chưa xác định được','mức nền.'],'Chỉ để thử phép tính'],['19/12','268 nhịp cũ',['Cảm biến góc đứng yên','ở 266 nhịp.'],'Chỉ để tìm lỗi'],['21/12','17 nhịp',['Loạt đo riêng, gửi','qua cáp USB.'],'Kết quả chính']].map(([n,t,m,k],q)=>{const x=73+q*442,c=q===2;return `<circle cx="${x+205}" cy="246" r="17" fill="${c?P:'#8ba2b1'}"/>`+chu(x+205,206,28,700,n,giua)+o(x,298,410,344,c?'#ddf3ea':N,26)+chu(x+36,366,35,700,t)+doan(x+36,424,26,500,m,mo)+o(x+36,532,338,68,c?P:'#fff',16)+chu(x+205,575,26,700,k,`${giua} fill="${c?'#fff':M}"`);}).join('')
++   +chu(73,712,25,500,'Mỗi đợt có điều kiện đo khác nhau nên không gộp chung.',mo)));
++
++ ve(12,i=>khung(i,S[i].title,tieuDe(S[i].title)
++   +[['Hai kênh lực','Sai số ≤ 5%',['Sáu mức, 0 đến 40 kg,','tăng rồi giảm. 36 điểm để','hiệu chuẩn, 12 điểm để thử.']],['Vị trí hợp lực','Trong ±2 mm',['Đặt cùng một quả cân ở','−10, 0 và +10 mm.']],['Độ lặp lại','Biến thiên ≤ 2%',['Đặt lại cùng một quả cân','nhiều lần.']]].map(([t,d,m],q)=>{const x=73+q*442,cx=x+205,y=392;
++     const h=q===0?[0,1,2,3,4,5,4,3,2,1,0].map((v,k)=>`<rect x="${x+46+k*29}" y="${y-8-v*24}" width="22" height="${8+v*24}" rx="4" fill="${k<6?T:'#8fb4ef'}"/>`).join(''):q===1?o(x+46,y-14,318,14,'#12324a',5)+[[-10,.36],[0,1],[10,.36]].map(([v,m])=>`<g opacity="${m}">${ta(cx+v*10.4,y-15,1.25,'kg')}</g>`).join(''):[0,1,2,3].map(k=>`<g opacity="${1-k*.2}">${ta(x+76+k*86,y,1.02,'kg')}</g>`).join('');
++     return o(x,168,410,460,N,26)+chu(x+36,226,33,700,t)+h+doan(x+36,446,24,500,m,mo)+o(x+36,544,338,60,L,16)+chu(cx,584,28,700,d,`${giua} fill="#fff"`);}).join('')
++   +chu(73,686,29,700,'Sau đó tháo máy, gá lại rồi đo lần nữa.')+chu(73,728,24,500,'Tiêu chí dự kiến theo quy trình D1, chặt hơn mục tiêu ban đầu là biến thiên dưới 5%. Chưa phải kết quả.',mo)));
++
++ ve(13,i=>{const x0=262,w=262,c=k=>x0+k*(w+20),mat=(x,y,mo_)=>`<g transform="translate(${x} ${y})" fill="none" stroke="${mo_?'#fff':'#7b8d9c'}" stroke-width="5" stroke-linecap="round"><path d="M-27 0Q0-29 27 0Q0 29-27 0z"/><circle r="8.5" fill="${mo_?'#fff':'#7b8d9c'}" stroke="none"/>${mo_?'':'<path d="M-22 19L22-19"/>'}</g>`;
++   return khung(i,S[i].title,tieuDe(S[i].title)+chu(73,170,27,500,'Dự kiến bốc thăm chia 52–60 sinh viên từ 18 tuổi thành hai nhóm.',mo)
++   +[['Trước tập · P1','10 nhịp'],['Luyện tập · P2','3 lượt × 10 nhịp'],['Sau tập · P3','10 nhịp'],['Sau 7 ngày','kiểm tra lại']].map(([a,b],k)=>chu(c(k)+w/2,238,29,700,a,giua)+chu(c(k)+w/2,272,24,500,b,`${giua} ${mo}`)).join('')
++   +['Nhóm A','Nhóm B'].map((t,r)=>chu(73,376+r*148,32,700,t)+[0,1,2,3].map(k=>{const bat=!r&&k===1,y=304+r*148;return o(c(k),y,w,122,bat?P:N,20)+mat(c(k)+62,y+61,bat)+doan(c(k)+108,y+54,24,bat?700:500,bat?['Có xem','phản hồi']:['Tắt','phản hồi'],bat?'fill="#fff"':mo,1.3);}).join('')).join('')
++   +chu(73,640,29,700,'So mức thay đổi số nhịp đạt trên 10 của từng người giữa hai nhóm.')+chu(73,688,24,600,'Chỉ làm sau khi có ý kiến chuyên môn và phiếu đồng thuận.',`fill="${C}"`));});
+ })();
