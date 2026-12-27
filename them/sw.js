@@ -2,7 +2,7 @@
    Có mạng thì luôn lấy bản mới. Bản cất sẵn chỉ dùng khi không tải được, hoặc mạng chậm quá 3,5 giây.
    Chỉ giữ tệp của chính trang này. Không giữ phim, tệp PDF, và không gửi gì đi đâu. */
 'use strict';
-const KHO = 'tn03-cat-san-1', CHO = 3500, BO = /\.(mp4|m4a|mp3|pdf|zip|docx|xlsx|ino)$/i;
+const KHO = 'tn03-cat-san-1', CHO = 3500, BO = /^(?!.*\/media\/dem\/).*\.(mp4|m4a|mp3|pdf|zip|docx|xlsx|ino)$/i;   // giọng đếm giúp thì giữ
 let voi = 0;   // tới lúc này thì dùng ngay bản cất sẵn, vì mạng đang quá chậm
 
 self.addEventListener('install', () => self.skipWaiting());
