@@ -1,0 +1,125 @@
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index 6ac9dce..07f97d3 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -90,10 +90,17 @@
+  /* tay người ép, Trục: +y là lưng bàn tay, ép theo −y */
+  KP.hands=function(T,node,{map=(x,y,z)=>[x,y,z],flip=false,skin=0xd9a283,glove}={}){
+   const un=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer);},tone={'205d99':skin,'2586ba':0xe2ae90,'87dcf0':0x26394b};
+-  for(const h of window.BAN_TAY||[]){if(/Gân cổ tay|Viền găng/.test(h.n))continue;const a=un(h.p,Int16Array),p=new Float32Array(a.length);for(let i=0;i<a.length;i+=3){const r=map(a[i]/50,a[i+1]/50,a[i+2]/50);p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2];}const ix=un(h.i,Uint16Array);if(flip)for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}
++  // đôi tay dựng bằng công thức (kham-pha-tay.js), đưa từ hệ trục mặt bụng sang hệ trục của cảnh
++  const doi=!glove&&KP.doiTay?KP.doiTay(T):null,qua=p=>new T.Vector3(...map(-p.x,p.z+39,p.y+20));
++  if(doi)node.group.userData.tay=doi.map(h=>{const c=qua(h.co);return [c,qua(h.co.clone().add(h.f)).sub(c)];});   // cổ tay và hướng cẳng tay, để người cứu nối cánh tay vào
++  if(doi)for(const h of doi)for(const [g,p] of [[h.geo,{vertexColors:true,roughness:.62}],...h.mong.map(q=>[q,{color:0xdba993,roughness:.34}])]){const P=g.attributes.position,N=g.attributes.normal,a=new T.Vector3(),b=new T.Vector3();for(let i=0;i<P.count;i++){a.fromBufferAttribute(P,i);b.fromBufferAttribute(N,i).add(a);const c=qua(a),d=qua(b).sub(c);P.setXYZ(i,c.x,c.y,c.z);N.setXYZ(i,d.x,d.y,d.z);}const o=new T.Mesh(g,KP.mat(T,{metalness:0,...p},node));o.castShadow=o.receiveShadow=true;KP.hang(node,o);}
++  else for(const h of window.BAN_TAY||[]){if(/Gân cổ tay|Viền găng/.test(h.n))continue;const a=un(h.p,Int16Array),p=new Float32Array(a.length);for(let i=0;i<a.length;i+=3){const r=map(a[i]/50,a[i+1]/50,a[i+2]/50);p[i]=r[0];p[i+1]=r[1];p[i+2]=r[2];}const ix=un(h.i,Uint16Array);if(flip)for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t;}
+    const o=new T.Mesh(window.Stage3D.geometry(T,p,ix),KP.mat(T,{color:glove?'#'+h.c:tone[h.c]||skin,roughness:.62,metalness:0,side:T.DoubleSide},node));o.castShadow=o.receiveShadow=true;KP.hang(node,o);}
+-  for(const [c,dir,L] of [[[-59,92.5,10.5],[-.92,.10,0],64],[[89.5,60.5,13.5],[.99,.02,.02],70]]){const p0=new T.Vector3(...map(...c)),p1=new T.Vector3(...map(c[0]+dir[0],c[1]+dir[1],c[2]+dir[2])),v=p1.sub(p0).normalize(),qt=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v),put=(g,m,y,rx=0)=>{const o=new T.Mesh(g,m);o.castShadow=true;const G=new T.Group();G.position.copy(p0);G.quaternion.copy(qt);o.position.y=y;o.rotation.x=rx;G.add(o);G.updateMatrixWorld(true);o.geometry=o.geometry.clone().applyMatrix4(o.matrixWorld);o.position.set(0,0,0);o.rotation.set(0,0,0);KP.hang(node,o);};
+-   const cl=()=>KP.mat(T,{color:0x26394b,roughness:.95,metalness:0,side:T.DoubleSide},node);put(new T.CylinderGeometry(25,21.5,L,40,1,true),cl(),L/2-12);put(new T.CircleGeometry(24.9,40),KP.mat(T,{color:0x2f4659,roughness:.9,metalness:0,side:T.DoubleSide},node),L-12.3,-Math.PI/2);put(new T.CylinderGeometry(21.4,19.5,22,36,1,true),KP.mat(T,{color:skin,roughness:.62,metalness:0,side:T.DoubleSide},node),-20);}
++  // tay áo ngắn, chỉ hiện khi không vẽ người đứng sau
++  for(const [c,dir,L] of doi?doi.map(h=>[h.co,h.f,66]):[[[-59,92.5,10.5],[-.92,.10,0],64],[[89.5,60.5,13.5],[.99,.02,.02],70]]){const p0=doi?qua(c):new T.Vector3(...map(...c)),p1=doi?qua(c.clone().sub(dir)):new T.Vector3(...map(c[0]+dir[0],c[1]+dir[1],c[2]+dir[2])),v=p1.sub(p0).normalize(),qt=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v),put=(g,m,y,rx=0)=>{const o=new T.Mesh(g,m);o.castShadow=true;const G=new T.Group();G.position.copy(p0);G.quaternion.copy(qt);o.position.y=y;o.rotation.x=rx;G.add(o);G.updateMatrixWorld(true);o.geometry=o.geometry.clone().applyMatrix4(o.matrixWorld);o.position.set(0,0,0);o.rotation.set(0,0,0);KP.hang(node,o);};
++   const cl=()=>KP.mat(T,{color:0x26394b,roughness:.95,metalness:0,side:T.DoubleSide},node);
++   if(doi){put(new T.CylinderGeometry(37,34,L,44,1,true),cl(),36+L/2);put(new T.CircleGeometry(36.9,44),KP.mat(T,{color:0x2f4659,roughness:.9,metalness:0,side:T.DoubleSide},node),35.8+L,-Math.PI/2);put(new T.TorusGeometry(33.6,1.6,8,44),cl(),36,-Math.PI/2);continue;}
++   put(new T.CylinderGeometry(25,21.5,L,40,1,true),cl(),L/2-12);put(new T.CircleGeometry(24.9,40),KP.mat(T,{color:0x2f4659,roughness:.9,metalness:0,side:T.DoubleSide},node),L-12.3,-Math.PI/2);put(new T.CylinderGeometry(21.4,19.5,22,36,1,true),KP.mat(T,{color:skin,roughness:.62,metalness:0,side:T.DoubleSide},node),-20);}
+   const lop=new T.MeshBasicMaterial({colorWrite:false,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+   node.lop=node.meshes.map(o=>{const p=new T.Mesh(o.geometry,lop);p.userData.goc=o;p.frustumCulled=false;p.visible=false;node.group.add(p);return p;});
+  };
+diff --git a/tn03/assets/kham-pha-cuu.js b/tn03/assets/kham-pha-cuu.js
+index ef864eb..570977d 100644
+--- a/tn03/assets/kham-pha-cuu.js
++++ b/tn03/assets/kham-pha-cuu.js
+@@ -5,7 +5,7 @@
+  'use strict';
+  const {clamp,mix,ease}=KP;
+  // bán kính cánh tay (mm) từ trong lòng bàn tay, qua cổ tay, về vai. Đầu trong vuốt tròn để khi bàn tay vẽ trong suốt không lộ miệng ống
+- const DAU=.069,R=[[DAU,19],[.098,20.5],[.111,21],[.116,25],[.145,26],[.32,33],[.5,41],[.6,42],[.82,50],[.93,55],[1,32]],rad=u=>{if(u<DAU)return 19*Math.sqrt(1-(1-u/DAU)**2);let i=1;while(i<R.length-1&&u>R[i][0])i++;const [a,x]=R[i-1],[b,y]=R[i];return mix(x,y,ease(u,a,b));};
++ const DAU=.05,R0=12,R=[[DAU,R0],[.068,13],[.08,14],[.086,32.5],[.115,33.5],[.32,36],[.5,42],[.6,42],[.82,50],[.93,55],[1,32]],rad=u=>{if(u<DAU)return R0*Math.sqrt(1-(1-u/DAU)**2);let i=1;while(i<R.length-1&&u>R[i][0])i++;const [a,x]=R[i-1],[b,y]=R[i];return mix(x,y,ease(u,a,b));};
+  /* Áo phủ lên thân: san phẳng chi tiết da bên dưới, nới ra vài milimét cho giống vải. Vai và cổ giữ nguyên */
+  KP.aoCuu=function(T,da,goc,them=0){const g=new T.BufferGeometry(),P=da.attributes.position.array,ix=da.index.array,n=P.length/3,Q=goc,S=new Float32Array(n*3),D=new Uint16Array(n),vai=new Float32Array(n),nut=new Uint8Array(n);
+   g.setIndex(da.index);
+@@ -36,11 +36,11 @@
+   const U=i=>i<7?DAU*(1-Math.cos(i/7*Math.PI/2)):DAU+(i-7)/(NR-7)*(1-DAU);
+   const arm=side=>{
+    const g=new T.BufferGeometry(),n=(NR+1)*(NS+1),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),ix=[];
+-   for(let i=0;i<=NR;i++)for(let j=0;j<=NS;j++){const u=U(i),k=(i*(NS+1)+j)*3,c=u<.113?skin:u<.138?cuff:shirt,s=c===shirt?.9+.1*Math.sin(i*2.1+j*.7)+.05*Math.sin(j*1.9):1;C[k]=c.r*s;C[k+1]=c.g*s;C[k+2]=c.b*s;if(i<NR&&j<NS){const a=i*(NS+1)+j,b=a+NS+1;ix.push(a,a+1,b,a+1,b+1,b);}}
++   for(let i=0;i<=NR;i++)for(let j=0;j<=NS;j++){const u=U(i),k=(i*(NS+1)+j)*3,c=u<.083?skin:u<.112?cuff:shirt,s=c===shirt?.9+.1*Math.sin(i*2.1+j*.7)+.05*Math.sin(j*1.9):1;C[k]=c.r*s;C[k+1]=c.g*s;C[k+2]=c.b*s;if(i<NR&&j<NS){const a=i*(NS+1)+j,b=a+NS+1;ix.push(a,a+1,b,a+1,b+1,b);}}
+    g.setAttribute('position',new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(N,3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(ix);
+    const o=new T.Mesh(g,KP.mat(T,{vertexColors:true,roughness:.84,metalness:0,side:T.DoubleSide},node));o.frustumCulled=false;KP.hang(node,o);
+    // vai trong tọa độ thân người cứu
+-   const S0=v3(side*148,1392,-46).applyMatrix4(M),S1=v3(side*192,1374,-42).applyMatrix4(M),E0=v3(side*236,1148,-112),w0=side>0?v3(38,-9.5,51.3):v3(-66,-7,21),w1=side>0?v3(64,-9.5,54):v3(-94,-6.4,21.6),a=v3(0,0,0),b=v3(0,0,0),Zr=side>0?152:122,cv=new T.CatmullRomCurve3([v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0)],false,'centripetal'),q=cv.points,
++   const S0=v3(side*148,1392,-46).applyMatrix4(M),S1=v3(side*192,1374,-42).applyMatrix4(M),E0=v3(side*236,1148,-112),[co,huong]=HG.userData.tay[side>0?0:1],w0=co.clone().addScaledVector(huong,8),w1=co.clone().addScaledVector(huong,-9),a=v3(0,0,0),b=v3(0,0,0),Zr=106.6+w1.y*Math.sin(.42)+w1.z*Math.cos(.42),cv=new T.CatmullRomCurve3([v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0),v3(0,0,0)],false,'centripetal'),q=cv.points,
+     p=v3(0,0,0),t=v3(0,0,0),u1=v3(0,0,0),u2=v3(0,0,0),pre=v3(0,0,0);
+    return ()=>{
+     a.copy(w0).applyMatrix4(HG.matrix);b.copy(w1).applyMatrix4(HG.matrix);const dz=b.z-Zr;
+diff --git a/tn03/assets/kham-pha-tay.js b/tn03/assets/kham-pha-tay.js
+index df4f143..5b09df1 100644
+--- a/tn03/assets/kham-pha-tay.js
++++ b/tn03/assets/kham-pha-tay.js
+@@ -16,14 +16,14 @@
+   return {P,I};};
+  // mỗi ngón: gốc, dài ba đốt, bán kính bốn khớp, độ xòe
+  const NGON=[[[91,3,-29],[44,26,23],[10.6,9.6,8.6,7.4],-.06],[[95,5,-8],[49,30,24],[10.8,9.9,8.8,7.6],-.01],[[89,3.5,13],[45,28,24],[10.2,9.3,8.3,7.2],.05],[[79,0,32],[35,21,21],[9.1,8.1,7.3,6.4],.13]];
+- /* gap: góc gập ba đốt của bốn ngón · cai: bốn khớp ngón cái · xoe: độ xòe ngón · co: cổ tay ngửa về phía mu · huong: hoặc cho thẳng hướng cẳng tay, từ khuỷu tới cổ tay
++ /* gap: góc gập ba đốt của bốn ngón · cai: bốn khớp ngón cái · xoe: độ xòe ngón · co: cổ tay ngửa về phía mu · huong: hoặc cho thẳng hướng cẳng tay, từ khuỷu tới cổ tay · dai: đoạn cẳng tay nằm trong tay áo
+     tay: {K,S} khuỷu và vai trong hệ trục bàn tay, có thì vẽ liền cả cánh tay trần · da: màu da, mặc định trùng màu mặt */
+- KP.banTay=function(T,{gap=[[.1,.16,.1],[.1,.16,.1],[.12,.18,.1],[.14,.2,.1]],cai=[[20,-9,-26],[55,-15,-50],[83,-16,-63],[106,-15,-70]],xoe=1,co=0,huong,buoc=3,trai=false,tay,da=0xcb9577}={}){
++ KP.banTay=function(T,{gap=[[.1,.16,.1],[.1,.16,.1],[.12,.18,.1],[.14,.2,.1]],cai=[[20,-9,-26],[55,-15,-50],[83,-16,-63],[106,-15,-70]],xoe=1,co=0,huong,dai=74,buoc=3,trai=false,tay,da=0xcb9577}={}){
+   const M=[],mong=[],K=(g,a,b,ra,rb)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];M.push([...a,...d,1/(d[0]**2+d[1]**2+d[2]**2),ra,rb-ra,g]);};
+   // nhóm 0: bốn xương bàn, mô cái, mô út, cổ tay
+   for(const [z0,r0,x,y,z,r] of [[-15,15,88,1,-27,12.4],[-5,15.5,92,2.4,-8,12.6],[6,15.5,86,1.4,12,12],[15,14.5,76,-1,30,11]])K(0,[4,0,z0],[x,y,z],r0,r);
+   K(0,[14,-9,-17],[58,-10,-36],15.5,11.5);K(0,[12,-8,19],[62,-7,31],14.5,11);
+-  const h=huong?[huong[0],huong[1],trai?-huong[2]:huong[2]]:[Math.cos(co),-Math.sin(co),0];if(!tay)for(const k of [-1,1])K(0,[4-74*h[0],-74*h[1],-74*h[2]+k*11],[4,0,k*10.5],20,19);
++  const h=huong?[huong[0],huong[1],trai?-huong[2]:huong[2]]:[Math.cos(co),-Math.sin(co),0];if(!tay)for(const k of [-1,1])K(0,[4-dai*h[0],-dai*h[1],-dai*h[2]+k*(dai>50?11:9)],[4,0,k*10.5],dai>50?20:15,19);
+   else{const z=trai?-1:1,E=[tay.K[0],tay.K[1],tay.K[2]*z],S=[tay.S[0],tay.S[1],tay.S[2]*z],L=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t)),G=L(E,[4,0,0],.36);for(const k of [-1,1])K(0,[G[0],G[1],G[2]+k*6],[4,0,k*10.5],31,19);K(0,E,G,33,33);K(0,E,L(E,S,.5),34,39);K(0,L(E,S,.5),S,39,36);}
+   NGON.forEach(([o,L,R,s],i)=>{let a=0,p=o;const c=Math.cos(s*xoe),n=Math.sin(s*xoe);for(let k=0;k<3;k++){a+=gap[i][k];const b=[p[0]+L[k]*Math.cos(a)*c,p[1]-L[k]*Math.sin(a),p[2]+L[k]*Math.cos(a)*n];K(i+1,p,b,R[k],R[k+1]);if(k===2)mong.push([p,b,R[3]]);p=b;}});
+   {const R=[16,12.4,11.2,9];for(let k=0;k<3;k++)K(5,cai[k],cai[k+1],R[k],R[k+1]);mong.push([cai[2],cai[3],R[3],1]);}
+@@ -43,6 +43,15 @@
+   const cau=new T.SphereGeometry(1,18,12),L=mong.map(([a,b,r,ngang])=>{const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize(),up=ngang?new T.Vector3(.25,.55,-.8):new T.Vector3(0,1,0);up.addScaledVector(d,-up.dot(d)).normalize();const s=new T.Vector3().crossVectors(d,up),m=new T.Matrix4().makeBasis(d,up,s).setPosition(b[0]+up.x*r*.62,b[1]+up.y*r*.62,b[2]+up.z*r*.62),q=cau.clone().scale(r*.98,r*.42,r*.8).applyMatrix4(m);if(trai){guong(q,q.attributes.position.array);const w=q.attributes.normal.array;for(let i=2;i<w.length;i+=3)w[i]*=-1;}return q;});
+   return {geo,mong:L};
+  };
++ /* Đôi tay ép bụng: tay trái nắm lại, mặt ngón cái áp vào bụng; tay phải ôm lấy nắm tay từ phía ngoài.
++    Hệ trục: x sang trái người đứng sau, y lên trên, z ra xa bụng, mặt bụng ở z = 0. Mỗi tay trả về lưới, móng, tâm cổ tay và hướng cẳng tay */
++ KP.doiTay=function(T){
++  const v=a=>new T.Vector3(...a).normalize(),P=[
++   {trai:true,da:0xc48e71,x:[-.95,-.05,.3],y:[.04,.99,.05],f:[-.84,-.16,.52],o:[70,16,52],gap:[[1.42,1.72,1.1],[1.45,1.74,1.1],[1.48,1.76,1.1],[1.5,1.78,1.1]],cai:[[18,-12,-24],[50,-32,-42],[74,-50,-36],[86,-56,-14]],xoe:.15},
++   {trai:false,da:0xcb977b,x:[.93,-.12,.34],y:[-.3,.1,.95],f:[.8,-.14,.58],o:[-74,2,96],gap:[[.55,.95,.5],[.6,1,.5],[.62,1.02,.52],[.6,1,.55]],cai:[[18,-10,-27],[46,-20,-54],[70,-32,-66],[90,-44,-68]],xoe:.5}];
++  return P.map(q=>{const X=v(q.x),Y=v(q.y);Y.addScaledVector(X,-Y.dot(X)).normalize();const M=new T.Matrix4().makeBasis(X,Y,new T.Vector3().crossVectors(X,Y)).setPosition(...q.o),f=v(q.f),h=f.clone().transformDirection(M.clone().invert());
++   const g=KP.banTay(T,{huong:h.toArray(),gap:q.gap,cai:q.cai,xoe:q.xoe,trai:q.trai,da:q.da,dai:30,buoc:3.2});for(const a of [g.geo,...g.mong])a.applyMatrix4(M);return {...g,co:new T.Vector3(...q.o),f};});
++ };
+  /* Quần dài và giày: L là các đoạn [đầu a, đầu b, bán kính a, bán kính b, giày?]. Trộn mượt với nhau, đáy thân người lồng vào trong cạp quần */
+  KP.quan=function(T,L,{buoc=9,mau=0x2b3442,giay=0x15181d}={}){
+   const M=L.map(([a,b,ra,rb])=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return [...a,...d,1/(d[0]**2+d[1]**2+d[2]**2),ra,rb-ra,0];}),kc=(c,x,y,z)=>{const px=x-c[0],py=y-c[1],pz=z-c[2],h=clamp((px*c[3]+py*c[4]+pz*c[5])*c[6]);return Math.hypot(px-h*c[3],py-h*c[4],pz-h*c[5])-c[7]-h*c[8];},f=(x,y,z)=>{let r=1e3;for(const c of M){const d=kc(c,x,y,z);r=r>900?d:min(r,d,38);}return r;};
+diff --git a/tn03/assets/kham-pha-vo.js b/tn03/assets/kham-pha-vo.js
+index e15d421..6e02775 100644
+--- a/tn03/assets/kham-pha-vo.js
++++ b/tn03/assets/kham-pha-vo.js
+@@ -67,7 +67,7 @@
+  const OM={xoe:.8,gap:[[.42,.5,.3],[.45,.52,.3],[.48,.55,.32],[.5,.58,.34]],cai:[[20,-9,-26],[50,-24,-52],[70,-42,-66],[82,-62,-72]]},yen=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* ---- dấu hiệu nhận ra: hai tay ôm cổ */
+  KP.vat.om=async function(E,onProgress){
+-  const B=await KP.vat.nguoi(E,onProgress),TS={nan:[.1,.06],tay:{'-1':[.95,.26],1:[.98,.3]},P:[-54,1368,100],muP:[-.2,-.22,1],T:[48,1352,124],muT:[.22,-.3,1],da:0xc3907c,...(window.OM_TS||{})};
++  const B=await KP.vat.nguoi(E,onProgress),TS={nan:[.1,.06],tay:{'-1':[.95,.26],1:[.98,.3]},P:[-54,1368,100],muP:[-.2,-.22,1],T:[48,1352,124],muT:[.22,-.3,1],da:0xc3907c};
+   const {nut:{nan,moc},nghi,nguoi,aoThun,mieng,cung,tran,dia,canh,T}=doNghe(E,B,'om',['nan','moc'],TS.tay);
+   const {u,m}=nguoi(nan,aoThun(),XANH,TS.nan,{mat:'hoc'});mieng(nan,m);dia(moc,330,0,10);await nghi();
+   const P=tran(nan,-1,TS.P,TS.muP,0,{...OM,da:TS.da});await nghi();const L=tran(nan,1,TS.T,TS.muT,0,{...OM,da:TS.da}),M=new T.Matrix4();
+@@ -113,7 +113,7 @@
+  };
+  /* ---- ép tim. A: góc cúi thân của người cứu, hong: chỗ quỳ, tính từ giữa ngực người nằm */
+  KP.vat.tim=async function(E,onProgress){
+-  const B=await KP.vat.nguoi(E,onProgress),TS={tay:{'-1':[-.2,-.05],1:[-.2,-.05]},A:.76,co:.42,hong:-322,...(window.TIM_TS||{})},SAN=868,LUI=150;
++  const B=await KP.vat.nguoi(E,onProgress),TS={tay:{'-1':[-.2,-.05],1:[-.2,-.05]},A:.76,co:.42,hong:-322},SAN=868,LUI=150;
+   const {T,v3,da,nut:{nan,cuu,tay,moc},mau,nghi,treo,nguoi,aoThun,mieng,ban,tran,dia,canh,ong,ap,matAo,phang}=doNghe(E,B,'tim',['nan','cuu','tay','moc'],TS.tay);
+   // nằm ngửa: đầu về −x, ngực quay lên
+   const lun={value:0},O=new T.Matrix4().makeBasis(v3(0,0,-1),v3(-1,0,0),v3(0,1,0)).setPosition(1285,SAN+LUI,0),aoN=aoThun(),{m:mN}=nguoi(nan,aoN,XANH,[.001,-.2],{mat:'ngat',lun});mieng(nan,mN);nan.group.matrixAutoUpdate=false;nan.group.matrix.copy(O);
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index d6fd331..1256589 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -4,7 +4,7 @@
+  'use strict';
+  const D=window.KP_DATA,V='?v=gp2',TAU=Math.PI*2,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const has={'assets/fasteners.js':()=>window.makeBolt,'assets/mounts.js':()=>window.M1Mounts,'assets/circuits.js':()=>window.M1Circuits,'assets/harness.js':()=>window.linkM1Wires,'assets/model.js':()=>window.makeM1,'assets/box.js':()=>window.makeController,'assets/co-the-3d.js':()=>window.loadMesh3D,'data/ban-tay.js':()=>window.BAN_TAY,'data/duong-khi.js':()=>window.KP_AIR,'assets/patient-face.js':()=>window.makePatientFace};
+- const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],lap:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-m1.js','assets/kham-pha-lap.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],vo:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cuu.js','assets/kham-pha-tay.js','assets/kham-pha-vo.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();NEED.om=NEED.tim=NEED.vo;
++ const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js','assets/kham-pha-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],lap:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-m1.js','assets/kham-pha-lap.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','assets/kham-pha-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],vo:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cuu.js','assets/kham-pha-tay.js','assets/kham-pha-vo.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','assets/kham-pha-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();NEED.om=NEED.tim=NEED.vo;
+  const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.async=false;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};window.KPtai=script;script.can=v=>{truoc(v);return Promise.all((NEED[v]||[]).map(script));};
+  // mạng chậm: gọi lưới và ảnh mặt cắt ngay lúc bấm, song song với mã, không đợi lần lượt
+  const CAT=['3d/co-the/co-the-360.bin','3d/co-the/co-the.bin','3d/co-the/cat.webp','3d/co-the/niem-mac.webp','kham-pha/cat-dau.webp'],KEM={nhip:CAT,sai:CAT,nguoi:CAT.slice(0,1),lap:CAT.slice(0,1),vo:CAT.slice(0,1),om:CAT.slice(0,1),tim:CAT.slice(0,1)},goi=new Set(),truoc=v=>{if(window.TN_MESH_SRC||!/^http/.test(location.protocol))return;for(const f of KEM[v]||[]){if(goi.has(f))continue;goi.add(f);const l=document.createElement('link');l.rel='preload';l.as=/bin$/.test(f)?'fetch':'image';l.crossOrigin='anonymous';l.href='media/'+f+V;document.head.append(l);}};
