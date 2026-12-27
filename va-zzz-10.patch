@@ -1,0 +1,13 @@
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 98d9eed..0d47ea4 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -38,7 +38,7 @@
+ <li><b>2:10</b><div><p><a href="../?xem=sai&amp;phan=lech#cau-tao">Ép sai, Lệch một bên</a>.</p><p class="noi">“Nhịp R17 tổng 55,29 N mà riêng bên trái đã nhận 43,77 N. Người tập cần đưa nắm tay về giữa bụng.”</p></div></li>
+ <li><b>2:40</b><div><p><a href="../?xem=day#cau-tao">Dò dây</a>, bấm Xem thử máy tự dò.</p><p class="noi">“Dây hở thì trang chỉ chỗ cần cắm lại. M1 chỉ dùng để tập trên nộm, không dùng trên người.”</p></div></li>
+ </ol>
+-<p>Không mang máy thì ở bước 8 bấm <b>Ép lệch</b> để so hai nhịp đã đo. Cần nói đủ 5 phút thì dùng <a href="../#thuyet-trinh">14 slide</a>.</p>
++<p>Không mang máy thì ở bước 8 <b>nhấn giữ nút</b> trên hình để ép thử, rồi bấm <b>Ép lệch</b> để so hai nhịp đã đo. Cần nói đủ 5 phút thì dùng <a href="../#thuyet-trinh">14 slide</a>.</p>
+ </section>
+ <p class="tip"><b>Nhìn vào mã nhịp</b> · U01, U02… thuộc phiên USB. R01–R17 là dữ liệu trên nộm ngày 21/12/2026. Các số đo chưa xác lập mức lực an toàn trên người.</p>
+ <details>
