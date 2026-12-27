@@ -1,0 +1,66 @@
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 6c66c5d..e4a9ba4 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -62,6 +62,7 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ .kpKhac{display:flex;align-items:center;gap:8px;margin:12px 0 0 auto;min-height:44px;padding:6px 4px;border:0;background:none;box-shadow:none;font:inherit;font-weight:600;font-size:15px;color:#00685f;cursor:pointer}.kpKhac:hover{text-decoration:underline}.kpKhac svg{width:18px;height:18px}
+ #hero .mbBar .kpVe{background:#006e64;border-color:#006e64;color:#fff}#hero .mbBar .kpVe svg{color:#fff;stroke:#fff}
+ .kpShelf{margin:46px 0 0;display:grid;gap:18px}.kpShelf a{color:#111f38;text-decoration:none}
++.kpKe{position:relative}.kpKe .kpPhim{position:absolute;right:20px;bottom:18px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 17px;border-radius:12px;background:#0b1d30d9;border:1px solid #9fd8ea55;color:#eaf6ff;font-weight:600;font-size:15.5px;text-decoration:none}.kpKe .kpPhim:hover{background:#0b1d30;color:#6cf1eb}.kpPhim svg{width:16px;height:16px}
+ .kpShelf .kpStory{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;overflow:hidden;min-height:380px;border-radius:23px;background:radial-gradient(at 72% 45%,#33536a,#152c43 54%,#081526 98%);box-shadow:0 16px 39px -24px #0b254972;color:#f0f6ff}
+ .kpStory>span{padding:38px 10px 38px 44px}.kpStory h2{margin:0;font-size:clamp(30px,3.5vw,46px);line-height:1.13;letter-spacing:-.035em;color:#fff}.kpStory h2 em{font-style:normal;color:#6cf1eb}.kpStory p{margin:16px 0 26px;font-size:18px;line-height:1.5;color:#c9dbea}.kpStory b{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:8px 24px;border-radius:12px;background:#b9f7f9;color:#0b2b3b;font-weight:600;font-size:16.5px}.kpStory b svg{width:18px;height:18px}.kpStory:hover b{background:#fff}.kpStory img{width:100%;height:420px;object-fit:contain;display:block}
+ .kpThree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.kpThree a{display:flex;flex-direction:column}.kpThree .kpPic{display:block;border-radius:18px;overflow:hidden;background:radial-gradient(at 50% 42%,#33536a,#152c43 54%,#081526 98%)}.kpThree img{display:block;width:100%;height:auto;aspect-ratio:16/11;object-fit:contain;padding:10px;transition:transform .35s}.kpThree a:hover img{transform:scale(1.035)}
+diff --git a/tn03/assets/nom-view.js b/tn03/assets/nom-view.js
+index d383f2b..1d21a3a 100644
+--- a/tn03/assets/nom-view.js
++++ b/tn03/assets/nom-view.js
+@@ -76,7 +76,7 @@
+   {id:'gan',title:'Gắn M1',icon:'Layers',at:0,start:0,end:9.4+extra,steps:mountSteps,
+    photo:'assets/photos/a05.jpeg',movie:'media/gan-m1.mp4?v=lung46'},
+   {id:'press',title:'Ép bụng',icon:'Hand',at:pressStart,start:pressStart,end:pressEnd,
+-   photo:'media/3d/mo-phong-r03.webp?v=mouthsync'},
++   photo:'media/3d/gan-va-do.webp'},
+   {id:'lung',title:'Sau lưng',icon:'ScanLine',at:rearDuration,start:0,end:rearDuration,steps:rearSteps,
+    photo:'media/3d/m1-lung.webp',movie:'media/gan-sau-lung.mp4?v=lung46'},
+   {id:'lcd',title:'Hộp hiển thị',icon:'Monitor',at:16.9,view:[.33,.79,132,-93,247,186],
+diff --git a/tn03/assets/project.js b/tn03/assets/project.js
+index e725cb6..baf5999 100644
+--- a/tn03/assets/project.js
++++ b/tn03/assets/project.js
+@@ -265,7 +265,7 @@ function fileLinks(){
+ function showPages(){
+  const pic=k=>'<img src="media/kham-pha/'+k+'-lon.webp?v=gp2" alt="" width="960" height="720" loading="lazy">';
+  const card=(k,t,s)=>'<a href="?xem='+k+'#cau-tao"><span class="kpPic">'+pic(k)+'</span><strong>'+t+icon('ArrowRight')+'</strong><span>'+s+'</span></a>';
+- return '<section class="kpShelf" aria-labelledby="showTitle"><a class="kpStory" href="?xem=nhip#cau-tao"><span><h2 id="showTitle">Từ lúc hóc<br>đến lúc <em>bật ra</em></h2><p>Một nhịp ép đi qua từng phần của cơ thể.</p><b>'+icon('Play')+'Xem một nhịp ép 3D</b></span>'+pic('nhip')+'</a><div class="kpThree">'+
++ return '<section class="kpShelf" aria-labelledby="showTitle"><div class="kpKe"><a class="kpStory" href="?xem=nhip#cau-tao"><span><h2 id="showTitle">Từ lúc hóc<br>đến lúc <em>bật ra</em></h2><p>Một nhịp ép đi qua từng phần của cơ thể.</p><b>'+icon('Play')+'Xem một nhịp ép 3D</b></span>'+pic('nhip')+'</a>'+(document.documentElement.hasAttribute('data-phim-nhip')?'<a class="kpPhim" href="#mot-nhip-ep">'+icon('Play')+'Phim · 1:17</a>':'')+'</div><div class="kpThree">'+
+  card('nguoi','Cơ thể','15 phần, xoay đủ 360°')+card('m1','Máy M1','14 bộ phận, tách rời được')+card('day','Dò dây','Sợi nào hở, chỉ đúng sợi đó')+'</div></section>'
+ }
+ // Three questions a judge asks first. Each card answers in one line and opens
+diff --git a/tn03/assets/talk.css b/tn03/assets/talk.css
+index 4c03425..2cf9f97 100644
+--- a/tn03/assets/talk.css
++++ b/tn03/assets/talk.css
+@@ -41,7 +41,7 @@ body:has(#stage.solo) #resumeDeck{right:calc(min(39vw,458px) + 25px)}
+ #slidePane{min-width:0;flex:1;display:grid;place-items:center;position:relative;grid-template-rows:minmax(0,1fr)}
+ #slidePic,#slideVe,#slideVe svg{width:100%;height:100%;min-height:0;object-fit:contain;touch-action:pan-y;user-select:none}#slidePic[hidden],#slideVe[hidden]{display:none}#slideVe svg{display:block}
+ #slideVe{font-family:Be,sans-serif}#slideVe .thay{transition:opacity .5s}#slideVe.co3D .thay,#slideVe.doi image.thay{opacity:0}#slide3D.kin .kpTag{visibility:hidden}
+-#slide3D{position:absolute;z-index:2;height:auto;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#slide3D.len{opacity:1;visibility:visible;transition:opacity .5s}#slide3D.tran{z-index:1;background:radial-gradient(at 64% 44%,#33536a,#152c43 54%,#081526 98%);box-shadow:none}#slideVe.phu{position:relative;z-index:2;pointer-events:none}#slide3D .kpTag{font-size:var(--chu);padding:.32em .7em;border-radius:.55em}
++#slide3D{position:absolute;z-index:2;min-height:0;margin:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}#slide3D.len{opacity:1;visibility:visible;transition:opacity .5s}#slide3D.tran{z-index:1;background:radial-gradient(at 64% 44%,#33536a,#152c43 54%,#081526 98%);box-shadow:none}#slideVe.phu{position:relative;z-index:2;pointer-events:none}#slide3D .kpTag{font-size:var(--chu);padding:.32em .7em;border-radius:.55em}
+ #notesPanel{width:clamp(290px,28vw,520px);flex-shrink:0;background:#f4f8ff;color:#1d3655;overflow:auto;padding:22px 24px;overscroll-behavior:contain}
+ #slides .noteTop{justify-content:space-between;color:#096761;font-size:12px;letter-spacing:.09em}
+ #slides .noteTop button{min-height:29px;padding:5px;color:#174270;background:#e4edfb}
+diff --git a/tn03/assets/talk.js b/tn03/assets/talk.js
+index 8d28abf..86f2748 100644
+--- a/tn03/assets/talk.js
++++ b/tn03/assets/talk.js
+@@ -46,7 +46,9 @@
+  }
+  function nghi3(){luot3++;clearTimeout(hen3);if(san)san.classList.remove('len');E3?.play(false)}
+  async function song(q){
+-   nghi3();if(!q||hong3||!window.KPtai?.can)return;const n=luot3,oVe=$('#slideVe');
++   nghi3();if(!q||hong3)return;const n=luot3,oVe=$('#slideVe');
++   // mở thẳng bằng liên kết #thuyet-trinh thì mã 3D chưa kịp tải, đợi trang tải xong rồi dựng
++   if(!window.KPtai?.can){if(document.readyState!=='complete')addEventListener('load',()=>{if(n===luot3)song(q)},{once:true});return}
+    // máy khoẻ thì mô hình lên ngay, khỏi hiện hình chụp. Quá 2,5 giây chưa xong mới cho hình chụp hiện ra
+    oVe.classList.add('doi');hen3=setTimeout(()=>oVe.classList.remove('doi'),2500);
+    if(!san){san=document.createElement('div');san.id='slide3D';san.className='s3 kpStage';$('#slidePane').append(san);new ResizeObserver(dat3).observe($('#slidePane'));
