@@ -1,0 +1,165 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 5cd9524..19f2827 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -448,6 +448,26 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'nhieu',r=>/(lọc|giảm|chống|khử)( bớt)? nhiễu/i.test(r)],
+     [/./,'u4',r=>/sai số.*đai|đai.*sai số/i.test(r)],
+     [/./,'dung3d',r=>/(xoay|quay|phóng to|thu nhỏ|phóng lớn|zoom)( được)?( cái)? .*(3d|mô hình)|(3d|mô hình).*(xoay|quay|phóng to|thu nhỏ|zoom|bị đơ|đứng im|không (hiện|xoay|quay|lên|chạy))|đơ .*3d|(xem|mở|coi) (hình |mô hình )?3d (ở đâu|chỗ nào|thế nào|kiểu gì|ra sao)/i.test(r)&&!/ép thật|m1 (đang )?chạy/i.test(r)],
++    [/./,'hocthat',r=>/(sau|xong|hết) (khi )?(5|năm)? ?(lần|cái)?( )?vỗ lưng.*(làm gì|làm sao|tiếp|thế nào)|vỗ lưng (xong|rồi|không được|không ra).*(làm gì|làm sao|sao|tiếp)/i.test(r)],
++    [/./,'dungsau',r=>/(vì sao|tại sao|sao|có phải|nên) .*(đứng|quỳ).*(sau|trước)|đứng hay quỳ|(đứng|quỳ) (ở )?(đâu|phía nào|thế nào|chỗ nào)|tư thế (người )?cứu/i.test(r)&&!/máy|m1|nộm|hình|web/i.test(r)],
++    [/./,'hainguoi',r=>/(hai|2|nhiều|ba|3) người.*(cùng )?(cứu|giúp|làm|sơ cứu)|có (thêm )?người (khác )?(giúp|phụ)/i.test(r)&&!/nhịp|m1|máy|đề tài|dự án/i.test(r)],
++    [/./,'phamvi',r=>/(phạm vi|đối tượng|khách thể) (nghiên cứu|đề tài|của đề tài|của dự án)/i.test(r)],
++    [/./,'laplai',r=>/(lặp lại|đo lại|làm lại) .*(thí nghiệm|nhiều lần|phép đo|mấy lần|cùng (một )?số|giống nhau)|độ lặp lại|(thí nghiệm|phép đo|kết quả).*(lặp lại|ổn định)/i.test(r)&&!/em sẽ|thay đổi/i.test(r)],
++    [/./,'aiep',r=>/(ai|người nào) (là người )?(đã )?ép (17|mười bảy|các|những|thử)|người ép (17|mười bảy|các|thử)?.*là ai/i.test(r)],
++    [/./,'daoduc',r=>/đạo đức|(thí nghiệm|thử nghiệm|dự án|đề tài).*an toàn (không|chứ|chưa)/i.test(r)&&!/hồ sơ|đơn/i.test(r)],
++    [/./,'aidung',r=>/nhân rộng|phổ biến rộng|thương mại hóa|sản xuất (hàng loạt|đại trà)|bán ra thị trường/i.test(r)],
++    [/./,'tieptheo',r=>/(bao giờ|khi nào).*(hoàn thiện|xong|hoàn thành)|nếu (được )?làm lại|(sẽ )?(cải tiến|thay đổi|nâng cấp) (gì|những gì|thế nào)/i.test(r)&&!/web|trang/i.test(r)],
++    [/./,'manguon',r=>/(code|mã nguồn|source).*(công khai|mở|tải|xem|ở đâu|chia sẻ)/i.test(r)],
++    [/./,'sododay',r=>/(mạch điện|sơ đồ (mạch|dây|điện)|bản vẽ mạch).*(đâu|xem|chỗ nào)/i.test(r)],
++    [/./,'c2',r=>/(vì sao|tại sao|sao) (lại )?(bỏ|không dùng|thôi dùng|loại).*(màng|thanh trượt)/i.test(r)],
++    [/./,'nomnao',r=>/nộm (trẻ|em bé|bé|nhỏ|nhi|khác|to|lớn)/i.test(r)&&/(đo|gắn|dùng|lắp|được)/i.test(r)],
++    [/./,'c12',r=>/(gắn|lắp|gá|cài)( máy| m1)?.*(mất|tốn|hết) (bao lâu|mấy phút|bao nhiêu phút)/i.test(r)],
++    [/./,'support',r=>/(một mình|tự) .*(làm|chế tạo|viết|lắp) (hết|tất cả|toàn bộ)|(ai|có người) (giúp|làm hộ|làm thay) (em|cho em|đề tài|dự án)/i.test(r)],
++    [/./,'luc3d',r=>/(lực|số|con số).*(hình|3d|mô hình).*(thật|đúng|ở đâu|lấy)/i.test(r)&&/3d|mô hình/i.test(r)&&!/ép thật/i.test(r)],
++    [/\b(ban|may|day) la (ai|gi the|robot|bot|nguoi that|bac si)( vay| the| a)?$|\bhom nay (ngay may|thu may|la ngay)\b|\bai (dang )?tra loi\b/,'khungtracuu',r=>!/m1|máy này/i.test(r)],
++    [/\b(tra loi )?(sai|nham|lac de)( roi| bet| het| y)$|\b(do qua|te qua|chan qua|khong dung y|khong hieu gi|chang hieu)\b/,'gopy',r=>!/tay|chỗ|nhịp|số|ép/i.test(r)],
++    [/./,'epsai',r=>/(đặt tay sai|tay đặt sai|(đặt|ép) (tay )?(sai|nhầm|lệch) (chỗ|vị trí)|sai vị trí).*(sao|thế nào|gì)/i.test(r)&&!/m1|máy|biết|phát hiện/i.test(r)],
++    [/./,'eligibility',r=>/^ai (được|có thể|đủ điều kiện|được phép).*(thi|tham gia)/i.test(r.trim())],
+     [/heimlich|hem ?lich|nghiem phap/,'heimlich'],
+     [/./,(q,raw)=>/(bất tỉnh|ngất|lịm).*(ép bụng|còn ép|ép nữa|ép tiếp)|ép bụng.*(bất tỉnh|ngất)/i.test(raw)&&!/m1|máy|nộm/i.test(raw)?{...byid.hocthat,answer:'Bất tỉnh thì không ép bụng nữa. Đặt nằm ngửa, báo lại 115 rồi ép tim ngay. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng.'}:null],
+     [/./,(q,raw)=>/(ép bụng|ấn bụng).*(khác|bằng|giống|thay).*(ép tim|ấn tim)|(ép tim|ấn tim).*(khác|bằng|giống|thay).*(ép bụng|ấn bụng)/i.test(raw)?{...byid.hocthat,answer:'Hai việc khác nhau. Ép bụng dùng khi người bị hóc còn tỉnh, kéo vào trong và lên trên để đẩy dị vật. Ép tim dùng khi đã bất tỉnh, ấn thẳng xuống giữa ngực.'}:null],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index f73571f..8336e4b 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -214,13 +214,13 @@
+    return next
+  }
+  const topics=[
+-  ['Bắt đầu',['start','lydo','cauhoi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
++  ['Bắt đầu',['start','lydo','cauhoi','phamvi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
+   ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','tenzo','esp32','gpio','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
+   ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+-  ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
++  ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','laplai','aiep','daoduc','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+-  ['Sử dụng',['usbhong','manden','khongmang','matdien','dienthoai','dung3d',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Sử dụng',['usbhong','manden','khongmang','matdien','dienthoai','dung3d','khungtracuu','gopy',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','dungsau','hainguoi','luc3d','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+   ['Cơ khí hỏi',['dayho','ngoaitam','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index d9bd312..472900d 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -70,8 +70,8 @@ window.M1_EXTRA = [
+     next:['calc','x4','x5']
+   },
+   {
+-    id:'coai',q:'Dự án có dùng AI không?',
+-    keys:['có dùng ai không','dùng trí tuệ nhân tạo không'],
++    id:'coai',q:'Dự án có dùng trí tuệ nhân tạo không?',
++    keys:['trí tuệ nhân tạo trong dự án'],
+     answer:'Trong máy thì chưa: cảnh báo do quy tắc phần mềm tạo ra, cây quyết định mới chỉ đo thời gian chạy. Khi viết mã và nội dung web thì có dùng ChatGPT/Codex và Claude.',
+     why:'Học sinh phải tự làm phần nghiên cứu cốt lõi, giải thích được kết quả và khai đúng phần đã dùng AI.',
+     fact:'Phạm vi và mức sử dụng ghi ở Phụ lục VI, có người hướng dẫn xác nhận.',
+@@ -199,6 +199,96 @@ window.M1_EXTRA = [
+     refs:[['Một nhịp ép','?xem=nhip#cau-tao'],['Máy M1','?xem=m1#cau-tao'],['Phòng video','#phong-video']],
+     next:['hardware','learn','dienthoai']
+   },
++  {
++    id:'phamvi',q:'Phạm vi và đối tượng nghiên cứu là gì?',
++    keys:['phạm vi nghiên cứu','đối tượng nghiên cứu','nghiên cứu trên cái gì'],
++    answer:'Dự án nghiên cứu nguyên mẫu M1 gắn trên nộm người lớn. Thứ được đo là lực ép ở hai gối trong từng nhịp. Dự án chưa nghiên cứu trên người.',
++    why:'Số đo dùng để phân tích cơ học, chưa nói được mức lực an toàn hay hiệu quả học tập.',
++    fact:'Phần thử với người học mới là kế hoạch.',
++    source:['Mục 1.2 · IIIa','docs/bao-cao.pdf#page=3'],
++    refs:[['Mục 1.2 · IIIa','docs/bao-cao.pdf#page=3'],['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7']],
++    next:['cauhoi','method','limits']
++  },
++  {
++    id:'laplai',q:'Đo lại nhiều lần có ra cùng một số không?',
++    keys:['lặp lại thí nghiệm','độ lặp lại','đo lại nhiều lần'],
++    answer:'Chưa kiểm tra. 17 nhịp do tay người ép nên mỗi nhịp một khác. Muốn biết máy lặp lại tốt không thì phải đặt cùng một quả cân nhiều lần.',
++    why:'Kế hoạch: đặt cùng tải tại −10, 0 và +10 mm, rồi tháo ra gá lại và đo tiếp.',
++    fact:'Mục tiêu là hệ số biến thiên không quá 2% khi lặp cùng một tải.',
++    source:['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13'],
++    refs:[['Mục 4.2 · IIIa','docs/bao-cao.pdf#page=12'],['Mục 4.4 · IIIa','docs/bao-cao.pdf#page=13']],
++    next:['saiso','sample','tieptheo']
++  },
++  {
++    id:'aiep',q:'Ai ép 17 nhịp?',
++    keys:['người ép 17 nhịp','ai là người ép'],
++    answer:'Báo cáo ghi R01 đến R17 là 17 nhịp liên tiếp trong cùng một lượt thử trên nộm, không ghi tên người ép. Câu này nên hỏi trực tiếp tác giả.',
++    why:'Mười bảy nhịp của một lượt thử chỉ cho thấy máy phân biệt được hai bên, chưa nói được về người tập khác.',
++    fact:'Đo ngày 21/12/2026.',
++    source:['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11'],
++    refs:[['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11'],['17 nhịp','#du-lieu']],
++    next:['sample','m8','laplai']
++  },
++  {
++    id:'daoduc',q:'Thí nghiệm có an toàn và đúng đạo đức nghiên cứu không?',
++    keys:['đạo đức nghiên cứu','thí nghiệm có an toàn không','phiếu đồng thuận'],
++    answer:'Dự án chỉ ép trên nộm, không thử trên người. Máy chạy điện áp thấp 3,3 đến 5 V. Muốn thử với người tập thì phải có ý kiến chuyên môn và phiếu đồng thuận.',
++    why:'Kế hoạch thử với người học chưa triển khai.',
++    fact:'Có khói, mùi khét hoặc nóng bất thường thì dừng ngay.',
++    source:['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7'],
++    refs:[['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7'],['Dấu hiệu nguy hiểm','docs/kiem-tra-loi.html#an-toan']],
++    next:['m19','limits','nguondien']
++  },
++  {
++    id:'dungsau',q:'Vì sao người cứu đứng phía sau?',
++    keys:['đứng sau hay đứng trước','tư thế người cứu','đứng hay quỳ'],
++    answer:'Đứng sau thì vòng được hai tay qua bụng và kéo vào trong, lên trên. Với trẻ trên 1 tuổi thì quỳ xuống phía sau cho vừa tầm.',
++    why:'Nắm tay đặt giữa rốn và mũi ức, tay kia nắm lấy nắm tay đó.',
++    fact:'Trẻ dưới 1 tuổi không ép bụng.',
++    source:['Mayo Clinic, sơ cứu hóc dị vật','https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637'],
++    refs:[['Mayo Clinic, sơ cứu hóc dị vật','https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637'],['StatPearls, Abdominal Thrust Maneuver','https://www.ncbi.nlm.nih.gov/books/NBK531467/'],['Xem 3D · Đặt tay đúng chỗ','?xem=nhip&phan=tay#cau-tao']],
++    next:['datay','trelon','hocthat']
++  },
++  {
++    id:'hainguoi',q:'Có hai người cùng cứu thì chia việc thế nào?',
++    keys:['hai người cùng cứu','có người giúp','chia việc khi cứu'],
++    answer:'Một người vỗ lưng và ép bụng ngay. Người kia gọi 115, báo địa chỉ và đón xe cấp cứu.',
++    why:'Làm song song thì không mất thời gian.',
++    fact:'Người bị hóc còn ho mạnh được thì để họ ho tiếp.',
++    source:['Mayo Clinic, sơ cứu hóc dị vật','https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637'],
++    refs:[['Mayo Clinic, sơ cứu hóc dị vật','https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637'],['Mở thẻ bốn bước','?115=1#tong-quan']],
++    next:['hocthat','motminh','saukhi']
++  },
++  {
++    id:'luc3d',q:'Số lực trong hình 3D có thật không?',
++    keys:['lực trong hình 3d có thật','số trong hình 3d lấy ở đâu'],
++    answer:'Số lực ở bước 8 và 9 lấy từ 17 nhịp đo trên nộm, ví dụ R06 là 41,27 + 39,43 = 80,70 N. Cơ thể và dị vật chuyển động để minh họa, không phải số đo.',
++    why:'Cắm M1 rồi bấm Ép thật trên M1 thì hình chạy theo lực đang ép.',
++    fact:'Phần nào chỉ để minh họa thì trên hình có ghi.',
++    source:['Bước 8, M1 đo nhịp ép đó','?xem=nhip&phan=do#cau-tao'],
++    refs:[['Bước 8, M1 đo nhịp ép đó','?xem=nhip&phan=do#cau-tao'],['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11']],
++    next:['mohinh','epthat','origin']
++  },
++  {
++    id:'khungtracuu',q:'Hỏi về M1 là gì, ai trả lời?',
++    keys:['bạn là ai','đây có phải bác sĩ không','ai đang trả lời'],
++    answer:'Đây là khung tra cứu của dự án TN03. Câu trả lời lấy từ hồ sơ có sẵn trên trang, không phải bác sĩ trả lời và không có thông tin ngoài dự án.',
++    why:'Hỏi về bộ phận máy, nhịp R01 đến R17, sơ cứu hóc dị vật hoặc thể lệ dự thi.',
++    fact:'Gặp người hóc thật thì gọi 115.',
++    source:['Tài liệu dự án','#tai-lieu'],
++    refs:[['Tài liệu dự án','#tai-lieu']],
++    next:['start','hocthat','hardware']
++  },
++  {
++    id:'gopy',q:'Trả lời chưa đúng ý thì làm sao?',
++    keys:['trả lời sai','không đúng ý','chưa hiểu câu hỏi'],
++    answer:'Có thể khung tra cứu hiểu nhầm câu hỏi. Bạn thử hỏi ngắn hơn bằng tên bộ phận, mã nhịp như R03, hoặc chọn một chủ đề bên dưới.',
++    why:'Mỗi câu trả lời có nguồn ở phần Đối chiếu để kiểm tra lại.',
++    fact:'',
++    source:['Tài liệu dự án','#tai-lieu'],
++    refs:[['Tài liệu dự án','#tai-lieu']],
++    next:['start','hardware','result']
++  },
+   {
+     id:'throat',q:'Trong phim 3D, nuốt và hóc khác nhau ở đâu?',
+     keys:['hầu họng','giải phẫu vùng họng','mặt cắt vùng cổ','phim giải phẫu','phim 3d','phim thở nuốt và ho','cơ chế thở nuốt và ho','thở nuốt và ho','đường thở và đường nuốt','khối thức ăn màu tím','viên màu tím','đường đi của thức ăn','ho đẩy dị vật','M1 có phát hiện dị vật không','tắc một phần','tắc hoàn toàn','cửa vào thanh quản','thức ăn đi đâu'],
