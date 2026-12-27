@@ -1,0 +1,80 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 5d41409..cec8a98 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -417,6 +417,27 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+       if(!hoc&&/\bep tim\b/.test(p))return null;
+       return tuoi!==null||thang!==null||hoc||co(/ép bụng|vỗ lưng|cứu/,/\b(ep bung|vo lung|cuu)\b/)?byid.trelon:null;
+     }],
++    // Câu ban giám khảo, bác sĩ và thợ cơ khí hay hỏi mà cách đoán theo từ khóa dễ trả lời lạc đề
++    [/heimlich|hem ?lich|nghiem phap/,'heimlich'],
++    [/./,(q,raw)=>/(bất tỉnh|ngất|lịm).*(ép bụng|còn ép|ép nữa|ép tiếp)|ép bụng.*(bất tỉnh|ngất)/i.test(raw)&&!/m1|máy|nộm/i.test(raw)?{...byid.hocthat,answer:'Bất tỉnh thì không ép bụng nữa. Đặt nằm ngửa, báo lại 115 rồi ép tim ngay. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng.'}:null],
++    [/./,(q,raw)=>/(ép bụng|ấn bụng).*(khác|bằng|giống|thay).*(ép tim|ấn tim)|(ép tim|ấn tim).*(khác|bằng|giống|thay).*(ép bụng|ấn bụng)/i.test(raw)?{...byid.hocthat,answer:'Hai việc khác nhau. Ép bụng dùng khi người bị hóc còn tỉnh, kéo vào trong và lên trên để đẩy dị vật. Ép tim dùng khi đã bất tỉnh, ấn thẳng xuống giữa ngực.'}:null],
++    [/./,'gpgan',r=>/(ép|đè|ấn).*(nhầm|trúng|vào|lên|phải) (gan|lách)|(gan|lách).*(vỡ|rách|dập|tổn thương)/i.test(r)],
++    [/./,'dotre',r=>/(^|\s)trễ(?=[\s?.,!]|$)|độ trễ/i.test(r)],
++    [/./,'vung78',r=>/lệch (tới |đến )?(bao nhiêu|mấy|cỡ nào).*(quá|nhiều|cho phép|chấp nhận|là sai|là xấu)/i.test(r)],
++    [/./,'m8',r=>/lệch sẵn|nghiêng sẵn|thuận tay|tay thuận/i.test(r)],
++    [/./,'c13',r=>/bluetooth|(vì sao|tại sao|sao).*(không dùng|bỏ) (wi-?fi|không dây)/i.test(r)],
++    [/./,'luudau',r=>/(mất|đứt|rút) (kết nối|điện|cáp|mạng).*(dữ liệu|số liệu|số đo).*(mất|còn|sao)|(dữ liệu|số liệu|số đo) có (bị )?mất/i.test(r)],
++    [/./,(q,raw)=>/(web|trang).*(cần|phải có|tốn) (mạng|internet|wi-?fi)/i.test(raw)?{...byid.u13,answer:'Mở trang lần đầu thì cần mạng. Muốn chạy hẳn không cần mạng thì tải bản ZIP về máy có Python 3 rồi mở tại đó.'}:null],
++    [/./,(q,raw)=>/tiếng anh|english/i.test(raw)?{...byid.mohinh,answer:'Chưa. Web viết bằng tiếng Việt. Riêng trang giải phẫu có bảng tên gọi Việt, Latin và Anh.',why:'Bảng này giúp tra tên khi đọc atlas hoặc tài liệu nước ngoài.',refs:[['Tên gọi Việt, Latin và Anh','giai-phau.html#ten-goi']],source:['Tên gọi Việt, Latin và Anh','giai-phau.html#ten-goi']}:null],
++    [/./,'y7',r=>/nộm.*(có|giống).*(phổi|cơ hoành|dạ dày|nội tạng|bên trong)/i.test(r)],
++    [/./,'support',r=>/(em|bạn|học sinh|tác giả).*tự làm|tự làm.*(phần nào|bao nhiêu)|(thầy cô|giáo viên|ai|người lớn).*(giúp|hỗ trợ)|ai (viết|lập trình) (code|mã|chương trình|phần mềm|web)/i.test(r)&&!/115|hóc|m1 giúp/i.test(r)],
++    [/./,(q,raw)=>/(dữ liệu|số liệu|số đo).*(sửa|chỉnh|làm đẹp|bịa|làm giả|bỏ bớt|loại bớt)/i.test(raw)?{...byid.x14,answer:'Web giữ nguyên 17 nhịp như Bảng 6, kể cả R09 có cảnh báo. Muốn kiểm tra thì so từng dòng với Bảng 6 trong báo cáo hoặc tệp CSV.'}:null],
++    [/./,'tieptheo',r=>/(sau này|tương lai|sắp tới|về sau).*(làm gì|phát triển|ra sao|thế nào|hướng)/i.test(r)],
++    [/./,(q,raw)=>/(hai|2) (cảm biến|gối|dầm)( đo| lực)*.*(giống nhau|cùng loại|giống hệt)/i.test(raw)?{...byid.m15,answer:'Hai dầm cùng loại 50 kg. Dù cùng loại, độ nhạy từng chiếc vẫn có thể khác nhau, nên mỗi bên phải hiệu chuẩn riêng bằng quả cân.'}:null],
++    [/./,'u4',r=>/đai.*(sai số|ảnh hưởng|làm lệch|làm sai)/i.test(r)],
++    [/./,'e2',r=>/(vì sao|tại sao|sao).*(không|chưa) đo.*(độ lún|lún bụng|góc)/i.test(r)],
++    [/./,'sosanh',r=>/cảm biến.*(có sẵn|sẵn có).*nộm|nộm.*(có sẵn|sẵn) cảm biến/i.test(r)],
++    [/./,'aidung',r=>/(trẻ em|học sinh|sinh viên|người già).*(dùng|sử dụng) (được|m1|máy)/i.test(r)],
+     [/./,'nuotvat',r=>/nuốt (phải |nhầm |trúng )?.*(xu|pin|nam châm|đồ chơi|viên bi|tăm|đinh|kim)(?=[\s?.,]|$)/i.test(r)&&!/hóc|không (ho|nói|thở)/i.test(r)],
+     [/./,'saukhi',r=>/(dị vật|đồ ăn|miếng .*) (đã )?(ra|bật ra|văng ra) (rồi|xong)|(hết|khỏi) hóc (rồi )?.*(làm|sao|gì)|sau khi (dị vật )?(bật )?ra/i.test(r)&&!/m1|máy|nộm|phim|khám|viện/i.test(r)],
+     [/./,'taptren',r=>/(tập|đeo|gắn|thử)\s.*(lên|trên|với|cho) (người|bạn|em|nhau)(?=[\s?.,]|$)/i.test(r)&&!/đã|chưa|người lớn|nộm/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 4ee5260..309b3fc 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -220,7 +220,7 @@
+   ['Kiểm chứng',['hanche','saiso','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+   ['Sử dụng',[...Array.from({length:14},(_,i)=>'u'+(i+1)),'luudau','manguon'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+   ['Cơ khí hỏi',['dayho','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 0673f35..a98ed20 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -92,7 +92,7 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ /* Xem lần lượt: vệt sáng trên nút cho biết sắp sang bước sau. Toàn màn hình thì chạy vòng các chủ đề */
+ .chuLap{display:none}.kpRong .chuLap{display:inline}.kpRong .chuTour{display:none}.kpRong:has(.kpVeSlide) .chuLap{display:none}.kpRong:has(.kpVeSlide) .chuTour{display:inline}
+ .kpTour .kpNav .main{background-image:linear-gradient(#ffffff38,#ffffff38);background-repeat:no-repeat;background-size:0 100%;animation:kpCho 7.4s linear forwards}@keyframes kpCho{to{background-size:100% 100%}}
+-.kpApp .kpTuChay{display:none;position:absolute;z-index:6;left:50%;top:calc(16px*var(--z,1));transform:translateX(-50%);margin:0;padding:calc(9px*var(--z,1)) calc(16px*var(--z,1));border-radius:99px;background:#0c1c32d9;border:1px solid var(--r);font-weight:500;font-size:calc(14.5px*var(--z,1));line-height:1.3;color:#cfe3f2;pointer-events:none;white-space:nowrap}.kpRong.kpTour .kpTuChay{display:block}
++.kpApp .kpTuChay{display:none;position:absolute;z-index:6;left:50%;top:calc(16px*var(--z,1));transform:translateX(-50%);margin:0;padding:calc(9px*var(--z,1)) calc(16px*var(--z,1));border-radius:99px;background:#0c1c32d9;border:1px solid var(--r);font-weight:500;font-size:calc(14.5px*var(--z,1));line-height:1.3;color:#cfe3f2;pointer-events:none;white-space:nowrap}.kpRong.kpTour .kpTuChay{display:block}.kpRong.kpTour .coBieu .kpTuChay{display:none}
+ @media(prefers-reduced-motion:reduce){.kpTour .kpNav .main{animation:none}}
+ /* Cửa sổ thấp (máy tính xách tay, phóng màn hình 125–150%): cả khung 3D và nút Tiếp theo nằm gọn trong một màn hình */
+ @media(min-width:861px) and (max-height:660px){.kpHead{margin-bottom:12px}.kpBody{height:clamp(400px,100dvh - 160px,690px)}.kpCard{padding:16px 20px}.kpNav{margin-inline:-20px;padding:14px 20px 16px;bottom:-16px}.kpTop,.kpAngle{top:12px}.kpMode,.kpChuoi{bottom:12px}}
+@@ -146,3 +146,9 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ [data-vat=nhip]:not(.kpRong) .kpCard .kpSo,[data-vat=nguoi]:not(.kpRong) .kpCard .kpSo{font-size:30px}
+ [data-vat=nhip]:not(.kpRong) .kpCard .kpSai,[data-vat=nguoi]:not(.kpRong) .kpCard .kpSai{font-size:23px}
+ }
++/* Hình chờ đặt đúng cỡ và đúng chỗ của vật thể 3D, để lúc tải xong hình nét dần lên chứ không nhảy cỡ */
++.kpApp:not(.kpTinh) .kpLoad{align-content:end;gap:12px;padding-bottom:calc(78px*var(--z,1));overflow:hidden}
++.kpApp:not(.kpTinh) .kpLoad img{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:auto;height:80%;max-width:none;max-height:none;z-index:-1}
++.kpApp:not(.kpTinh) .kpLoad img[src*="/sai-"]{width:100%;height:auto;top:51%}
++.kpApp:not(.kpTinh) .kpLoad img[src*="/m1-"]{width:100%;height:86%}
++.kpApp:not(.kpTinh) .kpLoad img[src*="/day-"]{width:100%;height:112%}
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 7d27ff6..b7c878e 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -915,6 +915,7 @@ window.M1_EXTRA.push(...[
+  {"id": "khongep", "q": "Khi nào thì không ép bụng?", "keys": ["khi nào không ép bụng", "còn ho được", "lúc nào không nên ép"], "answer": "Còn ho, nói hoặc thở được thì chưa ép, bảo họ ho tiếp. Trẻ dưới 1 tuổi thì vỗ lưng và ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực. Đã bất tỉnh thì ép tim.", "why": "Không ho, không nói được thì gọi 115 ngay. Người đã được ép bụng nên đi khám.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "y6", "y5"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "saukhi", "q": "Dị vật ra rồi thì làm gì tiếp?", "keys": ["dị vật ra rồi", "hết hóc rồi", "sau khi hết hóc"], "answer": "Cho người đó ngồi nghỉ, xem đã thở và nói bình thường chưa. Đã được ép bụng thì nên đi khám. Còn ho kéo dài, khó nuốt hoặc thấy vướng ở họng thì phải đi khám ngay.", "why": "Ép bụng có thể làm tổn thương bên trong mà lúc đầu chưa thấy rõ.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["y5", "hocthat", "khongep"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "taptren", "q": "Tập ép bụng lên bạn hay đeo M1 lên người được không?", "keys": ["tập ép lên bạn", "đeo m1 lên người", "thử ép trên người"], "answer": "Không. Ép thật lên người khỏe có thể làm tổn thương nội tạng. Chỉ ép thật trên nộm, và M1 chỉ gắn lên nộm.", "why": "Với bạn cùng tập, chỉ luyện cách đứng, chỗ đặt tay và gọi 115, không ép.", "refs": [["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"], ["Tổng quan 37 ca biến chứng, 2022", "https://doi.org/10.5847/wjem.j.1920-8642.2022.038"]], "next": ["y5", "nomnao", "limits"], "source": ["Lý do chọn đề tài · BC-TN03", "docs/bc-tn03.pdf#page=3"]},
++ {"id": "heimlich", "q": "Nghiệm pháp Heimlich là gì?", "keys": ["heimlich", "nghiệm pháp", "henry heimlich"], "answer": "Là cách ép bụng, gọi theo tên bác sĩ Henry Heimlich người Mỹ, công bố năm 1974. Hướng dẫn hiện nay gọi thẳng là ép bụng và dạy xen kẽ với vỗ lưng.", "why": "M1 chỉ đo phần ép bụng khi tập trên nộm, không đo phần vỗ lưng.", "refs": [["PBS NewsHour, lịch sử nghiệm pháp", "https://www.pbs.org/newshour/health/dr-heimlich-got-maneuver"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["huongdan", "coche", "hocthat"], "source": ["PBS NewsHour, lịch sử nghiệm pháp", "https://www.pbs.org/newshour/health/dr-heimlich-got-maneuver"]},
+  {"id": "khacnguyen", "q": "Đuối nước, hen hay dị ứng khó thở có ép bụng không?", "keys": ["đuối nước", "chết đuối", "hen suyễn"], "answer": "Không. Ép bụng chỉ để đẩy dị vật đang bịt đường thở. Đuối nước, hen, dị ứng khó thở hay đau ngực thì gọi 115 ngay. Không còn thở thì hồi sinh tim phổi. Người đuối nước cần thổi ngạt sớm.", "why": "Ép bụng không đưa được nước ra khỏi phổi người đuối nước mà còn làm chậm việc thổi ngạt.", "refs": [["Wilderness Medical Society, 2024", "https://wms.imiscloud.com/magazine/1503/2024-Drowning-Summary/default.aspx"], ["Hội Chữ thập đỏ Mỹ, hội đồng khoa học", "https://www.redcross.org/content/dam/redcross/Health-Safety-Services/scientific-advisory-council/Scientific%20Advisory%20Council%20ADVISORY%20-%20Drowning%20and%20Abdominal%20Thrusts.pdf"]], "next": ["hocthat", "khongep", "trelon"], "source": ["Wilderness Medical Society, 2024", "https://wms.imiscloud.com/magazine/1503/2024-Drowning-Summary/default.aspx"]},
+  {"id": "nuotvat", "q": "Nuốt phải đồng xu, pin cúc áo mà vẫn thở được thì sao?", "keys": ["nuốt đồng xu", "nuốt pin", "nuốt nam châm"], "answer": "Còn thở, nói và ho được thì không ép bụng. Đưa đi bệnh viện khám, không gây nôn. Pin cúc áo hoặc nam châm thì đi cấp cứu ngay, đừng chờ có triệu chứng.", "why": "Pin và nam châm có thể gây hại nặng bên trong dù lúc đầu chưa thấy gì. Nếu không ho, không nói, không thở được thì xử trí như người bị hóc.", "refs": [["Healthdirect Australia", "https://www.healthdirect.gov.au/swallowed-object-treatments"], ["Bệnh viện Great Ormond Street, NHS", "https://www.gosh.nhs.uk/conditions-and-treatments/conditions-we-treat/button-batteries-using-them-safely/"]], "next": ["hocthat", "trelon", "xuongca"], "source": ["Healthdirect Australia", "https://www.healthdirect.gov.au/swallowed-object-treatments"]},
+  {"id": "haigi", "q": "Vì sao cần biết lực lệch trái hay phải?", "keys": ["ép lệch có hại gì", "lệch có nguy hiểm không", "cần biết bên lệch"], "answer": "Lực dồn về một bên thì tay dễ đè lên bờ sườn, gan hoặc lách, và phần đẩy lên phổi yếu đi. Nhìn số hai bên, người tập biết cần đưa nắm tay về giữa bụng.", "why": "Đây là lý do về cơ học và giải phẫu. Hồ sơ chưa có nghiên cứu cho biết lệch bao nhiêu milimét thì có hại.", "refs": [["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"], ["Kết quả 17 nhịp", "#du-lieu"]], "next": ["vung78", "lechben", "y5"], "source": ["Xem 3D · Lệch một bên", "?xem=sai&phan=lech#cau-tao"]},
