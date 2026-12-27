@@ -1,0 +1,173 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 79084de..334b99c 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -392,6 +392,10 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'batdau',r=>/(bắt đầu|xem)( (từ|ở))? (đâu|phần nào trước|chỗ nào trước)/i.test(r)&&/chưa biết|người mới|mới (vào|xem)|đầu tiên|trước/i.test(r)],
+     [/./,'raplai',r=>/(ráp|lắp)( lại)?( các)?( bộ phận)?( phần)?( cái)? ?(máy|m1|vào nhau|lại|từng phần)?.*(thế nào|ra sao|sao|thứ tự|cách|theo)|(cách|thứ tự) (ráp|lắp)/i.test(r)&&!/nộm|bụng|web|phim|mất bao|bao lâu|pin|ai (lắp|ráp)|đai/i.test(r)],
+     [/./,'tusua',r=>/tự sửa|sửa (được )?(máy|m1)|(máy|m1).*(hỏng|lỗi).*(ai|sao|tự) .*sửa/i.test(r)&&!/web|trang|số liệu|báo cáo/i.test(r)],
++    [/\b3d\b.*\b((bi |mau )?den( thui| xi)?$|bi (den|tat|loi|mat|trong)|(khong|chua|ko) (hien|len|thay|chay|mo|bat|ve))\b|\b(khong|chua|ko) (hien|thay|mo|bat|chay|len|co|ve)( duoc)?( hinh| mo hinh)? 3d\b|\bmay (cu|yeu)\b.*\b(web|trang|3d)\b/,'khong3d',r=>!/xoay|quay|đơ|dây|giắc|cảm biến|số đo|in 3d/i.test(r)],
++    [/\b(luu|cai|them|ghim)\b.*\b(man hinh (chinh|dien thoai|iphone)|mh chinh|dien thoai|iphone|android)\b|\b(dien thoai|iphone|android)\b.*\b(cai|luu)( duoc| the nao| khong)\b/,'luumay',r=>!/số|nhịp|excel|csv|ảnh|video|phim|ghép|dữ liệu/i.test(r)],
++    [/\b(mang|dem) di thi\b|\bban (di|du) thi\b|\b(tep|file|ban|thu muc) (khong ten|di thi)\b/,'dithi',r=>!/thể lệ|hồ sơ|nộp|hạn|cần (gì|những|mang)|những gì|món|chuẩn bị|bằng gì|đi thi gì/i.test(r)],
++    [/\bmang (gi )?di thi( bang)? gi\b|\bmang gi di thi\b/,'mangdi'],
+     [/./,'trinhngan',r=>/(trình bày|thuyết trình|trình chiếu).*(ngắn|6 bước|sáu bước|5 bước|năm bước)/i.test(r)],
+     [/./,'bsduyet',r=>/(bác sĩ|giảng viên|y khoa|chuyên môn|ai).*(duyệt|kiểm tra|thẩm định|xem lại).*(nội dung|sơ cứu|y khoa|chưa)|(sơ cứu|y khoa).*(ai|đã).*(duyệt|kiểm tra)/i.test(r)&&!/máy|số đo|kết quả|số liệu|độc lập/i.test(r)],
+     [/./,'capcuu',r=>/(dùng|mang|gắn|đeo|cần)\s.*(máy|m1)|(máy|m1|trang|web).*(dùng|cứu)/i.test(r)&&/cấp cứu|cứu người|người (bị )?hóc thật|hóc thật|ca thật/i.test(r)&&!/vì sao|bao nhiêu|đo gì|tập/i.test(r)],
+@@ -417,7 +421,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(mat|cup) dien\b|\bhet pin\b/,'matdien',r=>!/dây|giắc|chân|gpio|hx711|cảm biến|màn hình/i.test(r)],
+     [/\b(may|m1|thiet bi|bo mach)\b.*\b(nguon (dien )?(gi|nao|may)|dien (gi|nao|may von))\b/,'nguondien',r=>!/số liệu|dữ liệu|thông tin|tài liệu|ảnh|video/i.test(r)],
+     [/\b(khong|chua) (the )?(ket noi|mo|nhan|tim thay|thay|noi|vao)( duoc)?( voi)? (cong |cap )?(usb|com|cong)\b|\b(usb|cong com|cong usb)\b.*\b(khong|chua) (ket noi|nhan|hien|thay|len|noi|mo)( duoc)?\b/,'usbhong'],
+-    [/./,'dienthoai',r=>/(chạy|xem|mở|dùng|vào|coi|hỗ trợ|hiện|chay|mo|dung|vao|ho tro).*(iphone|ipad|android|điện thoại|dien thoai|máy tính bảng|may tinh bang)/i.test(r)&&/(không|khong|ko|chưa|được|duoc)/i.test(r)&&!/ghép|ghep|mã mời|kết nối điện thoại|số đo|lực|phim|video nào/i.test(r)],
++    [/./,'dienthoai',r=>(/(iphone|ipad|android|điện thoại|máy tính bảng).*(chạy|xem|mở|dùng|vào)( được)?( không| ko| chưa)/i.test(r)||/(chạy|xem|mở|dùng|vào|coi|hỗ trợ|hiện|chay|mo|dung|vao|ho tro).*(iphone|ipad|android|điện thoại|dien thoai|máy tính bảng|may tinh bang)/i.test(r))&&/(không|khong|ko|chưa|được|duoc)/i.test(r)&&!/ghép|ghep|mã mời|kết nối điện thoại|số đo|lực|phim|video nào/i.test(r)],
+     [/\b(thi truong|hang (khac|ngoai|nuoc ngoai)|san pham (khac|ban san|co san)|may (khac|ban san|co san)|ngoai cho)\b.*\b(hon|khac|so|moi|tot)\b|\b(hon|khac|so voi)\b.*\b(thi truong|hang (khac|ngoai|nuoc ngoai)|san pham (khac|ban san|co san)|may (ban san|co san))\b/,'sosanh'],
+     // Khó thở vì nguyên nhân khác thì không ép bụng, kể cả trẻ em.
+     [/./,'khacnguyen',r=>(/đuối nước|chết đuối|sặc nước.*(bơi|hồ|biển|sông|suối|ao)|(xốc|dốc) nước|hen (suyễn|phế quản)|cơn hen|dị ứng|phản vệ|đau tim|nhồi máu|đột quỵ|co giật|động kinh|ngộ độc|ngạt (khói|khí)/i.test(r)||/\b(duoi nuoc|chet duoi|hen suyen|di ung|dau tim|dot quy|co giat|ngo doc)\b/i.test(r))&&!/m1|máy|nộm/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 9ae4efa..5ad96b3 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -219,7 +219,7 @@
+   ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','doikg','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+   ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','banhc','laplai','aiep','daoduc','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+-  ['Sử dụng',['luyen5','usbhong','manden','khongmang','matdien','dienthoai','dung3d','khungtracuu','gopy',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
++  ['Sử dụng',['luyen5','usbhong','manden','khongmang','matdien','dienthoai','luumay','dithi','dung3d','khong3d','khungtracuu','gopy',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
+   ['Bác sĩ hỏi',['hocthat','moitim','dungsau','hainguoi','luc3d','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+   ['Cơ khí hỏi',['dayho','motben','nongmay','ngoaitam','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+diff --git a/tn03/assets/bat-dau.css b/tn03/assets/bat-dau.css
+index 8c39ba2..82bb145 100644
+--- a/tn03/assets/bat-dau.css
++++ b/tn03/assets/bat-dau.css
+@@ -95,3 +95,9 @@
+ /* không bật được 3D: hình chụp của đúng màn */
+ .bdTai.tinh{transition:none;background-size:auto 88%,auto}.bdTai.tinh.rieng{background:var(--rieng) center/contain no-repeat,radial-gradient(circle at 55% 42%,#23455f,#0b1d30 74%)}.bdTai.tinh span{font-size:13px;font-weight:500;padding:4px 10px;background:#0b1d30b0}#bd:not(:has(.bdGap)) .bdTai.tinh span{display:none}.bdTrinh .bdTai.tinh{background-position:88% center,center;background-size:auto 80%,auto}@media(orientation:portrait){.bdTrinh .bdTai.tinh{background-position:center,center;background-size:auto 92%,auto}}.bdTrinh .bdTai.tinh.rieng{background-position:right center,center;background-size:cover,auto}.bdTrinh .bdTai.tinh span{display:none}
+ .bdTai.tinh~.bdChu .bdDoi>div{opacity:1}
++/* lời nói gợi ý để tập trình bày: phím N, hoặc nút trên máy cảm ứng */
++.bdPhim .noi{display:none;place-items:center}.bdPhim .noi svg{width:23px;height:23px}.bdPhim .noi[aria-pressed=true]{background:#7fe9d2;border-color:#7fe9d2;color:#081526}@media(pointer:coarse){.bdPhim .noi{display:inline-grid}}
++.bdLoi{position:absolute;z-index:8;left:5vw;right:2.2vw;bottom:calc(2.6vh + 62px);display:grid;grid-template-columns:auto 1fr;gap:0 1.6em;align-items:center;padding:.85em 1.2em;border:1px solid #ffffff2e;border-radius:18px;background:#0b1c2ef5;color:#fff;font-size:clamp(17px,1.4vw,28px);line-height:1.45}.bdLoi[hidden]{display:none}.bdLoi b{font-size:1.7em;line-height:1.15;font-variant-numeric:tabular-nums;color:#7fe9d2}.bdLoi b.tre{color:#ffb27a}.bdLoi b small{display:block;margin-top:.2em;font-size:.5em;font-weight:500;color:#a9c0d3;white-space:nowrap}
++@media(max-width:900px) and (orientation:portrait){.bdLoi{left:10px;right:10px;top:10px;bottom:auto;grid-template-columns:1fr;gap:4px;padding:11px 14px;font-size:15.5px;line-height:1.42}.bdLoi b{display:flex;align-items:baseline;gap:10px;font-size:20px}.bdLoi b small{margin:0;font-size:13px}}
++@media(max-width:960px) and (max-height:480px) and (orientation:landscape){.bdLoi{left:10px;right:10px;top:8px;bottom:auto;padding:8px 13px;font-size:14.5px;line-height:1.36}.bdLoi b{font-size:21px}.bdLoi b small{font-size:12px}}
++@media(max-width:600px) and (orientation:portrait){.bdPhim [data-to]{display:none}.bdPhim .thu{white-space:nowrap}}
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index 8708984..636a696 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -26,7 +26,7 @@
+  const HO=ve('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'),CAM=ve('<circle cx="12" cy="12" r="9.5"/><path d="M5.3 5.3l13.4 13.4"/>'),TICK=ve('<path d="M20 6.5L9.5 17.5 4 12"/>'),TIM=ve('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/>');
+  // đòn cân: chỗ hợp lực nằm về bên nào
+  const can=(ten,F,e)=>{const x=170+e*8.6,r=e>0;return `<div><b>${ten}<i>${N2(F)} N</i></b><svg viewBox="0 0 340 158" role="img" aria-label="${ten}, tổng lực ${N2(F)} N, lệch ${r?'phải':'trái'} ${N2(Math.abs(e))} mm"><path d="M170 34V128" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="5 6"/><rect x="34" y="78" width="272" height="12" rx="5" fill="#dcecf7"/><path d="M58 94l13 22h-26z" fill="#5c9dff"/><path d="M282 94l13 22h-26z" fill="#35c795"/><path d="M${x} 20V60" stroke="#ff8a3c" stroke-width="8" stroke-linecap="round"/><path d="M${x} 76l-14-20h28z" fill="#ff8a3c"/><text x="170" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="${r?'#6fe3bb':'#9dc1ff'}">lệch ${r?'phải':'trái'} ${N2(Math.abs(e))} mm</text></svg></div>`;};
+- goc.innerHTML='<div class="bdHinh"><div class="kpApp"><div class="s3 kpStage bdSan"></div></div><div class="bdNhan" hidden></div><p class="bdMau" hidden><span><i></i>Khí hít vào</span><span><i class="d"></i>Phổi không nhận được khí nếu bịt kín</span></p><div class="bdVo" hidden></div><div class="bdTai" data-v="nhip"><span>Đang tải hình 3D</span></div>'+(TRINH||THU?'':'<a class="bdGoi" href="tel:115">Gọi 115</a>')+(TRINH?'<div class="bdChu"></div><div class="bdCham"></div><div class="bdPhim"><button type="button" class="thu" data-thu>Thử tình huống</button><button type="button" data-lui aria-label="Bước trước">←</button><button type="button" data-toi aria-label="Bước sau">→</button><button type="button" data-to aria-label="Toàn màn hình" title="Toàn màn hình (F)">⛶</button></div>':'')+'</div>'+(TRINH?'':(THU?'<a class="bdVe" href="trinh-bay.html#'+THU+'">← <span>Về bài </span>trình bày</a>':'')+'<section class="bdThe"><nav class="bdBuoc" aria-label="Các màn"></nav><div class="bdThan"></div><div class="bdDi"><button type="button" class="tBtn" data-lui>Quay lại</button><button type="button" class="tBtn main" data-toi>Tiếp theo</button></div></section>');
++ goc.innerHTML='<div class="bdHinh"><div class="kpApp"><div class="s3 kpStage bdSan"></div></div><div class="bdNhan" hidden></div><p class="bdMau" hidden><span><i></i>Khí hít vào</span><span><i class="d"></i>Phổi không nhận được khí nếu bịt kín</span></p><div class="bdVo" hidden></div><div class="bdTai" data-v="nhip"><span>Đang tải hình 3D</span></div>'+(TRINH||THU?'':'<a class="bdGoi" href="tel:115">Gọi 115</a>')+(TRINH?'<div class="bdChu"></div><div class="bdCham"></div><div class="bdPhim"><button type="button" class="thu" data-thu>Thử tình huống</button><button type="button" class="noi" data-noi aria-pressed="false" aria-label="Lời nói gợi ý" title="Lời nói gợi ý (N)">'+ve('<path d="M21 12a8 8 0 0 1-11.6 7.100L4 20.500l1.400-4.800A8 8 0 1 1 21 12Z"/><path d="M8.500 10.500h7M8.500 14h4.500"/>')+'</button><button type="button" data-lui aria-label="Bước trước">←</button><button type="button" data-toi aria-label="Bước sau">→</button><button type="button" data-to aria-label="Toàn màn hình" title="Toàn màn hình (F)">⛶</button></div>':'')+'</div>'+(TRINH?'':(THU?'<a class="bdVe" href="trinh-bay.html#'+THU+'">← <span>Về bài </span>trình bày</a>':'')+'<section class="bdThe"><nav class="bdBuoc" aria-label="Các màn"></nav><div class="bdThan"></div><div class="bdDi"><button type="button" class="tBtn" data-lui>Quay lại</button><button type="button" class="tBtn main" data-toi>Tiếp theo</button></div></section>');
+  if(THU){document.body.classList.add('bdThu');document.title='Thử tình huống';}
+  const gon=s=>THU?s.replace(/<a (?:class="tBtn" )?href="(?:https?:|\.\/)[^>]*>([\s\S]*?)<\/a>/g,(m,x)=>/class="tBtn"/.test(m)?'':x):s;
+  const mau=$('.bdMau'),san=$('.bdSan'),nhan=$('.bdNhan'),dau=$('.bdVo'),tai=$('.bdTai');
+@@ -109,11 +109,21 @@
+    {h:'Máy lỗi, trang chỉ<br><em>chỗ cần xem</em>',p:'Dây đo lực bên phải hở<br>ở giắc 2, chân 3.',them:'<p class="bdTt">Đang hở</p>',c:{v:'day',k:'dt2',ho:true,chay:true,dx:.24,may:g=>({dist:g.dist*1.12}),xong(){this.g={...E.S.goal};},moi(t){if(!this.g||t<(E.bad?8:5))return;const x=!E.bad;E.setBad(x);E.S.go(this.g,true);const o=$('.bdTt');if(o){o.textContent=x?'Đang hở':'Cắm lại, tín hiệu chạy tiếp';o.classList.toggle('tot',!x);}return true;}}},
+    {h:'Giới hạn và<br><em>việc làm tiếp</em>',ds:['Số đo chưa hiệu chuẩn, đang dùng để so sánh.','Mới đo 17 nhịp, chỉ trên nộm.','Làm tiếp: hiệu chuẩn bằng quả cân, sửa cảm biến góc, thử với nhiều người.'],c:{v:'m1',chay:true,dx:.225,may:g=>({dist:g.dist*1.14})}}];
+   B.forEach((b,k)=>{b.c.a='t'+(k+1);});
++  // lời nói gợi ý để tập, giống trang Vận hành. Mặc định ẩn, bấm N để hiện. [mốc giây, lời]
++  const NOI=[[0,'Dị vật bịt đường thở, khí không qua được. Bịt kín thì chỉ vài phút là nguy hiểm.'],
++   [20,'Kẹt ở thanh quản thì mất tiếng, ở khí quản thì ho sặc, ở phế quản thì khò khè một bên. Phần phổi đỏ là chỗ không nhận được khí nếu bịt kín. Người sơ cứu không cần đoán. Không ho, không nói được thì gọi 115, vỗ lưng 5 cái, ép bụng 5 cái.'],
++   [50,'Ép yếu thì dị vật còn kẹt. Ép quá mạnh hoặc sai chỗ thì dễ bị thương. Nhìn bằng mắt rất khó biết.'],
++   [70,'M1 gắn lên bụng nộm, đo riêng bên trái và bên phải. Hai nhịp này mạnh gần bằng nhau, 64,62 và 69,56 niutơn, nhưng một nhịp lệch phải, một nhịp lệch trái.'],
++   [100,'Dây bên phải hở thì trang chỉ đúng giắc, đúng chân cần cắm lại. Đây là quét lỗi theo quy tắc, không phải AI.'],
++   [125,'Số đo chưa hiệu chuẩn nên em chỉ dùng để so sánh. Em mới đo 17 nhịp trên nộm. Tiếp theo em hiệu chuẩn bằng quả cân, sửa cảm biến góc và thử với nhiều người.']],PH=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
++  const loiO=document.createElement('div');loiO.className='bdLoi';loiO.hidden=true;$('.bdHinh').append(loiO);let nhipNoi=0,tuNoi=0;
++  const veNoi=()=>{const s=(performance.now()-tuNoi)/1000,het=i<5?NOI[i+1][0]:150;loiO.innerHTML='<b class="'+(s>het+4?'tre':'')+'">'+PH(s)+'<small>nên xong ở '+PH(het)+'</small></b><p>'+NOI[i][1]+'</p>';};
++  const noi=()=>{loiO.hidden=!loiO.hidden;clearInterval(nhipNoi);$('[data-noi]')?.setAttribute('aria-pressed',!loiO.hidden);if(!loiO.hidden){tuNoi=performance.now()-NOI[i][0]*1000;veNoi();nhipNoi=setInterval(()=>{const b=loiO.querySelector('b'),s=(performance.now()-tuNoi)/1000,het=i<5?NOI[i+1][0]:150;b.firstChild.textContent=PH(s);b.className=s>het+4?'tre':'';},500);}};
+   let i=Math.min(B.length-1,Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1));const chu=$('.bdChu'),hinh=$('.bdHinh');$('.bdCham').innerHTML=B.map(()=>'<i></i>').join('');
+-  function mo(n){i=Math.min(B.length-1,Math.max(0,n));const b=B[i];hinh.classList.toggle('rong',!!b.rong);chu.innerHTML='<h1>'+b.h+'</h1>'+(b.p?'<p>'+b.p+'</p>':'')+(b.ds?'<ul>'+b.ds.map(x=>'<li><span>'+x+'</span></li>').join('')+'</ul>':'')+(b.them||'');[...$('.bdCham').children].forEach((e,k)=>e.classList.toggle('co',k<=i));try{history.replaceState(null,'','#'+(i+1));}catch{}canh(b.c);}
++  function mo(n){i=Math.min(B.length-1,Math.max(0,n));const b=B[i];hinh.classList.toggle('rong',!!b.rong);chu.innerHTML='<h1>'+b.h+'</h1>'+(b.p?'<p>'+b.p+'</p>':'')+(b.ds?'<ul>'+b.ds.map(x=>'<li><span>'+x+'</span></li>').join('')+'</ul>':'')+(b.them||'');[...$('.bdCham').children].forEach((e,k)=>e.classList.toggle('co',k<=i));try{history.replaceState(null,'','#'+(i+1));}catch{}if(!loiO.hidden)veNoi();canh(b.c);}
+   const to=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+-  goc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('thu' in b.dataset){location.href='bat-dau.html?thu='+(i+1)+'#hoc-1';return;}if('lui' in b.dataset)mo(i-1);else if('toi' in b.dataset)mo(i+1);else to();b.blur();});
+-  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();mo(i+1);}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();mo(i-1);}else if(e.key==='Home')mo(0);else if(e.key==='End')mo(B.length-1);else if(e.key==='f'||e.key==='F')to();else if(e.key==='t'||e.key==='T')location.href='bat-dau.html?thu='+(i+1)+'#hoc-1';});
++  goc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('thu' in b.dataset){location.href='bat-dau.html?thu='+(i+1)+'#hoc-1';return;}if('noi' in b.dataset)noi();else if('lui' in b.dataset)mo(i-1);else if('toi' in b.dataset)mo(i+1);else to();b.blur();});
++  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();mo(i+1);}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();mo(i-1);}else if(e.key==='Home')mo(0);else if(e.key==='End')mo(B.length-1);else if(e.key==='f'||e.key==='F')to();else if(e.key==='n'||e.key==='N')noi();else if(e.key==='t'||e.key==='T')location.href='bat-dau.html?thu='+(i+1)+'#hoc-1';});
+   addEventListener('hashchange',()=>{const n=(parseInt(location.hash.slice(1),10)||1)-1;if(n!==i)mo(n);});
+   mo(i);window.BD={mo,so:B.length,get i(){return i;}};
+   // tải sẵn mọi hình ngay từ đầu để mất mạng giữa chừng vẫn chạy
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index d3cc549..3859b60 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -106,13 +106,16 @@
+    chu(o.querySelector('span'),ep?'Đang ép':giu?'Nhịp vừa rồi':'Chưa ép');chu(tong,N1(q.total,im));[...o.querySelectorAll('i')].forEach((e,k)=>{const v=k?q.f2:q.f1;e.style.setProperty('--w',Math.max(0,v/R*100)+'%');chu(ben[k],N1(v,im));});
+    const e=!r.mono&&(ep||giu)&&q.f1>=0&&q.f2>=0&&q.f1+q.f2>=1?13*(q.f2-q.f1)/(q.f1+q.f2):null,t=e===null?'':chuLech(e);chu(o.querySelector('small'),t?t[0].toUpperCase()+t.slice(1):ep||giu?'':'Ép thử một nhịp trên nộm');}
+   setInterval(()=>{if(busy||document.hidden||!laDo()||!E.vat)return;const q=that();if(q.k!==thatKey)draw();if(q.k==='chay')soThat(q.r);},90);
++  // không có 3D: hình chụp của đúng phần đang chọn, dùng chung với trang Bắt đầu từ đây. Không có hình riêng thì giữ hình chung
++  const CHUP={nhip:{tho:'tho',hoc:'hoc',ep:'ep',bat:'bat',do:'do'},sai:{yeu:'sai1',lech:'sai2',manh:'sai3',huong:'sai4',cho:'sai5',vo:'sai6'},m1:{hop:'hop',man:'man',dam:'on',cap:'hai',usb:'yeu'},day:{dt1:'trai',dt2:'phai',sda:'goc',tvcc:'toi'}};
++  function hinhChup(p){const im=load.querySelector('img'),m=p&&CHUP[name]?.[p.id],f=m?'media/bat-dau/'+m+(/^(day-|m1-cap)/.test(name+'-'+p.id)&&!E.bad?'-dung':'')+'.webp':'';im.dataset.f=f;if(!f){im.src=pic(name,'lon');return;}const t=new Image();t.onload=()=>{if(im.dataset.f===f){im.src=f;host.classList.remove('kpNua');}};t.onerror=()=>{if(im.dataset.f===f)im.src=pic(name,'lon');};t.src=f;}
+   function draw(){
+    if(thu){card.innerHTML=chamThu();modes();return;}
+    const w=laDo()?that():null;nutGiu.hidden=!w||!!w.k||!!E.tinh;if(w){thatKey=w.k;if(w.k&&E.bad)E.setBad(false);}
+    const d=D[name],p=d.phan[sel],n=d.phan.length,g=p&&p.day?window.M1_DAY.nhom.find(q=>q[0]===p.day.g):null,tay=d.kieu==='buoc'||d.kieu==='sai',hai=p&&!(w&&w.k)&&(p.doi?p.doi.ten:p.loi?[g?'Cắm đúng':'Bình thường',p.loi[0]]:null);
+    if(!p)card.innerHTML=`<p class="kpCau">${esc(d.cau)}</p>${list(d).replace('<!--go-->',()=>d.nguon?`<details class="kpNguon"><summary>Nguồn</summary>${d.nguon.map(s=>'<p>'+s+'</p>').join('')}</details>`:'')}`;
+    else card.innerHTML=`<div class="kpWhere"><button type="button" data-all>${svg('het')}Tất cả</button><b>${g?esc(g[1]):tay?'':sel+1+' / '+n}</b>${!g&&giong()?`<button type="button" class="kpLoa" data-loa aria-pressed="${loa}">${svg('loa')}Nghe</button>`:''}</div>${g?'':tay?`<div class="kpRay" style="--n:${n}" role="group" aria-label="Các bước">${d.phan.map((q,i)=>`<button type="button" data-i="${i}" title="${esc(q.ten)}" aria-label="Bước ${i+1}: ${esc(q.ten)}"${i===sel?' aria-current="step"':''}>${i+1}</button>`).join('')}</div>`:`<div class="kpBar"><i style="width:${(sel+1)/n*100}%"></i></div>`}`+(w&&w.k?`<h2>${esc(p.ten)}</h2>`:one(d,p))+(hai?`<div class="kpBad" role="group" aria-label="Đổi tình huống"><button type="button" data-b="0" aria-pressed="${!E.bad}">${esc(hai[0])}</button><button type="button"${p.doi?'':' class="err"'} data-b="1" aria-pressed="${E.bad}">${esc(hai[1])}</button></div>`:'')+(w?theThat(w):'')+(p.anh&&(!g||E.bad)?`${p.day&&p.day.duoi?'<p class="kpCach">Đếm chân từ chấm trắng trên giắc.</p>':''}<button type="button" class="kpAnh" aria-label="Phóng to ảnh thật"><img src="assets/photos/${p.anh}" alt="Ảnh thật: ${esc(p.ten)}" loading="lazy" width="640" height="360"></button>`:'')+(p.nguon?`<details class="kpNguon"><summary>${g?'Lưu ý':'Nguồn'}</summary>${[p.nguon].flat().map(s=>'<p>'+s+'</p>').join('')}</details>`:'')+`<div class="kpNav"><button type="button" data-go="-1" aria-label="Phần trước">${svg('trai')}</button><button type="button" class="main" data-go="1">Tiếp theo${svg('phai')}</button></div>`;
+-   bieu(p&&p.bang);haiCot();if(E.tinh){host.classList.toggle('kpNua',d.kieu==='sai'&&sel>0);cot.forEach((c,i)=>soMay(i,...c.q.f));}card.scrollTop=0;modes();onState&&onState({vat:name,phan:p?p.id:'',ten:p?p.ten:d.ten});
++   bieu(p&&p.bang);haiCot();if(E.tinh){host.classList.toggle('kpNua',d.kieu==='sai'&&sel>0);hinhChup(p);cot.forEach((c,i)=>soMay(i,...c.q.f));}card.scrollTop=0;modes();onState&&onState({vat:name,phan:p?p.id:'',ten:p?p.ten:d.ten});
+   }
+   // máy tự dò: chọn ngẫu nhiên một sợi hở, dò từng sợi rồi mở đúng thẻ của sợi đó
+   function dodo(b){if(!E.vat.scan)return;b.disabled=true;b.textContent='Đang dò từng sợi';nhom='';E.focus(null);play(true);const ok=['sda','scl','dt1','sck1','dt2','sck2'],id=ok[Math.floor(Math.random()*ok.length)];E.vat.scan(id,()=>{if(sel<0&&name==='day')hong(D.day.phan.findIndex(p=>p.id===id));});}
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index d0df0f8..8873f79 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -82,7 +82,7 @@ window.M1_EXTRA = [
+   {
+     id:'khongmang',q:'Không có mạng thì dùng được không?',
+     keys:['chạy không cần mạng','mất internet','không có wifi','bản không mạng'],
+-    answer:'Dùng được. Máy tính thì mở bản mang đi thi đã giải nén. Điện thoại đã mở “Bắt đầu từ đây” một lần thì mất mạng vẫn mở lại được. M1 tự hiện số trên màn hình của máy, không cần mạng.',
++    answer:'Không có mạng vẫn dùng được. Máy tính thì mở bản mang đi thi đã giải nén. Điện thoại đã mở “Bắt đầu từ đây” một lần thì mất mạng vẫn mở lại được. M1 tự hiện số trên màn hình của máy, không cần mạng.',
+     why:'Bản mang đi thi có đủ 3D, video, tài liệu và đọc USB. Chỉ trợ lý trực tuyến, ghép điện thoại và đường dẫn ra ngoài là cần mạng.',
+     fact:'Nhóm nên chép sẵn bản này vào máy tính và một USB trước ngày thi.',
+     source:['Vận hành và trình chiếu','docs/van-hanh.html'],
+@@ -189,6 +189,36 @@ window.M1_EXTRA = [
+     refs:[['Xem 3D · Thanh quản','?xem=nguoi&phan=thanh-quan#cau-tao'],['Nguồn hình cơ thể','giai-phau.html#nguon']],
+     next:['gpnap','gpket','gpkhi']
+   },
++  {
++    id:'khong3d',q:'Máy không hiện hình 3D thì sao?',
++    keys:['hình 3d bị đen','không thấy hình 3d','máy trường không chạy được 3d','lúc thi 3d không chạy'],
++    answer:'Trang tự đổi sang hình chụp của đúng phần đang xem, mọi nút vẫn bấm được. Muốn có 3D thì mở bằng Chrome hoặc Edge bản mới, rồi bật tăng tốc phần cứng trong phần cài đặt của trình duyệt.',
++    why:'Hình 3D cần card đồ họa. Máy ảo, máy quá cũ hoặc trình duyệt đã tắt tăng tốc phần cứng thì không vẽ được.',
++    fact:'Bản mang đi thi có thêm video dự phòng.',
++    source:['Vận hành và trình chiếu','docs/van-hanh.html'],
++    refs:[['Bắt đầu từ đây','bat-dau.html'],['Phòng video','#phong-video']],
++    next:['dithi','khongmang','dung3d']
++  },
++  {
++    id:'luumay',q:'Lưu trang ra màn hình điện thoại thế nào?',
++    keys:['cài web vào điện thoại','thêm vào màn hình chính','lưu trang vào điện thoại'],
++    answer:'Mở “Bắt đầu từ đây”. iPhone: trong Safari bấm Chia sẻ, chọn Thêm vào MH chính. Android: trong Chrome bấm dấu ba chấm, chọn Thêm vào màn hình chính.',
++    why:'Mở một lần khi có mạng, chờ khoảng nửa phút. Lần sau mất mạng vẫn mở lại được.',
++    fact:'Đang có người hóc nặng thì gọi 115 trước.',
++    source:['Bắt đầu từ đây','bat-dau.html'],
++    refs:[['Bắt đầu từ đây','bat-dau.html'],['Mở khi không có mạng','docs/van-hanh.html#khong-mang']],
++    next:['khongmang','dienthoai','khong3d']
++  },
++  {
++    id:'dithi',q:'Bản mang đi thi mở thế nào?',
++    keys:['mở bản mang đi thi','bản không tên không logo','tệp mang đi thi'],
++    answer:'Giải nén TN03-di-thi.zip, bấm chuột phải vào 00-MO-DAY-TRUOC.html rồi mở bằng Chrome hoặc Edge. Trang đó tự kiểm tra máy tính và có nút tới bài trình bày ngắn, 14 slide, trang đầy đủ và video dự phòng.',
++    why:'Bản này không cần mạng, đã bỏ tên trường, tên người, dấu hiệu riêng và đường dẫn.',
++    fact:'Mở thử trên đúng máy sẽ mang đi, trước ngày thi.',
++    source:['Vận hành và trình chiếu','docs/van-hanh.html'],
++    refs:[['Mở khi không có mạng','docs/van-hanh.html#khong-mang'],['Lời nói gợi ý','docs/van-hanh.html#ban-ngan']],
++    next:['trinhngan','khongmang','khong3d']
++  },
+   {
+     id:'dung3d',q:'Xoay và phóng to hình 3D thế nào?',
+     keys:['xem 3d ở đâu','xoay hình 3d','phóng to hình 3d','hình 3d bị đơ'],
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 9e712f2..e6bc881 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -32,6 +32,7 @@
+ <section id="ban-ngan">
+ <h2>Bản trình bày ngắn, hai phút rưỡi</h2>
+ <p>Mở <a href="../trinh-bay.html">bản trình bày ngắn</a>, bấm <b>F</b> để toàn màn hình, mũi tên phải để sang bước. Bản này không có tên, logo hay đường dẫn, chạy được khi mất mạng.</p>
++<p><b>Lúc tập nói:</b> bấm <b>N</b> để hiện lời gợi ý và đồng hồ ngay trên hình, bấm lại để ẩn. Trên điện thoại có nút hình khung lời thoại.</p>
+ <ol class="kb">
+ <li><b>0:00</b><div><p>Bước 1, người bị hóc cần giúp ngay.</p><p class="noi">“Dị vật bịt đường thở, khí không qua được. Bịt kín thì chỉ vài phút là nguy hiểm.”</p></div></li>
+ <li><b>0:20</b><div><p>Bước 2, hình tự lần lượt qua ba chỗ kẹt. Phổi tô đỏ là chỗ không nhận được khí. Muốn giám khảo tự chọn dấu hiệu thì bấm <strong>Thử tình huống</strong> hoặc phím <strong>T</strong>, xong bấm <strong>Esc</strong> để quay lại.</p><p class="noi">“Kẹt ở thanh quản thì mất tiếng, ở khí quản thì ho sặc, ở phế quản thì khò khè một bên. Phần phổi đỏ là chỗ không nhận được khí nếu bịt kín. Người sơ cứu không cần đoán. Không ho, không nói được thì gọi 115, vỗ lưng 5 cái, ép bụng 5 cái.”</p></div></li>
