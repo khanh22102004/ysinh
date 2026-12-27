@@ -49,8 +49,8 @@ if [ -f "$GOC/mot-nhip-ep.mp4" ]; then cp "$GOC/mot-nhip-ep.mp4" d/media/; fi
 if [ -d "$GOC/them" ]; then cp -R "$GOC/them/." d/; fi
 # Có phim thì đánh dấu để Phòng video hiện phim Một nhịp ép.
 if [ -f d/media/mot-nhip-ep.mp4 ]; then sed -i '2s/<html /<html data-phim-nhip /' d/index.html; fi
-# Có giọng đọc ghi sẵn thì nút Đếm giúp dùng giọng đó, máy nào cũng nghe như nhau.
-if [ -f d/media/dem/goi.mp3 ]; then sed -i '2s/<html /<html data-giong-dem /' d/bat-dau.html; fi
+# Có giọng đọc ghi sẵn thì nút Đếm giúp và Luyện 5 nhịp dùng giọng đó, máy nào cũng nghe như nhau.
+if [ -f d/media/dem/goi.mp3 ]; then sed -i '2s/<html /<html data-giong-dem /' d/bat-dau.html d/index.html; fi
 
 # 5. Gộp tệp của trang chính cho nhanh. Không gộp được thì vẫn dùng trang chưa gộp.
 if command -v node >/dev/null 2>&1; then

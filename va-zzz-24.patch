@@ -1,0 +1,320 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index cd3a8d8..86c99a5 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -14,7 +14,7 @@ const ph=(file)=>photos.findIndex(x=>x.file===file+'.webp'||x.file===file+'.jpeg
+ const sections=['tong-quan','cau-tao','du-lieu','nhat-ky','tien-do','tai-lieu','theo-doi','phong-video','hieu-chuan','luyen-ep'];
+ // Trang riêng chỉ tải mã khi có người mở: [các tệp kiểu, các tệp mã, đối tượng có hàm mo(khung)].
+ const trangRieng={8:[['assets/hieu-chuan.css'],['assets/hieu-chuan-tinh.js','assets/hieu-chuan.js'],()=>window.M1BanHC],
+- 9:[['assets/hieu-chuan.css','assets/luyen-ep.css'],['assets/hieu-chuan-tinh.js','assets/luyen-ep-tinh.js','assets/luyen-ep.js'],()=>window.M1Luyen]};
++ 9:[['assets/hieu-chuan.css','assets/luyen-ep.css'],['assets/doc-to.js','assets/hieu-chuan-tinh.js','assets/luyen-ep-tinh.js','assets/luyen-ep.js'],()=>window.M1Luyen]};
+ const daTai=new Map(),taiTep=f=>{if(!daTai.has(f))daTai.set(f,new Promise((ok,no)=>{const k=f.endsWith('.css'),e=document.createElement(k?'link':'script');if(k)e.rel='stylesheet';e[k?'href':'src']=f+'?v=le1';e.onload=ok;e.onerror=()=>{daTai.delete(f);e.remove();no(Error(f))};document.head.append(e)}));return daTai.get(f)};
+ async function moRieng(i){
+  const [kieu,ma,lay]=trangRieng[i],khung=document.getElementById('trangRieng');
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index beb500e..17399fd 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -183,9 +183,9 @@
+     return '<h1 tabindex="-1">Có phải bị hóc không?</h1>'+(d?hop(d.lop,d.muc,d.lam):'<p>Nhìn xem người đó <b>còn ho được không</b>. Chọn điều đang thấy.</p>')+nut('chon',DAU,chon)+nguon();},
+    ()=>{const q=CHO[cho];canh({a:'ket'+(cho+1),v:'nguoi',k:'phe-quan',im:true,kin:true,chay:true,nhan:'Có thể kẹt ở '+q.noi,may:(g,a)=>({yaw:.42,pitch:.04,dist:a<.9?1120:a>1.4?1010:960,x:0,y:a>1.4?1424:1402,z:0}),xong(){const at=q.c.at();datBi(at,10.5);datKhi(at);E.S.touch();},moi(t){if(khi?.g.visible)khi.ve(t);if(bi)bi.scale.setScalar(10.5+.9*Math.sin(t*3.4));}});
+     return '<h1 tabindex="-1">Dị vật kẹt ở đâu?</h1><p>Người sơ cứu <b>không cần đoán</b> dị vật nằm ở đâu. Hãy nhìn xem người đó <b>còn ho và nói được không</b>.</p><p class="bdChonGi">Muốn hiểu thêm, chọn điều đang thấy:</p>'+nut('cho',CHO,cho)+hop('','M1 giúp gì?',q.giup)+'<p class="bdNho">Muốn biết đúng chỗ phải chụp hoặc nội soi. Hình minh họa, M1 không phát hiện dị vật. Theo <a href="https://www.ncbi.nlm.nih.gov/books/NBK553186/" target="_blank" rel="noopener">StatPearls</a>. Bản thử, chờ bác sĩ duyệt.</p>';},
+-   ()=>{napGhi();const xong=ep>=5,o=vo<5?0:1;canh(xong?{a:'bat',v:'nhip',k:'bat',chay:true,kin:true,nhan:'Lúc dị vật bật ra',kieu:'tot',may:g=>({dist:g.dist*1.14})}:o?{a:'ep',v:'nhip',k:'ep',kin:true,nhan:'Ép vào trong và lên trên',t:.3}:{a:'vo',v:'lap',k:'lung',im:true,chi:['nom2'],kin:true,nhan:'Vỗ giữa hai xương bả vai',may:(g,a)=>({yaw:2.72,pitch:.1,dist:a<.9?1500:1240,x:0,y:1330,z:-20}),xong(){dau.hidden=false;theo();}});
++   ()=>{TIENG.nap(GIDEM);const xong=ep>=5,o=vo<5?0:1;canh(xong?{a:'bat',v:'nhip',k:'bat',chay:true,kin:true,nhan:'Lúc dị vật bật ra',kieu:'tot',may:g=>({dist:g.dist*1.14})}:o?{a:'ep',v:'nhip',k:'ep',kin:true,nhan:'Ép vào trong và lên trên',t:.3}:{a:'vo',v:'lap',k:'lung',im:true,chi:['nom2'],kin:true,nhan:'Vỗ giữa hai xương bả vai',may:(g,a)=>({yaw:2.72,pitch:.1,dist:a<.9?1500:1240,x:0,y:1330,z:-20}),xong(){dau.hidden=false;theo();}});
+     return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(daDung?'Dị vật ra rồi thì <b>đưa đi khám ngay</b>. Ép bụng có thể làm tổn thương bên trong.':xong?demChu?'<b>Kiểm tra lại người bị hóc.</b> Nhìn miệng, hỏi người đó có nói được không.':'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(demChu?'':xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<div class="bdLamHang"><button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button><button type="button" class="bdDoc" data-doc>${LOA}<span>Đếm giúp<small>đọc to</small></span></button></div>`)+(demChu?`<div class="bdDemTo"><b>${demSo}</b><p>${demChu}</p><button type="button" class="tBtn" data-doc aria-pressed="true">Dừng</button></div>`:'')+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
+-   ()=>{const q=SAI[sai];canh({a:'sai'+(sai+1),v:'sai',k:q.ma,chay:true,kin:true,hai:q.ten,may:(g,a)=>({dist:g.dist*(a>1.4?.74:1)})});
++   ()=>{const q=SAI[sai];canh({a:'sai'+(sai+1),v:'sai',k:q.ma,chay:true,kin:true,hai:q.ten,may:(g,a)=>a<=1.4?{}:g.y>1300?{dist:g.dist*(.6+Math.max(0,a-1.84)*.5),y:g.y-46-Math.max(0,a-1.84)*60}:{dist:g.dist*(.7+Math.max(0,a-1.84)*.4),y:g.y-14-Math.max(0,a-1.84)*60}});
+     return '<h1 tabindex="-1">Ép sao cho đúng?</h1><p>Hình trái là ép đúng. Chọn một lỗi để so ở hình phải.</p>'+nut('sai',SAI.map((x,k)=>({ma:k,ten:x.ten})),sai)+hop('nang','','<b>'+q.so+'</b> '+q.cau)+hop('','','<b>Mạnh bao nhiêu là đủ?</b> Chưa có con số niutơn nào được công nhận cho người thật. Ép dứt khoát, đúng chỗ, vào trong và lên trên. Dị vật ra là dừng. Ép xong phải đi khám.');},
+    ()=>{canh({a:'do',v:'nhip',k:'do',thu:{f1:0,f2:0,total:0},nhan:'Số minh họa'});
+     return '<h1 tabindex="-1">Tập với M1</h1><p>17 nhịp thật trên nộm đo được 55,29 đến 103,16 N. Hai nhịp này <b>mạnh gần bằng nhau nhưng tay lệch về hai phía</b>:</p><div class="bdHaiNhip"><div><b>R03<em>64,62 N</em></b><small class="phai">lệch phải 5,16 mm</small></div><div><b>R10<em>69,56 N</em></b><small class="trai">lệch trái 6,29 mm</small></div></div><button type="button" class="bdTam" title="Chỗ nhấn là chỗ đặt tay"><span class="trai" aria-hidden="true">Trái</span><span class="phai" aria-hidden="true">Phải</span><i></i><b></b></button><div class="bdSo"><div><small class="trai">Bên trái</small><b data-s="0">0,0</b></div><div><small>Tổng lực (N)</small><b data-s="2">0,0</b></div><div><small class="phai">Bên phải</small><b data-s="1">0,0</b></div></div><div class="bdNoi" role="status"></div><p class="bdNho">Số trong bài thử này là minh họa, chưa phải số đo từ máy. Số đo thật chưa hiệu chuẩn, chỉ để so sánh. Có M1 thì mở <a href="./#luyen-ep">Luyện 5 nhịp với số đo thật</a>.</p>';},
+@@ -217,28 +217,17 @@
+   dem();
+  }
+  /* --- đọc to và đếm giúp: hai tay rảnh để cứu người. Lặp 5 vỗ lưng, 5 ép bụng tới khi bấm Dừng */
+- let demSo='',demChu='',luotDem=0,coEp=false,daDung=false,sang=null,loaBip=null,cauDoc=null;const TTS=window.speechSynthesis,GIONG=()=>{try{const L=TTS.getVoices(),v=L.filter(x=>/^vi/i.test(x.lang));return v.find(x=>/natural|neural|google|linh/i.test(x.name))||v[0]||(L.length?null:undefined);}catch{return null;}};try{TTS.getVoices();}catch{}
++ let demSo='',demChu='',luotDem=0,coEp=false,daDung=false,sang=null,loaBip=null;const TIENG=window.M1Doc;
+  // [câu đọc vòng đầu, câu hiện trên màn hình, câu đọc các vòng sau: ngắn lại để không mất thời gian]. Tệp ghi sẵn: goi.mp3, vo.mp3, vo2.mp3...
+  const LOI={goi:['Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.','Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.'],vo:['Cho người đó cúi ra trước. Dùng gót bàn tay, vỗ thật mạnh vào giữa hai xương bả vai.','Cúi ra trước, vỗ giữa hai xương bả vai.','Vỗ lưng.'],ep:['Dị vật ra thì dừng. Chưa ra thì ép bụng. Đứng phía sau, đặt nắm tay giữa rốn và mũi ức. Ép dứt khoát, vào trong và lên trên. Dưới 1 tuổi, hoặc mang thai lớn, thì ép ngực.','Chưa ra: ép bụng. Dưới 1 tuổi, mang thai lớn: ép ngực.','Dị vật ra thì dừng. Chưa ra thì ép bụng.'],lai:['Nhìn xem dị vật ra chưa. Ra rồi thì dừng, đưa đi khám. Chưa ra thì làm lại. Người đó ngã, không phản ứng thì ép tim ngay.','Ra rồi thì dừng. Chưa ra thì làm lại. Ngã, không phản ứng: ép tim ngay.','Dị vật ra thì dừng. Người đó ngã, không phản ứng thì ép tim ngay.']};
+  const bip=()=>{try{loaBip??=new AudioContext();const o=loaBip.createOscillator(),g=loaBip.createGain(),t=loaBip.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(loaBip.destination);o.start(t);o.stop(t+.18);}catch{}};
+- // Đọc một câu, trả về lời hứa "đọc xong". Trả về null khi máy không đọc được tiếng Việt: lúc đó kêu bíp và hiện chữ.
+- // Tệp ghi sẵn trong media/dem được ưu tiên (build.sh đánh dấu data-giong-dem khi có tệp). Dùng lại một thẻ audio để iPhone cho phát tiếp sau cú chạm đầu.
+- const loaGhi=new Audio(),nhoGhi={};let coGhi=GIDEM.length>0;
+- const napGhi=()=>{if(!coGhi||nhoGhi.dang||location.protocol==='file:')return;nhoGhi.dang=1;for(const k of GIDEM)fetch('media/dem/'+k+'.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b)nhoGhi[k]=URL.createObjectURL(b);}).catch(()=>{});};
+- function docTo(ma,chu){
+-  if(!coGhi)return docMay(chu);
+-  return new Promise(r=>{const hong=()=>{if(!coGhi)return r();coGhi=false;const q=docMay(chu);if(q)q.then(r);else{if(ma<9)bip();r();}};loaGhi.onended=()=>r();loaGhi.onerror=hong;loaGhi.src=nhoGhi[ma]||'media/dem/'+ma+'.mp3';loaGhi.play().catch(e=>{if(e.name!=='AbortError')hong();});});
+- }
+- // giọng của máy. undefined: máy chưa kể tên giọng nào (Android hay vậy) thì cứ đọc thử. null: có giọng nhưng không có tiếng Việt
+- function docMay(chu){const v=GIONG();if(v===null||!TTS)return null;const u=new SpeechSynthesisUtterance(chu.replace(/115/g,'một một năm'));u.lang='vi-VN';if(v)u.voice=v;u.rate=1.08;cauDoc=u;return new Promise(r=>{u.onend=u.onerror=()=>r();TTS.speak(u);});}
+  const hienDem=(n,c)=>{demSo=n;demChu=c;const o=than.querySelector('.bdDemTo');if(o){o.firstChild.textContent=n;o.children[1].textContent=c;}};
+  const nghi=(ms,m)=>new Promise(r=>setTimeout(()=>r(m===luotDem),ms));
+- const imDi=()=>{loaGhi.pause();try{if(TTS.speaking||TTS.pending)TTS.cancel();}catch{}};
+- const noiCau=(ma,m,sau)=>{const [c,hien,ngan]=LOI[ma],n=sau&&ngan;hienDem('',hien);const doc=n||c,q=docTo(n?ma+'2':ma,doc),het=nghi(q?1800+doc.length*88:1600+hien.length*55,m);return q?Promise.race([q.then(()=>nghi(180,m)),het]):het;};
+- function dungDem(){if(!demChu)return;luotDem++;demSo=demChu='';imDi();sang?.release?.().catch(()=>{});sang=null;}
++ const noiCau=(ma,m,sau)=>{const [c,hien,ngan]=LOI[ma],n=sau&&ngan;hienDem('',hien);const doc=n||c,q=TIENG.doc(n?ma+'2':ma,doc),het=nghi(q?1800+doc.length*88:1600+hien.length*55,m);return q?Promise.race([Promise.all([q,nghi(n?0:hien.length*45,m)]).then(()=>nghi(180,m)),het]):het;};
++ function dungDem(){if(!demChu)return;luotDem++;demSo=demChu='';TIENG.im();sang?.release?.().catch(()=>{});sang=null;}
+  async function demGiup(){
+-  const m=++luotDem,dem5=async(ten,ms)=>{for(let k=1;k<=5;k++){hienDem(k,ten);docTo(k,['Một','Hai','Ba','Bốn','Năm'][k-1])||bip();lam();coEp||=ep>0;if(!await nghi(ms,m))return false;}return true;};
+-  vo=ep=0;coEp=daDung=false;demSo='';demChu=LOI.goi[1];mo(2,true);imDi();navigator.wakeLock?.request('screen').then(w=>{if(m===luotDem)sang=w;else w.release();}).catch(()=>{});
++  const m=++luotDem,dem5=async(ten,ms)=>{for(let k=1;k<=5;k++){hienDem(k,ten);TIENG.doc(k,['Một','Hai','Ba','Bốn','Năm'][k-1],bip)||bip();lam();coEp||=ep>0;if(!await nghi(ms,m))return false;}return true;};
++  vo=ep=0;coEp=daDung=false;demSo='';demChu=LOI.goi[1];mo(2,true);TIENG.im();navigator.wakeLock?.request('screen').then(w=>{if(m===luotDem)sang=w;else w.release();}).catch(()=>{});
+   if(!await noiCau('goi',m))return;
+   for(let v=0;;v++){if(!await noiCau('vo',m,v)||!await dem5('Vỗ lưng',1300)||!await noiCau('ep',m,v)||!await dem5('Ép bụng',1900)||!await noiCau('lai',m,v))return;vo=ep=0;mo(2,true);}
+  }
+diff --git a/tn03/assets/doc-to.js b/tn03/assets/doc-to.js
+new file mode 100644
+index 0000000..4a62fae
+--- /dev/null
++++ b/tn03/assets/doc-to.js
+@@ -0,0 +1,27 @@
++/* TN03 | Đọc to. Thứ tự: tệp ghi sẵn trong media/dem, rồi giọng tiếng Việt của máy, không có nữa thì nơi gọi tự kêu bíp.
++   build.sh đánh dấu data-giong-dem trên thẻ html khi thư mục media/dem đã có tệp.
++   Một thẻ audio dùng lại cho mọi câu, để iPhone cho phát tiếp sau cú chạm đầu. */
++window.M1Doc=(()=>{
++ 'use strict';
++ const TTS=window.speechSynthesis,loa=new Audio(),nho={};let ghi=document.documentElement.hasAttribute('data-giong-dem'),cau=null;
++ // undefined: máy chưa kể tên giọng nào (Android hay vậy) thì cứ đọc thử. null: có giọng nhưng không có tiếng Việt
++ const giong=()=>{try{const L=TTS.getVoices(),v=L.filter(x=>/^vi/i.test(x.lang));return v.find(x=>/natural|neural|google|linh/i.test(x.name))||v[0]||(L.length?null:undefined)}catch{return null}};
++ try{TTS.getVoices()}catch{}
++ function may(chu){
++  const v=giong();if(v===null||!TTS)return null;
++  const u=new SpeechSynthesisUtterance(chu.replace(/115/g,'một một năm'));u.lang='vi-VN';if(v)u.voice=v;u.rate=1.08;cau=u;   // giữ lại, không thì Chrome dọn mất câu đang đọc
++  return new Promise(r=>{u.onend=u.onerror=()=>r();TTS.speak(u)});
++ }
++ // Đọc một câu, trả về lời hứa "đọc xong", hoặc null khi máy không đọc được tiếng Việt. hong: gọi khi tệp ghi sẵn hỏng mà máy cũng không đọc được.
++ function doc(ma,chu,hong){
++  if(!ghi)return may(chu);
++  return new Promise(r=>{
++   const sai=()=>{if(!ghi)return r();ghi=false;const q=may(chu);if(q)q.then(r);else{hong?.();r()}};
++   loa.onended=()=>r();loa.onerror=sai;loa.src=nho[ma]||'media/dem/'+ma+'.mp3';loa.play().catch(e=>{if(e.name!=='AbortError')sai()});
++  });
++ }
++ const im=()=>{loa.pause();try{if(TTS.speaking||TTS.pending)TTS.cancel()}catch{}};
++ // Tải trước để đọc đúng nhịp. Mở bằng tệp trong bản mang đi thi thì không cần.
++ const nap=L=>{if(!ghi||location.protocol==='file:')return;for(const k of L)if(!(k in nho)){nho[k]='';fetch('media/dem/'+k+'.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b)nho[k]=URL.createObjectURL(b)}).catch(()=>{})}};
++ return {doc,im,nap,ghi:()=>ghi,co:()=>ghi||!!TTS&&giong()!==null};
++})();
+diff --git a/tn03/assets/kham-pha-sai.js b/tn03/assets/kham-pha-sai.js
+index 131c277..3c5de07 100644
+--- a/tn03/assets/kham-pha-sai.js
++++ b/tn03/assets/kham-pha-sai.js
+@@ -41,7 +41,7 @@
+   function sai(t,sel,bad){B.kit.off();bo&&bo.tint(0);const i=Math.max(0,sel),u=t%T0;nguoi();const k=loi[ID[i]](t,u,ep(u),bad),[a,b]=ID[i]==='lech'?f(bad):L[i].f;E.may(1,a*k,b*k);}
+   /* --- thấy những gì: bổ dọc, hoặc nhìn xuyên từ trước để thấy xương sườn, gan và lách */
+   const TRONG=bo?bo.TRONG:['phoi','hoanh','gan-lach','ruot','khi-quan','phe-quan'],bong=bo?bo.nodes:[],MO={lech:{suon:.3,'gan-lach':0,ruot:.6,hoanh:.86},cho:{suon:0,'gan-lach':.1,ruot:.62,hoanh:.8}},
+-   mo2={manh:{hoanh:.9,'gan-lach':.84}},xuyen=id=>id in MO,S=[1.2,.05,2250,0,1366,12],NHIN={yeu:S,manh:S,vo:S,huong:S,lech:[.3,.1,1620,0,1196,36],cho:[.56,.08,1860,0,1232,30]},goc=w=>({yaw:w[0],pitch:w[1],dist:w[2],x:w[3],y:w[4],z:w[5]}),het=[...list,...bong];
++   mo2={manh:{hoanh:.9,'gan-lach':.84}},xuyen=id=>id in MO,S=[1.2,.05,2300,0,1376,12],NHIN={yeu:S,manh:S,vo:S,huong:S,lech:[.3,.1,1620,0,1196,36],cho:[.56,.08,1860,0,1232,30]},goc=w=>({yaw:w[0],pitch:w[1],dist:w[2],x:w[3],y:w[4],z:w[5]}),het=[...list,...bong];
+   const parts=ID.map((id,i)=>{const g=xuyen(id)?MO[id]:Object.fromEntries([...(bo?['nua-da','mat-cat']:[]),...TRONG].map(k=>[k,(mo2[id]||{})[k]||0])),giu=het.filter(n=>n.key in g||n===N.tay||n===N['di-vat']&&!xuyen(id));return {id,ten:L[i].ten,nodes:[N.tay],keep:giu.filter(n=>n!==N.tay),keepG:g,dim:het.filter(n=>!giu.includes(n)&&!(n===N.da&&(xuyen(id)||!bo))),at:v3(0,1093,120),view:goc(NHIN[id]),boom:[0,0,0],still:3.1};});
+   const mo=sel=>!!bo&&!(sel>=0&&xuyen(ID[sel]));
+   return {...B,parts,nodes:het,noModes:true,khongCham:true,gan:0,aspect:.56,home:goc(S),lac:.3,limits:{minDist:300,maxDist:3600},only:()=>null,
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 22fcf78..7ab0fb1 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -180,3 +180,7 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ .kpStage .kpGiu{--p:0%;position:absolute;z-index:6;right:18px;bottom:18px;min-width:224px;min-height:52px;padding:0 20px;border:1px solid #ffffff2e;border-radius:15px;background:linear-gradient(90deg,#d9560b var(--p),#0d5f58 var(--p));color:#fff;font-weight:700;font-size:16.5px;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px #04101c66;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}.kpStage .kpGiu:hover{color:#fff;border-color:#ffffff66}.kpStage .kpGiu:active{transform:scale(.985)}.kpTour .kpGiu{display:none}.kpRong .kpGiu{zoom:var(--z)}
+ @media(max-width:860px){.kpStage .kpGiu{right:50%;transform:translateX(50%);bottom:14px}.kpStage .kpGiu:active{transform:translateX(50%) scale(.985)}}@media(max-width:400px){.kpStage .kpGiu{min-width:196px;min-height:46px;bottom:10px}}
+ @media print{.kpGiu{display:none!important}}
++/* laptop màn thấp: cả danh sách nằm gọn trong thẻ, không phải cuộn */
++@media(min-width:861px) and (max-height:800px){.kpApp .kpCard .kpList{margin:8px -6px 4px;gap:1px 3px}.kpApp .kpCard .kpList button{min-height:44px}.kpApp .kpCard .kpList.buoc button{min-height:41px}.kpApp .kpCard .kpList.sai button{min-height:57px}}
++@media(min-width:861px) and (max-height:740px){.kpApp .kpCard .kpList button{min-height:37px}.kpApp .kpCard .kpList img{width:46px;height:34px}.kpApp .kpCard .kpList.buoc button{min-height:36px}.kpApp .kpCard .kpList.buoc i{width:26px;height:26px;font-size:13.5px}.kpApp .kpCard .kpList.sai button{min-height:52px}}
++@media(min-width:861px) and (max-height:670px){.kpApp .kpCard .kpList button{min-height:33px;padding-block:1px}.kpApp .kpCard .kpList img{width:42px;height:30px}.kpApp .kpCard .kpList.buoc button{min-height:31px;font-size:15px}.kpApp .kpCard .kpList.buoc i{width:24px;height:24px;font-size:13px}.kpApp .kpCard .kpList.sai button{min-height:45px}.kpApp .kpCard .kpCau{font-size:16.5px;line-height:1.4}}
+diff --git a/tn03/assets/luyen-ep-tinh.js b/tn03/assets/luyen-ep-tinh.js
+index e250ce2..605a87d 100644
+--- a/tn03/assets/luyen-ep-tinh.js
++++ b/tn03/assets/luyen-ep-tinh.js
+@@ -33,14 +33,17 @@
+   if(n.muc===0)return ['Lực ở gần giữa','Giữ tay như vậy.'];
+   return n.muc===1?['Lực dồn sang '+TEN[n.ben],'Dời tay sang '+NGUOC[n.ben]+' một chút.']:['Lực dồn nhiều sang '+TEN[n.ben],'Dời hẳn tay sang '+NGUOC[n.ben]+'.'];
+  }
++ // Câu đọc to sau mỗi nhịp, ngắn để đọc xong trước nhịp sau. Khóa cũng là tên tệp ghi sẵn trong media/dem.
++ const DOC={moi:'Mời ép nhịp một.',giua:'Gần giữa, giữ nguyên tay.',trai:'Lệch trái, dời tay sang phải.',phai:'Lệch phải, dời tay sang trái.',trai2:'Lệch nhiều sang trái, dời hẳn sang phải.',phai2:'Lệch nhiều sang phải, dời hẳn sang trái.',loi:'Chưa đo đúng. Nhấc tay, trừ bì lại.',nhe:'Còn nhẹ so với mục tiêu.',dung:'Đúng mục tiêu bài tập.',manh:'Mạnh hơn mục tiêu, giảm lực.',du:'Đủ năm nhịp. Xem kết quả trên màn hình.'};
++ const cauDoc=(e,vung)=>{const n=nhan(e),v={thap:'nhe',trong:'dung',cao:'manh'}[vung];return [...(v?[v]:[]),n.muc<0?'loi':n.muc===0?'giua':n.ben+(n.muc===2?'2':'')]};
+  // Vùng tập: từ nhịp nhẹ nhất tới nhịp mạnh nhất trong các nhịp giảng viên ép mẫu trên cùng một nộm. Chưa đủ 10 nhịp thì chưa lập.
+  const MAU=10,LOIVUNG={thap:'Ép còn nhẹ so với mục tiêu của bài tập',trong:'Đúng mục tiêu bài tập',cao:'Mạnh hơn mục tiêu, hãy giảm lực'};
+  function vungTap(N){const F=N.map(n=>n.tong).filter(Number.isFinite);return F.length<MAU?null:{n:F.length,tu:Math.floor(Math.min(...F)),den:Math.ceil(Math.max(...F))}}
+  const soVung=(F,v)=>!v||!Number.isFinite(F)?'':F<v.tu?'thap':F>v.den?'cao':'trong';
+  // Số minh họa cho nút Xem thử: năm nhịp gần giữa dần. Không phải số đo.
+- function minhHoa(){
+-  return [[64.2,-6.2],[70.8,-4.3],[75.6,-2.6],[73.1,-1.3],[74.4,-.6]].map(([tong,e],i)=>{const f2=tong*(13+e)/26,t=600+i*1500;return {id:i+1,start:t,t:t+260,end:t+520,peak:tong,f1:tong-f2,f2,e,warnings:[]}});
++ function minhHoa(cach=1500){
++  return [[64.2,-6.2],[70.8,-4.3],[75.6,-2.6],[73.1,-1.3],[74.4,-.6]].map(([tong,e],i)=>{const f2=tong*(13+e)/26,t=600+i*cach;return {id:i+1,start:t,t:t+260,end:t+520,peak:tong,f1:tong-f2,f2,e,warnings:[]}});
+  }
+- const M=Object.freeze({GIUA,VUNG,NHE,SO,DOI,TEN,NGUOC,nhan,nhip,tinhNhip,tom,nhac,minhHoa,MAU,LOIVUNG,vungTap,soVung});
++ const M=Object.freeze({GIUA,VUNG,NHE,SO,DOI,TEN,NGUOC,nhan,nhip,tinhNhip,tom,nhac,minhHoa,MAU,LOIVUNG,vungTap,soVung,DOC,cauDoc});
+  g.M1LuyenEp=M;if(typeof module==='object'&&module.exports)module.exports=M;
+ })(typeof window==='object'?window:globalThis);
+diff --git a/tn03/assets/luyen-ep.css b/tn03/assets/luyen-ep.css
+index b5cf15b..e9c524f 100644
+--- a/tn03/assets/luyen-ep.css
++++ b/tn03/assets/luyen-ep.css
+@@ -22,3 +22,6 @@
+ .leNomBat{display:flex;flex-wrap:wrap;gap:10px;width:100%}.leNomBat input{flex:1 1 170px;min-width:0;max-width:260px;min-height:44px;padding:8px 14px;border:1px solid #b9c7d8;border-radius:11px;font:inherit;font-size:16px}.leNomBat button:disabled,.leNomBat input:disabled{opacity:.55}
+ .leVtSo b{display:block;font-size:34px;line-height:1.2;letter-spacing:-.03em;color:#00665b}.leVtSo i{margin-left:5px;font-style:normal;font-size:18px;letter-spacing:0}
+ .leKq{display:flex;align-items:center;gap:10px;margin:12px 0 0!important;padding:10px 15px;border-radius:12px;font-weight:700;font-size:17px;line-height:1.35}.leKq .icon{flex:none;width:22px;height:22px;stroke-width:2.6}.leKq.thap{background:#e6eefc;color:#1c4fb4}.leKq.trong{background:#dff3ea;color:#00664f}.leKq.cao{background:#ffeede;color:#9a4205}.hc:fullscreen .leKq{font-size:clamp(20px,1.7vw,30px)}
++/* đọc to sau mỗi nhịp */
++.leDoc[aria-pressed=true]{background:#e4f1ef;border-color:#a9d4cd;color:#00574f}.leDoc[aria-pressed=false]{color:#5b6b80}.leDoc i{font-style:normal}
++@media(max-width:560px){.hcDau .actions:has(.leDoc){gap:8px}.hcDau .actions:has(.leDoc) .small{padding-inline:6px;gap:6px;white-space:nowrap;font-size:13.5px}.leDoc i{display:none}}
+diff --git a/tn03/assets/luyen-ep.js b/tn03/assets/luyen-ep.js
+index d7dbf1b..805f1a7 100644
+--- a/tn03/assets/luyen-ep.js
++++ b/tn03/assets/luyen-ep.js
+@@ -3,7 +3,7 @@
+    Nhẹ, đúng hay mạnh chỉ được báo khi đã đủ ba bước lập vùng tập: hiệu chuẩn, giảng viên ép mẫu, ghi tên nộm. */
+ window.M1Luyen=(()=>{
+  'use strict';
+- Object.assign(ICONS,{ArrowUp:'<path d="m5 12 7-7 7 7M12 19V5"/>'});
++ Object.assign(ICONS,{ArrowUp:'<path d="m5 12 7-7 7 7M12 19V5"/>',Loa:'<path d="M4.5 9.6v4.8h3.3L12 18V6L7.800 9.600zM15.600 9.200a4 4 0 0 1 0 5.600M18.200 6.600a7.600 7.600 0 0 1 0 10.800"/>'});
+  const L=window.M1LuyenEp,KHOA='tn03.luyen-ep.1',GIU=40;
+  const S1=(v,k=1)=>Number.isFinite(v)?fmt(Math.abs(v)<.5*10**-k?0:v,k):'—',hai=n=>String(n).padStart(2,'0'),ben=e=>L.TEN[L.nhan(e).ben];
+  const coUSB=!!navigator.serial&&window.isSecureContext;let goc=null,D=null,K=docKho(),moc={s:-1,id:0},nhip=0,mau=null,xongLuc=0,ep=0;
+@@ -47,11 +47,11 @@ window.M1Luyen=(()=>{
+   <ellipse cx="170" cy="112" rx="82" ry="44" fill="url(#leAo)" stroke="#8ba3bd" stroke-width="1.500"/><rect x="138" y="60" width="64" height="13" rx="4" fill="#17324a"/><circle cx="157" cy="66.500" r="4" fill="#78a9ff"/><circle cx="183" cy="66.500" r="4" fill="#4fd6a8"/><rect x="146" y="34" width="50" height="25" rx="11" fill="url(#leTay)" stroke="#b67850" stroke-width="1.200"/><path d="M156 36v21M166 35v23M176 35v23" stroke="#b67850" stroke-width="1.200"/>
+   <path d="M170 3v17" stroke="#e8620e" stroke-width="7"/><path d="M158 17h24l-12 14z" style="fill:#e8620e"/><circle cx="170" cy="172" r="19" fill="#3a2a22"/><path d="M161 156.5a19 19 0 0 1 18 0l-9-6z" style="fill:#dc9d74"/><text x="170" y="117" text-anchor="middle">nộm</text><text x="284" y="190" class="s">người ép</text><text x="222" y="22">M1 và hai tay</text><path d="M219 25L200 44" stroke="#46587a" stroke-width="1.500"/></svg>`;
+  function khung(){
+-  goc.innerHTML=`<div class="head hcDau"><div><h2 role="heading" aria-level="1">Luyện <em>5 nhịp</em></h2><p>Ép năm nhịp trên nộm. Sau mỗi nhịp, web chỉ lực dồn sang bên nào.</p></div><div class="actions"><button type="button" class="small" data-le="thu">${icon('Play')}Xem thử</button><button type="button" class="small" data-le="to">${icon('Expand')}<span id="lePhong">Toàn màn hình</span></button><button type="button" class="small" data-le="usb">${icon('usb')}<span id="leUsb">Kết nối USB</span></button></div></div>
++  goc.innerHTML=`<div class="head hcDau"><div><h2 role="heading" aria-level="1">Luyện <em>5 nhịp</em></h2><p>Ép năm nhịp trên nộm. Sau mỗi nhịp, web chỉ lực dồn sang bên nào.</p></div><div class="actions"><button type="button" class="small" data-le="thu">${icon('Play')}Xem thử</button>${coDoc()?`<button type="button" class="small leDoc" data-le="doc" aria-pressed="${bat()}">${icon('Loa')}<span>Đọc to<i>: ${bat()?'bật':'tắt'}</i></span></button>`:''}<button type="button" class="small" data-le="to">${icon('Expand')}<span id="lePhong">Toàn màn hình</span></button><button type="button" class="small" data-le="usb">${icon('usb')}<span id="leUsb">Kết nối USB</span></button></div></div>
+   <div class="hcMain"><section class="hcSan" aria-label="Vị trí lực năm nhịp">${hinh()}<div class="hcChip"><span id="hcNguon"></span><span id="leDem"></span></div></section><section class="panel hcThe leThe" aria-live="polite"></section></div>
+   <section class="panel hcBang leBang" hidden></section>
+   <details class="panel hcThem leVt"><summary>Vùng tập<small></small></summary><div></div></details>
+-  <details class="panel hcThem"><summary>Cách đọc hình</summary><p>M1 đo riêng lực ở gối trái F₁ và gối phải F₂. Bên nào nhận nhiều hơn thì lực dồn về bên đó. Vị trí lực bằng 13 × (F₂ − F₁) / (F₁ + F₂), tính ở đỉnh mỗi nhịp.</p><p>Dải sáng ở giữa rộng ±2 mm, bằng sai số vị trí mà dự án đặt mục tiêu. Dải rộng là vùng theo dõi ±7,8 mm do dự án đặt. Cả hai chỉ nói về chỗ đặt lực, không nói ép mạnh hay nhẹ.</p><p>Chạm nhẹ dưới 15 N không tính là một nhịp. Một lượt năm nhịp cho thấy cách chỉnh tay, chưa chứng minh người tập tiến bộ. Kế hoạch đánh giá nằm ở <a href="docs/bao-cao.pdf#page=7" target="_blank" rel="noopener">mục 2.4.1 của báo cáo</a>.</p></details>`;
++  <details class="panel hcThem"><summary>Cách đọc hình</summary><p>Bật Đọc to thì sau mỗi nhịp máy đọc chỗ cần chỉnh, ví dụ “Lệch trái, dời tay sang phải”. Lúc ép hai tay bận, không cần nhìn màn hình.</p><p>M1 đo riêng lực ở gối trái F₁ và gối phải F₂. Bên nào nhận nhiều hơn thì lực dồn về bên đó. Vị trí lực bằng 13 × (F₂ − F₁) / (F₁ + F₂), tính ở đỉnh mỗi nhịp.</p><p>Dải sáng ở giữa rộng ±2 mm, bằng sai số vị trí mà dự án đặt mục tiêu. Dải rộng là vùng theo dõi ±7,8 mm do dự án đặt. Cả hai chỉ nói về chỗ đặt lực, không nói ép mạnh hay nhẹ.</p><p>Chạm nhẹ dưới 15 N không tính là một nhịp. Một lượt năm nhịp cho thấy cách chỉnh tay, chưa chứng minh người tập tiến bộ. Kế hoạch đánh giá nằm ở <a href="docs/bao-cao.pdf#page=7" target="_blank" rel="noopener">mục 2.4.1 của báo cáo</a>.</p></details>`;
+   vung();
+  }
+  // ---------- vùng tập: đủ ba bước mới bật, đổi hệ số hay hiệu chuẩn lại thì tự tắt ----------
+@@ -90,11 +90,16 @@ window.M1Luyen=(()=>{
+   const h=$l('.leBang');h.hidden=!K.luot.length||D.minhHoa;if(h.hidden)return;
+   h.innerHTML=`<div class="hcBangDau"><h3 aria-level="2">Các lượt đã ép</h3><div class="actions"><button type="button" class="link" data-le="csv">${icon('Download')}Lưu CSV</button><button type="button" class="link" data-le="xoa">${icon('Trash2')}Xóa hết</button></div></div><div class="leCuon"><table><thead><tr><th scope="col">Lượt</th><th scope="col">Người tập</th><th scope="col" class="g"><span>trái</span>vị trí lực năm nhịp<span>phải</span></th><th scope="col">Lệch trung bình</th><th scope="col">Lực đỉnh</th></tr></thead><tbody>${K.luot.slice(-12).reverse().map(l=>{const r=L.tom(l.nhip);return `<tr><th scope="row">${l.so}</th><td>${text(l.nguoi||'')||'<i>chưa ghi</i>'}</td><td class="g">${dai(l.nhip)}</td><td><b>${S1(r.lechTb)}</b> mm</td><td>${S1(r.nho,0)}–${S1(r.lon,0)} N</td></tr>`}).join('')}</tbody></table></div><p class="hcNho">Chấm đậm là nhịp cuối của lượt. ${K.luot.length>12?`Bảng hiện 12 lượt gần nhất trong ${K.luot.length} lượt, tệp CSV có đủ. `:''}Số chỉ lưu trong trình duyệt của máy này.</p>`;
+  }
++ // ---------- đọc to sau mỗi nhịp: lúc ép hai tay bận, mắt nhìn nộm ----------
++ const TIENG=window.M1Doc,coDoc=()=>!!TIENG?.co(),bat=()=>K.doc!==false;let luotDoc=0;
++ const im=()=>{luotDoc++;TIENG?.im()};
++ async function noi(M){if(!coDoc()||!bat())return;im();const m=luotDoc;for(const k of M){const q=TIENG.doc(k,L.DOC[k]);if(!q)return;await q;if(m!==luotDoc||!goc?.isConnected)return}}
+  // ---------- nhịp mới ----------
+  let am=null;function bip(cao=880,tre=0){try{am??=new AudioContext();if(am.state==='suspended')am.resume();const o=am.createOscillator(),g=am.createGain(),t=am.currentTime+tre;o.frequency.value=cao;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(am.destination);o.start(t);o.stop(t+.18)}catch{}}
+  function them(b){
+   const h=K.he&&!D.minhHoa?heSo():null;D.nhip.push(L.nhip(b,h?.k1??1,h?.k2??1));bip();
+-  if(D.nhip.length>=L.SO)xong();else the();
++  const n=D.nhip.at(-1),M=L.cauDoc(n.e,D.minhHoa?'':L.soVung(n.tong,vungDang()));
++  if(D.nhip.length>=L.SO){xong();M.push('du')}else the();noi(M);
+  }
+  function xong(){
+   D.xong=true;xongLuc=performance.now();if(!D.minhHoa){D.nguoi=K.nguoi;const v=vungDang();K.luot.push({so:D.so,luc:D.luc,nguoi:D.nguoi,he:K.he&&!!heSo(),nhip:D.nhip,...(v?{tu:v.tu,den:v.den}:{})});if(K.luot.length>GIU)K.luot.shift();luu();bip(1175,.2);vung()}the();bang();
+@@ -114,10 +119,10 @@ window.M1Luyen=(()=>{
+  const quaMoc=()=>{const s=window.M1Beats.snapshot();moc={s:s.session,id:s.beats.at(-1)?.id||0}};
+  // ---------- số đang đọc, cập nhật liên tục ----------
+  function xemThu(){
+-  mau={t0:performance.now(),B:L.minhHoa()};D={...luotMoi(),minhHoa:true};the();bang();
++  mau={t0:performance.now(),B:L.minhHoa(coDoc()&&bat()?3000:1500)};noi(['moi']);D={...luotMoi(),minhHoa:true};the();bang();
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches)nhanh();
+  }
+- const nhanh=()=>{if(!mau)return;for(const b of mau.B.slice(D.nhip.length))D.nhip.push(L.nhip(b));mau=null;xong()};
++ const nhanh=()=>{if(!mau)return;im();for(const b of mau.B.slice(D.nhip.length))D.nhip.push(L.nhip(b));mau=null;xong()};
+  function gia(){
+   const t=performance.now()-mau.t0,b=mau.B[D.nhip.length];if(!b)return null;
+   if(t>=b.end+60){them(b);if(D.xong)mau=null;return null}
+@@ -140,11 +145,11 @@ window.M1Luyen=(()=>{
+   const q=s=>/[",\n]/.test(s)?'"'+String(s).replaceAll('"','""')+'"':String(s),n=(v,k)=>Number.isFinite(v)?v.toFixed(k):'';
+   download('TN03-luyen-5-nhip-'+new Date().toISOString().slice(0,10)+'.csv','\uFEFF'+['luot,nguoi_tap,thoi_diem,nhip,t_dinh_ms,t_bat_dau_ms,t_nha_ms,luc1_N,luc2_N,tong_N,ex_mm,nhan_he_so,canh_bao,vung_tu_N,vung_den_N',...K.luot.flatMap(l=>l.nhip.map((b,k)=>[l.so,q(l.nguoi||''),l.luc,k+1,b.t,b.t0,b.t1,n(b.f1,2),n(b.f2,2),n(b.tong,2),n(b.e,2),l.he?1:0,q(b.loi.join(' ')),l.tu??'',l.den??''].join(',')))].join('\r\n')+'\r\n','text/csv;charset=utf-8');notify('Đã tạo tệp CSV của '+K.luot.length+' lượt.');
+  }
+- function lai(){mau=null;D=luotMoi();quaMoc();the();bang()}
++ function lai(){im();mau=null;D=luotMoi();quaMoc();the();bang()}
+  function sk(e){
+   const n=e.target.closest('[data-le]');if(!n)return;const v=n.dataset.le;
+   if(v==='usb'){am??=typeof AudioContext==='function'?new AudioContext():null;if(D.minhHoa)lai();if(Live.now()!==null)Live.end();else Live.quick();Live.cuon?.(true)}
+-  else if(v==='thu')xemThu();else if(v==='nhanh')nhanh();else if(v==='moi'||v==='lai')lai();else if(v==='csv')csv();else if(v==='vungbat')batVung();else if(v==='vungtat'){K.vung=null;luu();vung();the();notify('Đã tắt vùng tập.')}
++  else if(v==='thu')xemThu();else if(v==='nhanh')nhanh();else if(v==='moi'||v==='lai')lai();else if(v==='csv')csv();else if(v==='doc'){K.doc=!bat();luu();n.setAttribute('aria-pressed',bat());n.querySelector('i').textContent=': '+(bat()?'bật':'tắt');if(bat())noi(['moi']);else im();notify(bat()?'Sau mỗi nhịp, máy đọc to chỗ cần chỉnh.':'Đã tắt đọc to.')}else if(v==='vungbat')batVung();else if(v==='vungtat'){K.vung=null;luu();vung();the();notify('Đã tắt vùng tập.')}
+   else if(v==='to'){if(document.fullscreenElement)document.exitFullscreen();else goc.requestFullscreen?.().catch(()=>notify('Trình duyệt không cho mở toàn màn hình.'))}
+   else if(v==='xoa'){modal('Xóa các lượt đã ép?','<p>'+K.luot.length+' lượt lưu trên máy này sẽ mất. Lưu CSV trước nếu còn cần.</p><div class="actions"><button type="button" class="small" data-m="csv">'+icon('Download')+'Lưu CSV</button><button type="button" class="small blue" data-m="xoa">Xóa hết</button></div>');dialog.querySelector('.actions').onclick=x=>{const m=x.target.closest('[data-m]')?.dataset.m;if(m==='csv')csv();if(m==='xoa'){dialog.close();K.luot=[];K.mau=[];luu();lai();vung()}}}
+  }
+@@ -155,8 +160,8 @@ window.M1Luyen=(()=>{
+  }
+  function phim(e){if(!goc?.isConnected||dialog.open||!D?.xong||e.target.closest?.('button,a,summary,input,textarea,select'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();lai()}}
+  function mo(khungTrang){
+-  goc=khungTrang;mau=null;D=luotMoi();khung();quaMoc();the();bang();goc.addEventListener('click',sk);goc.addEventListener('change',doi);goc.addEventListener('input',e=>{if(e.target.id!=='leNom')return;K.nom=e.target.value.trim();luu();const n=$l('[data-le=vungbat]');if(n)n.disabled=!K.nom});
+-  clearInterval(nhip);nhip=setInterval(()=>{if(!goc?.isConnected){clearInterval(nhip);mau=null;window.GiuMan?.('le',false);Live.cuon?.(false);return}if(!document.hidden)ve()},50);
++  goc=khungTrang;mau=null;D=luotMoi();TIENG?.nap(Object.keys(L.DOC));khung();quaMoc();the();bang();goc.addEventListener('click',sk);goc.addEventListener('change',doi);goc.addEventListener('input',e=>{if(e.target.id!=='leNom')return;K.nom=e.target.value.trim();luu();const n=$l('[data-le=vungbat]');if(n)n.disabled=!K.nom});
++  clearInterval(nhip);nhip=setInterval(()=>{if(!goc?.isConnected){clearInterval(nhip);mau=null;im();window.GiuMan?.('le',false);Live.cuon?.(false);return}if(!document.hidden)ve()},50);
+   Live.cuon?.(true);window.GiuMan?.('le',true);Live.auto?.();
+  }
+  addEventListener('m1beats',e=>nhan(e.detail));document.addEventListener('keydown',phim);
+diff --git a/tn03/bat-dau.html b/tn03/bat-dau.html
+index cf0dbbb..62b0430 100644
+--- a/tn03/bat-dau.html
++++ b/tn03/bat-dau.html
+@@ -26,6 +26,6 @@
+ <script src="assets/vendor/three.min.js?v=bd1"></script>
+ <script src="data/day-m1.js?v=bd1"></script><script src="data/kham-pha.js?v=bd1"></script>
+ <script src="assets/stage3d.js?v=bd1"></script><script src="assets/kham-pha-3d.js?v=bd1"></script><script src="assets/kham-pha.js?v=bd1"></script>
+-<script src="assets/bat-dau.js?v=bd1"></script>
++<script src="assets/doc-to.js?v=bd1"></script><script src="assets/bat-dau.js?v=bd1"></script>
+ </body>
+ </html>
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 3ff018b..7822e5a 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -213,10 +213,10 @@ window.M1_EXTRA = [
+     id:'demgiup',q:'Trang có đọc to và đếm giúp được không?',
+     keys:['đếm giúp','đọc to','trang có nói được không','hai tay bận thì sao'],
+     answer:'Có. Vào Có người bị hóc, tới màn Phải làm gì, bấm “Đếm giúp”. Trang nhắc gọi 115, đọc to và đếm 5 cái vỗ lưng, 5 cái ép bụng, lặp lại tới khi bấm Dừng.',
+-    why:'Lúc vỗ và ép thì hai tay bận, không bấm được điện thoại. Máy không có giọng tiếng Việt thì trang kêu bíp theo nhịp và hiện chữ to.',
+-    fact:'Lời đọc theo Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ năm 2025, đang chờ bác sĩ duyệt.',
++    why:'Lúc vỗ và ép thì hai tay bận, không bấm được điện thoại. Khi tập với M1 ở Luyện 5 nhịp, trang cũng đọc to chỗ cần chỉnh sau mỗi nhịp.',
++    fact:'Lời sơ cứu theo Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ năm 2025, đang chờ bác sĩ duyệt. Máy không có giọng tiếng Việt thì trang kêu bíp và hiện chữ to.',
+     source:['Phải làm gì?','bat-dau.html#hoc-3'],
+-    refs:[['Phải làm gì?','bat-dau.html#hoc-3'],['Phiếu duyệt y khoa','docs/phieu-duyet.html']],
++    refs:[['Phải làm gì?','bat-dau.html#hoc-3'],['Luyện 5 nhịp','#luyen-ep'],['Phiếu duyệt y khoa','docs/phieu-duyet.html']],
+     next:['capcuu','hocthat','luumay']
+   },
+   {
+@@ -272,7 +272,7 @@ window.M1_EXTRA = [
+   {
+     id:'luyen5',q:'Tập ép với M1 thế nào?',
+     keys:['luyện 5 nhịp','luyện năm nhịp','tập ép với M1','luyện ép'],
+-    answer:'Mở Theo dõi rồi bấm Luyện 5 nhịp. Ép năm nhịp trên nộm, sau mỗi nhịp web chỉ lực dồn sang trái hay phải và nhắc dời tay về phía nào.',
++    answer:'Mở Theo dõi rồi bấm Luyện 5 nhịp. Ép năm nhịp trên nộm, sau mỗi nhịp web chỉ lực dồn sang trái hay phải và nhắc dời tay về phía nào. Bật Đọc to thì máy nói luôn, không phải nhìn màn hình.',
+     why:'Nút dị vật bật ra không cho biết tay dồn lực sang bên nào. M1 đo riêng hai bên nên người tập thấy và chỉnh ngay ở nhịp sau.',
+     fact:'Phần này giúp chỉnh tay, không chấm đạt. Một lượt năm nhịp chưa chứng minh người tập tiến bộ.',
+     source:['Luyện 5 nhịp','#luyen-ep'],
+diff --git a/tn03/docs/phieu-duyet.html b/tn03/docs/phieu-duyet.html
+index aa1b59e..7f26f2f 100644
+--- a/tn03/docs/phieu-duyet.html
++++ b/tn03/docs/phieu-duyet.html
+@@ -61,8 +61,8 @@
+ <tr><td>5</td><td>Rút USB, cắm lại dây bên phải. Làm như vậy với bên trái.</td><td>Trang ghi đúng bên trái. Cắm lại đủ thì hết báo.</td><td class="o"></td><td class="sua"></td></tr>
+ <tr><td>6</td><td>Đang đo thì rút cáp USB, chờ 5 giây, cắm lại.</td><td>Trang báo mất kết nối. Bấm Kết nối USB thì đo tiếp.</td><td class="o"></td><td class="sua"></td></tr>
+ <tr><td>7</td><td>Vào Cấu tạo, Một nhịp ép, bước 8, bấm Ép thật trên M1 rồi ép.</td><td>Tay, hai mũi tên và số trên hình chạy theo lực đang ép.</td><td class="o"></td><td class="sua"></td></tr>
+-<tr><td>8</td><td>Vào Luyện 5 nhịp, ép đủ 5 lần.</td><td>Đếm đủ 5, sau mỗi lần nói lực dồn về bên nào.</td><td class="o"></td><td class="sua"></td></tr>
+-<tr><td>9</td><td>Chép bản mang đi thi vào đúng máy tính sẽ mang đi. Tắt Wi-Fi, mở 00-MO-DAY-TRUOC.</td><td>Đủ sáu dấu tích, mở được cả năm nút.</td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>8</td><td>Vào Luyện 5 nhịp, ép đủ 5 lần.</td><td>Đếm đủ 5. Sau mỗi lần, trang chỉ và đọc to lực dồn về bên nào.</td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>9</td><td>Chép bản mang đi thi vào đúng máy tính sẽ mang đi. Tắt Wi-Fi, mở 00-MO-DAY-TRUOC.</td><td>Đủ bảy dấu tích, loa thì bấm nghe thử. Mở được cả năm nút.</td><td class="o"></td><td class="sua"></td></tr>
+ <tr><td>10</td><td>Nối máy chiếu, mở Trình bày ngắn, bấm F.</td><td>Đứng cuối phòng đọc được chữ. Mũi tên trái, phải chuyển bước.</td><td class="o"></td><td class="sua"></td></tr>
+ </tbody></table>
+ <p><small>Có khói, mùi khét hay nóng bất thường thì dừng ngay, không thử tiếp. Chỉ tháo dây khi đã rút USB.</small></p>
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index abe6190..c9014f0 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -102,7 +102,7 @@
+  <ul>
+  <li><b>Đặng Gia Khánh</b> hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Anh cũng đề nghị chỉnh sửa mô phỏng và phim. Cần đối chiếu phạm vi làm thực tế với học sinh và trường. Dòng tên trên web không xác nhận tư cách người hướng dẫn hay chuyên gia.</li>
+  <li><b>ChatGPT và Codex</b> hỗ trợ lập trình, chỉnh sửa giao diện, dựng lại các cảnh minh họa, tổng hợp quy định, hỏi đáp, biên tập tóm tắt và poster dự thảo. Kiểm tra lại nội dung với báo cáo gốc và biểu mẫu chính thức.</li>
+- <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 28/12/2026: làm trang <a href="../bat-dau.html">Bắt đầu từ đây</a> và <a href="../trinh-bay.html">bài trình bày ngắn</a>, dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, vẽ lại hình trong ba phim chính, giữ nguyên lời đọc, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, vẽ lại 14 slide trên web, dựng bản poster đề xuất, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên. Giọng đọc ở nút Đếm giúp do máy tạo, bằng mô hình mở Supertonic 3.</li>
++ <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 28/12/2026: làm trang <a href="../bat-dau.html">Bắt đầu từ đây</a> và <a href="../trinh-bay.html">bài trình bày ngắn</a>, dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, vẽ lại hình trong ba phim chính, giữ nguyên lời đọc, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, vẽ lại 14 slide trên web, dựng bản poster đề xuất, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên. Giọng đọc ở nút Đếm giúp và Luyện 5 nhịp do máy tạo, bằng mô hình mở Supertonic 3.</li>
+  <li><b>Three.js, Blender, ModernGL và FFmpeg</b> phục vụ mô phỏng 3D, dựng hình và ghép phim. Cơ quan lấy từ <a href="tai-lieu-tham-khao.html#co-the-3d">dữ liệu BodyParts3D</a>, giấy phép CC BY 4.0. <a href="../media/voice-credit.txt?v=gp2">VieNeu-TTS v3 Turbo</a> tạo lời đọc bằng giọng Anh Khôi. Cảnh thực hành trên nộm là minh họa dựng lại.</li>
+  <li><b>AI trên thiết bị</b> là vấn đề riêng. Thử chạy thuật toán trên bo chưa cung cấp độ chính xác đã kiểm chứng. Cần nhãn độc lập để đánh giá. Trạm kiểm tra máy là phần phát triển thêm.</li>
+  </ul>
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 9ffe235..4e8a5a2 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -169,7 +169,7 @@
+ <details>
+ <summary id="luyen-ep">Luyện 5 nhịp trên nộm</summary>
+ 
+-<p>Mở <a href="../#luyen-ep">Luyện 5 nhịp</a>, bấm <strong>Kết nối USB</strong>. Đứng sau nộm, ép năm nhịp, nhả hẳn tay sau mỗi nhịp. Web kêu bíp khi đã ghi, chỉ lực dồn sang bên nào và nhắc dời tay về phía nào.</p>
++<p>Mở <a href="../#luyen-ep">Luyện 5 nhịp</a>, bấm <strong>Kết nối USB</strong>. Đứng sau nộm, ép năm nhịp, nhả hẳn tay sau mỗi nhịp. Web kêu bíp khi đã ghi, chỉ lực dồn sang bên nào và nhắc dời tay về phía nào. Bật <strong>Đọc to</strong> thì máy nói luôn, ví dụ “Lệch trái, dời tay sang phải”, người tập không phải nhìn màn hình.</p>
+ <p>Đủ năm nhịp thì hiện kết quả của lượt. Ép tiếp hoặc bấm <strong>Ép lượt mới</strong> là sang lượt sau. Bảng bên dưới giữ các lượt trong trình duyệt của máy này, muốn dùng nơi khác thì lưu CSV.</p>
+ <p><strong>Vùng tập:</strong> hiệu chuẩn xong thì mời giảng viên ép ít nhất hai lượt trên cùng một nộm. Mở <strong>Vùng tập</strong> ở cuối trang, chọn các lượt đó, ghi tên nộm rồi bật. Từ lúc đó web báo thêm nhẹ, đúng hay mạnh. Chưa đủ ba bước thì web chỉ hiện lực, độ lệch và độ đều.</p>
+ <p>Chỉ tập trên nộm. Vùng tập là mục tiêu bài tập, không phải lực cứu người thật.</p>
