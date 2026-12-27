@@ -1,0 +1,455 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index 170dd28..00f9b33 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -416,7 +416,7 @@ function render(reset=true){
+    intro.innerHTML=index===0?`
+      <div class="eyebrow"><span></span> TN03 &nbsp; / &nbsp; VẬT LÝ KỸ THUẬT</div>
+      <h1>Đo lực ép bụng<br>trên nộm với <em>M1</em></h1>
+-     <p>Khi tập sơ cứu hóc dị vật, lực ép dồn về bên nào? Hai cảm biến dưới tấm ép đo riêng lực bên trái và bên phải.</p>
++     <p>Khi tập ép bụng, sinh viên không biết mình ép yếu, mạnh hay lệch. M1 biến cảm giác tay thành số đo.</p>
+      <a class="batDau" href="bat-dau.html"><b>Bắt đầu từ đây</b><small>Có người bị hóc · Máy M1 có lỗi</small>${icon('ArrowRight')}</a>
+      <div class="actions"><button class="btn blue" data-film="0">${icon('Play')} Xem tổng quan <span>1:40</span></button><a class="btn" href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a></div>
+      <div class="firstLinks"><a href="?xem=sai#cau-tao">${icon('Hand')} Ép sai thì sao?</a><a href="?xem=m1#cau-tao">${icon('Boxes')} Máy M1</a><a href="?xem=day#cau-tao">${icon('Focus')} Dò dây</a></div>`:index===6?intro.dataset.home:'<div class="eyebrow"><span></span> PHỤ LỤC IIIa <b>/</b> MỤC 2.2</div><h1>Cấu tạo cụm ép <em>M1</em></h1><p>Chọn tên cụm trên mô hình để xoay riêng từng bộ phận và đối chiếu với ảnh thật. Kéo thanh trượt để dừng ở bất kỳ bước nào.</p><div class="actions">'+button('gallery','Ảnh trên nộm','Images','btn blue')+'<a class="btn" href="assets/M1.glb?v=m1nam" download>'+icon('Download')+'Tải GLB</a></div>';
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index a935432..79084de 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -388,6 +388,17 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+   // Câu người xem gõ tự nhiên. Chữ bỏ dấu hay trùng nhau ("dây" với "đây", "trễ" với "trẻ") nên chỗ nào dễ nhầm thì xét chữ còn dấu.
+   const NONE={};
+   const natural=[
++    // người mới hỏi: bắt đầu từ đâu, cấp cứu có dùng máy không, ép sai thì sao, góc không hiện số
++    [/./,'batdau',r=>/(bắt đầu|xem)( (từ|ở))? (đâu|phần nào trước|chỗ nào trước)/i.test(r)&&/chưa biết|người mới|mới (vào|xem)|đầu tiên|trước/i.test(r)],
++    [/./,'raplai',r=>/(ráp|lắp)( lại)?( các)?( bộ phận)?( phần)?( cái)? ?(máy|m1|vào nhau|lại|từng phần)?.*(thế nào|ra sao|sao|thứ tự|cách|theo)|(cách|thứ tự) (ráp|lắp)/i.test(r)&&!/nộm|bụng|web|phim|mất bao|bao lâu|pin|ai (lắp|ráp)|đai/i.test(r)],
++    [/./,'tusua',r=>/tự sửa|sửa (được )?(máy|m1)|(máy|m1).*(hỏng|lỗi).*(ai|sao|tự) .*sửa/i.test(r)&&!/web|trang|số liệu|báo cáo/i.test(r)],
++    [/./,'trinhngan',r=>/(trình bày|thuyết trình|trình chiếu).*(ngắn|6 bước|sáu bước|5 bước|năm bước)/i.test(r)],
++    [/./,'bsduyet',r=>/(bác sĩ|giảng viên|y khoa|chuyên môn|ai).*(duyệt|kiểm tra|thẩm định|xem lại).*(nội dung|sơ cứu|y khoa|chưa)|(sơ cứu|y khoa).*(ai|đã).*(duyệt|kiểm tra)/i.test(r)&&!/máy|số đo|kết quả|số liệu|độc lập/i.test(r)],
++    [/./,'capcuu',r=>/(dùng|mang|gắn|đeo|cần)\s.*(máy|m1)|(máy|m1|trang|web).*(dùng|cứu)/i.test(r)&&/cấp cứu|cứu người|người (bị )?hóc thật|hóc thật|ca thật/i.test(r)&&!/vì sao|bao nhiêu|đo gì|tập/i.test(r)],
++    [/./,'epsai',r=>/ép sai|sai lực|(ép|lực) (không|ko) đúng/i.test(r)&&/(gì|sao|thế nào|hậu quả|nguy hiểm|tổn thương)(?=[\s?.,!]|$)/i.test(r)&&!/m1|máy|báo|web/i.test(r)],
++    [/./,'mualk',r=>/(mua|thay)\s.*(linh kiện|loadcell|cảm biến|mạch|bo)( nào| gì| ở đâu| mới)?|linh kiện.*mua/i.test(r)&&/nào|ở đâu|chỗ nào|loại gì/i.test(r)&&!/bao nhiêu|giá|tiền|hóa đơn|chứng từ/i.test(r)],
++    [/./,'bendung',r=>/bên (trái|phải).*(không (lên|có|hiện|đổi|nhận|chạy)|đứng im)/i.test(r)&&/số|im|tín hiệu/i.test(r)&&!/nhịp|r\d|vì sao.*lệch|còn đúng/i.test(r)],
++    [/./,'gocmat',r=>/góc.*(--|không (lên|hiện|có|đổi|chạy)|mất|trống|gạch)|(--\.-|không có) .*góc/i.test(r)&&!/chụp|nhìn|xoay|hình|camera/i.test(r)],
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
+     [/\b(in|ban giay)\b.*\b(cau hoi|54 cau|phan bien)\b|\b(cau hoi|54 cau|phan bien)\b.*\b(in ra|ra giay|ban in)\b/,'inbo'],
+     [/\b(phim|video|clip)\b.*\b(gioi thieu|tong quan|ban tin)\b/,'learn'],
+@@ -525,6 +536,8 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'learn',r=>/hướng dẫn (sử dụng|dùng)|cách (sử )?dùng (máy|m1|web|trang)/i.test(r)],
+     [/./,'hocthat',r=>/(ép|vỗ)\s.*(chưa|không|vẫn chưa) (ra|bật|được)(?=[\s?.,]|$)/i.test(r)&&/sao|làm gì|tiếp/i.test(r)&&!/nộm|m1|máy|web|trang|nút|bấm|usb/i.test(r)],
+     [/./,'khongep',r=>/(khi|đang|còn|vẫn) ho\s.*(vỗ|ép)/i.test(r)],
++    [/./,'phequan',r=>/(rơi|lọt|vào|xuống|nằm|kẹt|mắc)\s.*(phế quản|phổi)|khò khè|tức ngực một bên/i.test(r)&&/dị vật|hóc|kẹt|khò khè|tức ngực|hạt|viên/i.test(r)&&!/khí quản hay|hay phế quản|làm sao biết|dấu hiệu/i.test(r)],
++    [/./,'chohoc',r=>/(khàn|mất) tiếng|thở rít|(làm sao|sao|dấu hiệu|cách nào).*(biết|nhận ra|cho biết|nào).*(kẹt|nằm|mắc|ở) ?(ở )?(đâu|chỗ nào|khí quản|phế quản|thanh quản)/i.test(r)&&/dị vật|hóc|kẹt|mắc/i.test(r)],
+     [/./,'gpket',r=>/dị vật.*(nằm|ở|kẹt|mắc) (ở )?(đâu|chỗ nào)/i.test(r)],
+     [/./,'sododay',r=>/(bao nhiêu|mấy) (sợi|dây)/i.test(r)&&!/đai|hở|đứt|lỏng/i.test(r)],
+     [/./,'u13',r=>/cần (có |phải có )?(mạng|internet)|(không có|mất|thiếu) (mạng|internet)/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index a87612a..3f86e0b 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -139,7 +139,7 @@
+    "c11": "Đặt hộp màn hình bên ngoài giúp phần gắn trên bụng nộm mỏng hơn. Dây cáp dẹt đưa tín hiệu từ cụm ép về hộp.",
+    "c12": "Dùng đai cố định cụm đo ở bụng nộm rồi mặc áo phủ. Bỏ tay khỏi tấm ép và dùng chức năng trừ bì để máy lấy lúc chưa ép làm mốc 0.",
+    "c13": "Trong lần thử ngắn, số đo bên phải bớt dao động khi tắt Wi-Fi trên bo M1. TN03 dùng cáp USB để ghi lực và vẫn giữ Wi-Fi trên bo ở trạng thái tắt.",
+-   "c14": "780.000 đồng là dự toán tháng 11. Tổng 1.569.362 đồng gồm cả dụng cụ và vật tư dư. TN03 chưa xác định được giá một bộ M1.",
++   "c14": "Khoảng 850.000 đồng là ước tính, chưa chốt. 780.000 đồng là dự toán tháng 11. Tổng 1.569.362 đồng gồm cả dụng cụ và vật tư dư.",
+    "c15": "Theo dự toán tháng 11, hai dầm giá 90.000 đồng và đã nằm trong 235.000 đồng cho cảm biến cùng mạch đọc. Thêm 95.000 đồng vật tư cơ khí là 330.000 đồng.",
+    "c16": "Có 15 ảnh chụp lịch sử mua hàng cho 23 đơn. Ảnh ghi tiền cuối đơn và tên cửa hàng, chưa thấy số hóa đơn thuế.",
+    "c17": "Ảnh ngày 26/11 cho thấy màn hình đổi màu khi TN03 ép thử trên nộm. Ảnh xác nhận máy có phản hồi, còn độ chính xác cần kiểm tra riêng.",
+diff --git a/tn03/assets/bat-dau.css b/tn03/assets/bat-dau.css
+index d812444..9b86c17 100644
+--- a/tn03/assets/bat-dau.css
++++ b/tn03/assets/bat-dau.css
+@@ -48,3 +48,7 @@
+ .bdThan>p.bdChonGi{margin-top:12px;font-weight:600;color:var(--ink)}.bdChonGi+.bdChon{margin-top:9px}
+ @media(min-width:901px) and (max-height:700px){.bdBuoc{padding-top:10px}.bdThan h1{font-size:27px}.bdThan>p{font-size:16.5px;line-height:1.38}.bdChon button{min-height:56px;padding:5px 13px}.bdChon i{width:38px;height:38px}.bdChon i svg{width:24px;height:24px}.bdChon button:has(i){grid-template-columns:38px 1fr}.bdChon strong{font-size:17px}.bdChon small{margin-top:1px;font-size:14.5px}.bdKq{margin-top:8px;padding:8px 14px;font-size:16.5px}.bdThan>p.bdChonGi{margin-top:8px}.bdChonGi+.bdChon{margin-top:6px}.bdChon{gap:6px}.bdTam{height:96px}.bdDi{padding:8px 24px 9px}.bdDi .tBtn{min-height:44px}.bdCua{gap:10px;margin-top:12px}.bdCua button{min-height:96px;padding:13px 20px}.bdViec li{font-size:16.5px;line-height:1.35}.bdSoi button{min-height:38px}}
+ @media(max-width:900px) and (max-height:480px) and (orientation:landscape){#bd{display:grid;grid-template-columns:44% 56%;grid-template-rows:100%;gap:0;height:calc(100dvh - 58px)}.bdHinh{position:relative;top:0;height:100%;min-height:0}.bdThe{overflow:hidden}.bdThan{overflow:auto}.bdBuoc{padding-top:9px}.bdDi{position:static;padding:7px 14px}.bdDi .tBtn{min-height:42px}.bdThu #bd{height:100dvh;margin:0}.bdTrinh #bd{display:block;height:auto}.bdTrinh .bdHinh{position:absolute}.bdTrinh .bdChu{padding:0 20px 74px}.bdTrinh .bdCham{bottom:64px!important}}
++.bdTo.xanh{background:var(--blue)}
++.bdRap{display:grid;gap:4px;margin-top:14px;padding:0;list-style:none;counter-reset:r}.bdRap button{position:relative;display:block;width:100%;min-height:42px;padding:8px 14px 8px 52px;border:0;border-radius:13px;background:none;text-align:left;color:var(--ink)}.bdRap button:before{content:counter(r);counter-increment:r;position:absolute;left:10px;top:6px;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e9eff5;color:#44576f;font-weight:700;font-size:15.5px}.bdRap b{display:block;font-size:18px;font-weight:600;line-height:26px;letter-spacing:-.02em}.bdRap small{display:block;font-size:16.5px;line-height:1.42;color:#2c405b}.bdRap button:hover{background:#f3f7fb}.bdRap .xong:before{background:#cdeae1;color:#0a7452}.bdRap [aria-current=true]{background:#eef8f6}.bdRap [aria-current=true]:before{background:var(--blue);color:#fff}
++@media(min-width:901px) and (max-height:860px){.bdRap{margin-top:8px;gap:2px}.bdRap button{min-height:36px;padding:5px 12px 5px 48px}.bdRap button:before{top:4px;width:27px;height:27px;font-size:14.5px}.bdRap b{font-size:16.5px;line-height:25px}.bdRap small{font-size:15.5px;line-height:1.36}}
++@media(max-width:900px){.bdRap button{padding-left:46px}.bdRap button:before{left:6px}.bdRap:not(.het) li:not(:has([aria-current=true])){height:0;overflow:hidden}.bdRap:not(.het){gap:0}}
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index ead33e6..b52ad3b 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -22,14 +22,34 @@
+  function datBi(at,r=9){if(!bi){bi=new T.Mesh(new T.SphereGeometry(1,40,28),new T.MeshStandardMaterial({color:0x8a3fd8,emissive:0x3a1466,roughness:.25,metalness:.05,depthTest:false,transparent:true,opacity:.97}));bi.renderOrder=40;E.scene.add(bi);}bi.visible=!!at;if(at){bi.position.copy(at);bi.scale.setScalar(r);}}
+  const BA=()=>[['Thanh quản: mất tiếng',new T.Vector3(-.6,1499,2)],['Khí quản: ho sặc',tam('khi-quan',1405,1425,-30,30,[0,1415,-8])],['Phế quản: khò khè',tam('phe-quan',1342,1357,-32,-9,[-20,1349,-20])]];
+  function datBa(L){while(them.length<3){const m=new T.Mesh(new T.SphereGeometry(1,40,28),new T.MeshStandardMaterial({color:0x8a3fd8,emissive:0x3a1466,roughness:.25,metalness:.05,depthTest:false,transparent:true,opacity:.97}));m.renderOrder=40;E.scene.add(m);them.push(m);}them.forEach((m,k)=>{m.visible=!!L;if(L){m.position.copy(L[k][1]);m.scale.setScalar(8.5);}});}
++ // ráp máy từng cụm: cụm đang ráp bay từ ngoài vào đúng chỗ, cụm chưa tới lượt thì ẩn
++ const RAP=[
++  {ten:'Đế mica và hai đai',k:['de','dai'],tu:[0,-60,0],chu:'Đế áp lên bụng nộm. Hai đai ôm quanh, giữ máy đứng yên.'},
++  {ten:'Hai dầm đo lực',k:['dam1','dam2'],tu:[0,85,0],chu:'Một dầm bên trái, một dầm bên phải, nằm trên đế.'},
++  {ten:'Ngàm và bu lông chặn',k:['ngam','chan'],tu:[0,85,0],chu:'Ngàm cho tấm lên xuống, không xô ngang. Bu lông chặn để không ép quá sâu.'},
++  {ten:'Tấm ép',k:['tam','be','fsr','fsrDay','goc','gocDay'],tu:[0,100,0],chu:'Úp lên hai dầm. Trên tấm có cảm biến chạm và cảm biến góc.'},
++  {ten:'Mạch đọc lực',k:['doc','docDay'],tu:[64,52,20],chu:'Dây hai dầm cắm vào đây, bên trái và bên phải đi riêng.'},
++  {ten:'Cáp dẹt',k:['cap'],tu:[20,64,-20],chu:'Nối cụm ép với hộp. Tuột giắc này thì mất hết tín hiệu.'},
++  {ten:'Hộp điều khiển',k:['hop','esp','man','manDay','nap','nut','usb'],tu:[46,74,0],chu:'Bên trong có bộ xử lý và màn hình. Cổng USB ở cạnh hộp.'}];
++ let mui=null;
++ function rap(V,n){
++  const thu={};RAP.forEach((r,i)=>r.k.forEach(k=>{thu[k]=i;}));const em=(x,a,b)=>{const q=Math.min(1,Math.max(0,(x-a)/(b-a)));return q*q*(3-2*q);};
++  const g=window.KP.bounds(T,V.nodes.filter(x=>RAP[n].k.includes(x.key)&&!x.wire)).getCenter(new T.Vector3()),tu=new T.Vector3(...RAP[n].tu),dai=tu.length(),huong=tu.clone().normalize(),p=new T.Vector3(),q=new T.Vector3();
++  if(!mui)mui=V.kit.arrow(0xf0620f,3);
++  for(const x of V.nodes){const i=thu[x.key];x.want.a=x.now.a=i!==undefined&&i<=n?1:0;x.want.g=x.now.g=0;x.lastFade=NaN;}
++  return t=>{const k=1-em(t,.35,1.5);V.kit.off();E.untag();
++   for(const x of V.nodes){const i=thu[x.key];if(i===undefined)continue;const s=i===n?k:0;x.fade=1;x.group.rotation.set(0,0,0);x.group.position.set(tu.x*s,tu.y*s,tu.z*s);x.want.h=i===n&&t<2.6?1:0;}
++   mui.set(p.copy(g).addScaledVector(huong,dai*k+78),q.copy(g).addScaledVector(huong,dai*k+30),k>.02?Math.min(1,t*4)*Math.min(1,k*5):0);};
++ }
+  async function canh(c){
+   const n=++luot;thoi();dau.hidden=true;nhan.hidden=!c.nhan;if(c.nhan){nhan.textContent=c.nhan;nhan.className='bdNhan '+(c.kieu||'');}
+   try{
+    await window.KPtai.can(c.v);if(n!==luot)return;if(!E){E=window.KP.engine(san,{});window.BD_E=E;}
+-   await E.load(c.v);if(n!==luot)return;const V=E.vat;if(!V.frame0)V.frame0=V.frame;V.frame=V.frame0;for(const x of V.nodes)if(x.group&&x.anTam){x.group.visible=true;x.anTam=false;}for(const o of V.hat||[])o.visible=true;V.hat=null;
++   await E.load(c.v);if(n!==luot)return;const V=E.vat;if(!V.frame0)V.frame0=V.frame;V.frame=V.frame0;for(const x of V.nodes){if(x.want)x.want.h=0;if(x.group&&x.anTam){x.group.visible=true;x.anTam=false;}}for(const o of V.hat||[])o.visible=true;V.hat=null;
+    window.KP.thu=c.thu||null;datBi(null);if(them.length)datBa(null);E.select(c.k?window.KP_DATA[c.v].phan.findIndex(p=>p.id===c.k):-1,true);if(c.ho)E.setBad(true);if(c.che)E.setMode(c.che);
+    if(c.may)E.S.go(c.may(E.S.goal,san.clientWidth/Math.max(1,san.clientHeight)),true);E.S.shift(c.dx&&innerWidth>900?c.dx:0,TRINH&&innerWidth<=900?.19:0);san.classList.toggle('kin',!!c.kin);san.classList.toggle('coTen',!!c.che);E.clock=c.t||0;E.play(!!c.chay);
+    if(c.im){const an=V.nodes.filter(x=>c.chi?!c.chi.includes(x.key):x.key==='di-vat'||x.key==='tay');let da=0;V.frame=(...a)=>{if(da<3){V.frame0.apply(V,a);da++;}E.kit.off();V.kit?.off?.();E.untag();for(const x of an){x.group.visible=false;x.anTam=true;}if(!V.hat){V.hat=[];V.root.traverse(o=>{if(o.isInstancedMesh&&o.visible)V.hat.push(o);});}for(const o of V.hat)o.visible=false;c.moi?.();};}
++   if(c.rap!==undefined){V.frame=rap(V,c.rap);E.S.user=true;E.play(true);}
+    E.S.touch();tai.classList.add('off');if(c.xong)c.xong();
+   }catch(e){console.warn('Không mở được 3D',e);tai.classList.add('off');san.classList.add('hong');}
+  }
+@@ -55,7 +75,7 @@
+  }
+  /* ====== HAI LỐI ĐI CHO NGƯỜI MỚI ====== */
+  const than=$('.bdThan'),toi=$('[data-toi]'),lui=$('[data-lui]'),buoc=$('.bdBuoc');
+- let loi='',i=0,chon=-1,cho=0,sai=0,vo=0,ep=0,lan=[],kho='',den='',so1='';
++ let loi='',i=0,chon=-1,cum=0,cho=0,sai=0,vo=0,ep=0,lan=[],kho='',den='',so1='';
+  const xa=(k)=>(g,a)=>({dist:g.dist*k*(a<.9?1.14:1)});
+  const theo=()=>{if(dau.hidden)return;if(E?.S.project){const [x,y]=E.S.project(new T.Vector3(0,1388,-120));dau.style.left=x+'px';dau.style.top=y+'px';}requestAnimationFrame(theo);};
+  const cham=n=>'<span>'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'co':'')+'"></i>').join('')+'</span><b>'+n+'/5</b>';
+@@ -103,8 +123,8 @@
+     const loi=n<5?'Hãy ép đủ 5 lần ở màn trước.':!trai&&!phai?'<b>Cả 5 lần đều ở gần giữa.</b> Giữ tay như vậy.':trai&&phai?'<b>Lúc lệch trái, lúc lệch phải.</b> Nhìn chỗ đặt tay trước mỗi lần ép.':trai?`<b>${trai} lần dồn về bên trái.</b> Lần sau dời nắm tay sang phải một chút.`:`<b>${phai} lần dồn về bên phải.</b> Lần sau dời nắm tay sang trái một chút.`;
+     return '<h1 tabindex="-1">Em vừa làm thế nào?</h1>'+hop(trai+phai?'nang':'','',loi)+(n?'<div class="bdLan">'+lan.map((x,k)=>`<div>Lần ${k+1}<u><i style="--x:${50+x.e/NUA*46}%"></i></u><span>${N1(x.F)} N, ${mucLech(x.e)}</span></div>`).join('')+'</div><p class="bdNho">Lần mạnh nhất hơn lần nhẹ nhất '+N1(Math.max(...F)-Math.min(...F))+' N. Số minh họa.</p>':'')+'<ol class="bdY"><li>Không ho, không nói được là hóc nặng, gọi 115</li><li>5 vỗ lưng, 5 ép bụng, lặp lại</li><li>M1 đo lực hai bên khi tập trên nộm</li></ol><p class="bdHang"><button type="button" class="tBtn" data-tap>Tập lại</button><a class="tBtn" href="./?xem=nhip&phan=ket-qua#cau-tao">Xem 17 nhịp đo thật</a></p>';}]},
+   may:{ten:['Cách ráp','Có khói?','Màn hình?','Số có đổi?','Chỗ sửa'],man:[
+-   ()=>{canh({v:'m1',k:'',chay:cho!==9,che:cho===9?'':'apart',nhan:'Kéo để xoay 360°'});
+-    return '<h1 tabindex="-1">Máy ráp thế nào?</h1><p>Kéo hình để xoay. Bấm hai nút để tách ra hoặc ráp lại.</p><div class="bdHang to"><button type="button" class="tBtn" data-tach="1">Tách rời</button><button type="button" class="tBtn" data-tach="0">Ráp lại</button></div><ol class="bdViec"><li>Tấm đế và hai đai áp vào bụng nộm.</li><li>Bốn ngàm, hai gối đo lực, tấm ép ở trên.</li><li>Mạch đọc nối cáp dẹt về hộp có màn hình.</li></ol><p class="bdHang"><a class="tBtn" href="./?xem=lap#cau-tao">Gắn M1 lên nộm, từng bước</a><a class="tBtn" href="./?xem=m1#cau-tao">Từng bộ phận</a></p>';},
++   ()=>{const roi=cum===-1,g=cum>4;canh(roi?{v:'m1',k:'',che:'apart',nhan:'Kéo để xoay 360°'}:{v:'m1',k:'',rap:cum,nhan:'Kéo để xoay 360°',may:(q,a)=>g?{yaw:.5,pitch:.44,dist:a<.9?1010:850,x:84,y:26,z:-8}:{yaw:.62,pitch:.36,dist:a<.9?690:585,x:4,y:44,z:0}});
++    return '<h1 tabindex="-1">Máy ráp thế nào?</h1><ol class="bdRap'+(roi?' het':'')+'">'+RAP.map((r,k)=>`<li><button type="button" data-cum="${k}" aria-current="${k===cum}" class="${k<cum?'xong':''}"><b>${r.ten}</b>${k===cum?'<small>'+r.chu+'</small>':''}</button></li>`).join('')+'</ol>'+(roi?'':'<button type="button" class="bdTo xanh" data-cum="'+(cum>=RAP.length-1?0:cum+1)+'">'+(cum>=RAP.length-1?'Ráp lại từ đầu':'Ráp phần tiếp theo')+'</button>')+'<p class="bdHang"><button type="button" class="tBtn" data-cum="'+(roi?0:-1)+'">'+(roi?'Ráp từng phần':'Tách rời, xem tên từng phần')+'</button><a class="tBtn" href="./?xem=lap#cau-tao">Gắn M1 lên nộm</a></p>';},
+    ()=>{canh({v:'m1',k:'hop',chay:true,kin:true});
+     return '<h1 tabindex="-1">Có khói, mùi khét hay nóng bất thường không?</h1>'+(kho==='co'?hop('bat','Dừng ngay','<b>Không dùng máy nữa, không quét lỗi.</b> Chỉ rút USB khi thấy an toàn, đừng chạm vào bo. Có khói hoặc lửa thì rời ra xa và <a href="tel:114">gọi 114</a>.'):'')+nut('kho',[{ma:'co',lop:'bat',hinh:CAM,ten:'Có'},{ma:'khong',lop:'nhe',hinh:TICK,ten:'Không'}],kho);},
+    ()=>{canh({v:'m1',k:'man',chay:true,kin:true});
+@@ -141,21 +161,21 @@
+  goc.addEventListener('keyup',e=>{if(e.target.closest?.('.bdTam')&&(e.key===' '||e.key==='Enter')){e.preventDefault();nha();}});
+  addEventListener('blur',nha);
+  goc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,lai=s=>{mo(i,true);than.querySelector(s)?.focus({preventScroll:true});};
+-  if('loi' in d){loi=d.loi;cho=0;mo(0);}
++  if('loi' in d){loi=d.loi;cho=0;mo(0);sanHinh();}
+   else if('chon' in d){chon=+d.chon;lai('[data-chon="'+chon+'"]');than.scrollTop=0;if(innerWidth<=900)scrollTo({top:0});}
+   else if('cho' in d){cho=+d.cho;lai('[data-cho="'+cho+'"]');}
+   else if('sai' in d){sai=+d.sai;lai('[data-sai="'+sai+'"]');}
+-  else if('tach' in d){E?.setMode(+d.tach?'apart':'all');san.classList.toggle('coTen',!!+d.tach);E?.play(!+d.tach);}
+-  else if('ho' in d){E?.setBad(d.ho==='1');E?.S.touch();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
++  else if('cum' in d){cum=+d.cum;lai(b.classList.contains('bdTo')?'.bdTo':'[data-cum="'+Math.max(0,cum)+'"]');}
++  else if('ho' in d){const p=E?.vat.parts[E.sel];E?.setBad(d.ho==='1');if(p)E.S.go(p.viewBad||p.view);E?.S.touch();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));}
+   else if('kho' in d){kho=d.kho;kho==='co'?lai('[data-kho=co]'):mo(2);}
+   else if('den' in d){den=d.den;mo(den==='co'?3:4);}
+   else if('so' in d){so1=d.so;den='co';mo(4);}
+   else if('man' in d)mo(+d.man);else if('lam' in d)lam();else if('lai' in d){vo=ep=0;mo(2,true);}else if('tap' in d){lan=[];mo(4);}
+   else if('lui' in d){if(i)mo(loi==='may'&&i===4&&den==='khong'?2:i-1);else{loi='';mo(0);}}
+-  else if('toi' in d){if(i===MAN[loi].man.length-1){loi='';chon=-1;cho=sai=vo=ep=0;lan=[];kho=den=so1='';mo(0);}else{if(loi==='hoc'&&i===4&&lan.length&&lan.length<5){noi('Còn '+(5-lan.length)+' lần nữa là đủ 5.','lech');than.querySelector('.bdTam')?.focus();return;}mo(i+1);}}});
++  else if('toi' in d){if(i===MAN[loi].man.length-1){loi='';chon=-1;cum=cho=sai=vo=ep=0;lan=[];kho=den=so1='';mo(0);}else{if(loi==='hoc'&&i===4&&lan.length&&lan.length<5){noi('Còn '+(5-lan.length)+' lần nữa là đủ 5.','lech');than.querySelector('.bdTam')?.focus();return;}mo(i+1);}}});
+  const h=/^#(hoc|may)(?:-(\d))?/.exec(location.hash);if(h)loi=h[1];mo(h&&h[2]?+h[2]-1:0);
+  addEventListener('hashchange',()=>{const q=/^#(hoc|may)(?:-(\d))?/.exec(location.hash);if(q&&(q[1]!==loi||+(q[2]||1)-1!==i)){loi=q[1];mo(+(q[2]||1)-1);}});
+  if(THU)addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement)location.href='trinh-bay.html#'+THU;});
+  window.BD={mo,get loi(){return loi;},get i(){return i;},get lan(){return lan;}};
+- wait(2500).then(async()=>{for(const v of ['nguoi','lap','sai','day','m1'])await window.KPtai.can(v).catch(()=>{});});
++ const sanHinh=()=>wait(1800).then(async()=>{for(const v of loi==='may'?['m1','day']:loi?['nguoi','lap','sai']:[])await window.KPtai.can(v).catch(()=>{});});sanHinh();
+ })();
+diff --git a/tn03/assets/fault-path.js b/tn03/assets/fault-path.js
+index 9569eab..29b1cab 100644
+--- a/tn03/assets/fault-path.js
++++ b/tn03/assets/fault-path.js
+@@ -37,7 +37,7 @@ window.M1Paths=(()=>{
+    lead:'Chỉ gối trái mất. Gối phải đi qua cùng giắc và cùng bó dây vẫn có số.',
+    checks:[
+     step('usb','Đang cắm đúng cổng COM/UART','GPIO 19 là xung của bo HX711 số 1 và cũng là chân của cổng USB còn lại. Cắm nhầm cổng có thể làm mất riêng F₁.'),
+-    step('sm2','Giắc số 2 · chân 1 (DT) và 2 (SCK)','Rút ra, xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
++    step('sm2','Giắc số 2 · chân 1 (DT) và 2 (SCK)','Rút cáp USB, tháo giắc này ra xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
+     step('cell1','Dây gối trái F₁','Lần theo dây, tìm chỗ bị đai siết hoặc cấn vào mép mica.'),
+     step('hx1','Bo HX711 số 1','Đổi chéo hai gối đo giữa hai bo. Lỗi đi theo dây thì xem gối, lỗi ở lại thì xem bo.',true),
+     header('GPIO 18, 19')
+@@ -48,7 +48,7 @@ window.M1Paths=(()=>{
+   f2:{
+    lead:'Chỉ gối phải mất. Gối trái đi qua cùng giắc và cùng bó dây vẫn có số.',
+    checks:[
+-    step('sm2','Giắc số 2 · chân 3 (DT) và 4 (SCK)','Rút ra, xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
++    step('sm2','Giắc số 2 · chân 3 (DT) và 4 (SCK)','Rút cáp USB, tháo giắc này ra xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
+     step('cell2','Dây gối phải F₂','Lần theo dây, tìm chỗ bị đai siết hoặc cấn vào mép mica.'),
+     step('hx2','Bo HX711 số 2','Đổi chéo hai gối đo giữa hai bo. Lỗi đi theo dây thì xem gối, lỗi ở lại thì xem bo.',true),
+     header('GPIO 41, 42')
+@@ -59,7 +59,7 @@ window.M1Paths=(()=>{
+   pair:{
+    lead:'Hai lực cùng mất trong khi kênh khác vẫn chạy. Tìm phần chung của hai bo HX711 trước.',
+    checks:[
+-    step('sm2','Giắc số 2 · chân 1 đến 4','Cả hai bo HX711 gửi số qua bốn chân này. Rút ra, xem chân tụt, rồi cắm lại.'),
++    step('sm2','Giắc số 2 · chân 1 đến 4','Cả hai bo HX711 gửi số qua bốn chân này. Rút cáp USB, tháo giắc này ra xem chân tụt, rồi cắm lại.'),
+     step('sm1','Giắc số 1 · chân 1 (3,3 V) và 2 (GND)','Hai chân này cấp nguồn ra cụm bụng. Đo 3,3 V ngay tại chân nguồn của từng bo HX711.',true),
+     step('hx1','Hai bo HX711','Xem mối hàn nguồn và tụ dán keo trên bo xanh ở cạnh cụm ép.',true),
+     header('GPIO 18, 19, 41, 42')
+@@ -108,7 +108,7 @@ window.M1Paths=(()=>{
+   const pin=both?'chân 5 và 6':one==='in'?'chân 5':'chân 6',gpio=both?'GPIO 4, 5':lines[one].gpio;
+   return [
+    step(one==='in'?'fsrin':'fsrup',both?'Đuôi hai màng chạm':'Đuôi màng '+(one==='in'?'ép vào':'ép lên'),'Xem đoạn gập và mối nối bọc xanh. Chạm thử vào màng, số ADC phải đổi.'),
+-   step('sm2','Giắc số 2 · '+pin,'Rút ra, xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
++   step('sm2','Giắc số 2 · '+pin,'Rút cáp USB, tháo giắc này ra xem chân tụt, rồi cắm lại đến khi chốt kêu.'),
+    header(gpio)
+   ]
+  };
+@@ -154,12 +154,10 @@ window.M1Paths=(()=>{
+  }
+  // One plain sentence for the top of the card. It names what went quiet, or
+  // the shared stretch when several channels went quiet together.
+- function headline(name,bad,code){
+-  const shared={plug2:'Nghi giắc số 2 bị hở',power:'Nghi mất nguồn 3,3 V ra cụm bụng',trunk:'Nghi bó dây vào hộp bị hở'}[name];
+-  if(shared)return shared;
+-  const who=name==='touch'?bad.has('in')&&bad.has('up')?'Hai màng chạm':bad.has('in')?'Màng ép vào':'Màng ép lên':
+-   {imu:'Cảm biến góc',f1:'Gối trái F₁',f2:'Gối phải F₂',pair:'Cả hai gối đo'}[name];
+-  return who+' '+({NO_ACK:'không trả lời',FROZEN:'đứng yên',STATIC:'đứng yên',ZERO:'chỉ gửi toàn số 0',MISSING:'không gửi số',OPEN:'nghi bị hở dây'}[code]||'cần kiểm tra')
++ function headline(name,bad){
++  return {plug2:'Có thể giắc số 2 bị lỏng',power:'Có thể mất nguồn 3,3 V ra cụm bụng',trunk:'Có thể bó dây vào hộp bị hở',
++   touch:bad.has('in')&&bad.has('up')?'Có thể dây hai màng chạm bị lỏng':bad.has('in')?'Có thể dây màng ép vào bị lỏng':'Có thể dây màng ép lên bị lỏng',
++   imu:'Có thể đầu cắm cảm biến góc bị lỏng',f1:'Có thể dây cảm biến bên trái bị lỏng',f2:'Có thể dây cảm biến bên phải bị lỏng',pair:'Có thể giắc số 2 bị lỏng, cả hai bên mất số'}[name]||'Cần kiểm tra đường dây'
+  }
+  function analyze(snapshot,event){
+   if(!event||snapshot?.mono||snapshot?.danger)return null;
+@@ -186,7 +184,7 @@ window.M1Paths=(()=>{
+   const cleared=proof.filter(([label,by,every])=>!used.has(node[label])&&(every?by.every(id=>live.includes(id)):by.some(id=>live.includes(id)))).map(p=>p[0]);
+   const lead=split?'Hơn một nhánh cùng có dấu hiệu. Kiểm tra riêng từng nhánh, bắt đầu từ nhánh đang chọn.':plan.lead;
+   return {
+-   name,title:headline(name,bad,event.code),lead,checks,states,cleared,bad:[...bad],
++   name,title:headline(name,bad),lead,checks,states,cleared,bad:[...bad],
+    notes:bad.has('imu')?motionNotes(snapshot?.mpu):[],
+    ok:live.length&&snapshot?.count!==0?plan.ok:'',no:plan.no,
+    loose:name==='imu'||name==='trunk',
+diff --git a/tn03/assets/fault-ui.css b/tn03/assets/fault-ui.css
+index 6a47517..b47e8bf 100644
+--- a/tn03/assets/fault-ui.css
++++ b/tn03/assets/fault-ui.css
+@@ -251,3 +251,5 @@
+  .fdGrid:has(.fdPath) #fd-canvas{height:clamp(300px,100dvh - 400px,430px)}
+ }
+ @media(min-width:1261px) and (max-height:780px){#fd-demo{flex-wrap:nowrap}#fd-demo>.fdRow{flex:none;gap:8px}#fd-demo .fdRow button{padding-inline:12px}#fd-demo select{max-width:176px}#fd-demo strong{font-size:12.5px;line-height:1.35;text-align:right}}
++
++a.fdNext{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;text-decoration:none;padding-bottom:16px}a.fdNext:hover{color:#143e82}a.fdNext svg{width:20px;height:20px;flex:none}a.fdNext+.fdNext{margin-top:0}
+diff --git a/tn03/assets/fault-ui.js b/tn03/assets/fault-ui.js
+index 73fa2d7..95feb55 100644
+--- a/tn03/assets/fault-ui.js
++++ b/tn03/assets/fault-ui.js
+@@ -307,6 +307,7 @@ window.M1FaultPanel=(()=>{
+      return '<span class="fdTag">'+icon('ScanLine')+' Quét trực tiếp</span><h2>'+title+'</h2>'+
+       (!s.active&&Live.running()?'<p>Trạm chỉ quét trên máy tính nối trực tiếp với M1. Dừng phát lại hoặc kết thúc ghép nối trước khi đọc cổng USB.</p>':s.active?'<p>Trạm đang kiểm tra mốc thời gian, mẫu lực mới và các cảnh báo từ bo.</p>':
+         '<ol class="fdBuoc"><li><span>Cắm cáp USB từ hộp điều khiển vào máy tính.</span></li><li><span>Bấm <b>Kết nối USB</b> rồi chọn cổng M1. Dùng Chrome hoặc Edge.</span></li><li><span>Chỗ nào mất tín hiệu, mô hình sáng đúng chỗ đó và nêu việc cần làm trước.</span></li></ol>')+
++       '<a class="fdNext" href="bat-dau.html#may-2">'+icon('ListChecks')+'Không biết kỹ thuật? Trả lời ba câu hỏi</a>'+
+        btn('case-dung','Xem thử M1 đang đo rồi dừng','Play','class="fdNext"')
+    }
+    let evidence=e.summary;
+@@ -369,7 +370,7 @@ window.M1FaultPanel=(()=>{
+     '<p class="fdSafe">'+icon('TriangleAlert')+' Rút cáp USB trước khi tháo giắc. Máy đang chạy thì chỉ lắc nhẹ.</p>'+
+     '<details class="fdMore"><summary>Vì sao trang chỉ vào đây?</summary><p>'+text(plan.lead)+'</p>'+
+     (e.source==='firmware'?selfText(s):'')+(plan.notes.length?'<ul class="fdNotes">'+plan.notes.map(n=>'<li>'+text(n)+'</li>').join('')+'</ul>':'')+
+-    '<p>'+text(cause||'')+'</p><p>'+text(g.replace)+'</p><p>Số GPIO lấy từ bảng R57, thứ tự chân giắc lấy từ hồ sơ V15 ngày 25/12. Cần đo lại trên dây thật. Màu trong hình chỉ trạng thái, không phải màu dây.</p></details>'
++    '<p>'+text(cause||'')+'</p><p>'+text(g.replace)+' <a href="docs/chi-phi.html#don-hang">Mua linh kiện nào?</a></p><p>Số GPIO lấy từ bảng R57, thứ tự chân giắc lấy từ hồ sơ V15 ngày 25/12. Cần đo lại trên dây thật. Màu trong hình chỉ trạng thái, không phải màu dây.</p></details>'
+  }
+  // Which numbers can still be trusted, right under the picture.
+  function under(){
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index 49f2ff8..4300bfd 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -31,6 +31,8 @@
+    ['Giới thiệu dự án M1','Dự án','House','#tong-quan','trang chủ TN03 đo lực ép bụng sơ cứu hóc dị vật tổng quan'],
+    ['Bắt đầu từ đây','Hai lối đi','ListChecks','bat-dau.html','người mới có người bị hóc dị vật kẹt ở đâu máy có lỗi cấp cứu làm gì từng bước'],
+    ['Trình bày ngắn, 6 bước','Trình chiếu','Monitor','trinh-bay.html','thuyết trình ngắn giám khảo không mạng ẩn danh slide'],
++   ['Phiếu duyệt y khoa và phiếu thử ba người','Để in','ClipboardList','docs/phieu-duyet.html','bác sĩ duyệt trường cao đẳng y tế phiếu in ý kiến thử người chưa biết dự án'],
++   ['Lời nói cho bản trình bày ngắn','2 phút rưỡi','NotebookPen','docs/van-hanh.html#ban-ngan','kịch bản lời nói thuyết trình ngắn sáu bước nói gì'],
+    ['Phim giới thiệu M1','01:40','Play','#ban-tin','video bản tin y sinh phim tổng quan phim tổng thể 1:40 140 100 giây 1 phút 40 giây lực dồn về bên nào'],
+    ['Thực hành trên nộm','Sáu bước 3D','Orbit','?xem=lap#cau-tao','hướng dẫn cách dùng gá gắn máy kết nối trừ bì luyện tập từ đầu đến cuối'],
+    ['Cấu tạo M1','Mô hình 3D','Layers','#cau-tao','tháo lắp ráp tách lớp linh kiện máy bo mạch cảm biến 7 cụm'],
+diff --git a/tn03/assets/repair-guide.js b/tn03/assets/repair-guide.js
+index f65ae06..f332ab2 100644
+--- a/tn03/assets/repair-guide.js
++++ b/tn03/assets/repair-guide.js
+@@ -85,10 +85,10 @@ window.M1Repair=(()=>{
+      'Hiệu chuẩn hai gối đo theo quy trình của nhóm. Trang tự bật số đo khi M1 báo đã có hệ số.'
+     ],'Dây không hỏng. Máy chưa có hệ số để đổi tín hiệu ra niutơn.','HW_CHECK trả về scale_known=0. Nạp lại hệ số đã lưu hoặc hiệu chuẩn lại hai kênh.')
+    case 'LINK':case 'GAP':
+-    return result('basic','Kiểm tra dây USB bên ngoài',[
+-     external,
+-     'Nếu dây rách, chân cắm cong hoặc ổ cắm lỏng, để máy tắt và báo kỹ thuật viên.',
+-     'Nếu mọi thứ nguyên vẹn, cắm chắc hai đầu cáp truyền dữ liệu. Chọn lại cổng M1. Nếu vẫn mất tín hiệu, báo kỹ thuật viên.'
++    return result('basic','Có thể do cáp, nguồn hoặc bo',[
++     'Cắm chắc hai đầu cáp USB rồi chọn lại cổng M1.',
++     'Vẫn mất thì thử cáp truyền dữ liệu khác, cổng USB khác.',
++     'Cáp rách, chân cắm cong hoặc ổ cắm lỏng thì rút cáp, để máy tắt và báo kỹ thuật viên.'
+     ],'Mất dữ liệu cũng có thể do cáp hoặc cổng. Chưa đủ bằng chứng máy thiếu điện.',
+     points.usb[1]+' Kiểm tra tốc độ truyền và nguồn nếu vẫn mất dữ liệu.',
+     'Chỉ thay cáp nếu kỹ thuật viên xác nhận cáp hỏng. Dùng cáp truyền dữ liệu nếu dây cũ chỉ sạc.')
+@@ -111,10 +111,10 @@ window.M1Repair=(()=>{
+      'Nếu không biết cài đặt hoặc vẫn có lỗi, gửi thông báo cho kỹ thuật viên.'
+     ],'Web chưa đọc được dòng dữ liệu. Chưa xác định lỗi dây.','Đối chiếu tốc độ baud, tiêu đề cột và định dạng từng dòng với chương trình trên bo.')
+    case 'LOW':case 'BROWN':
+-    return result('tech','Tạm dừng và báo lỗi nguồn',[
+-     external,
+-     'Ghi lại nếu dây lỏng hoặc vỏ cáp hở. Không tăng điện áp hay tự đổi bộ nguồn.',
+-     'Gửi cảnh báo kèm thời điểm máy ngừng đo. Chờ kiểm tra nguồn trước khi dùng tiếp.'
++    return result('tech','Có thể nguồn điện đang yếu',[
++     'Nhấc tay khỏi tấm ép. Rút cáp, cắm thẳng vào cổng USB khác của máy tính, không qua bộ chia.',
++     'Vẫn báo thì đổi cáp USB khác, ngắn hơn.',
++     'Không tăng điện áp hay tự đổi bộ nguồn. Còn báo thì dừng dùng máy và báo kỹ thuật viên.'
+     ],code==='BROWN'?'Bo từng báo sụt áp. Chưa biết điện áp đã xuống bao nhiêu.':'Điện áp thấp trên mô-đun có thể do nguồn, cáp hoặc tải. Đây chưa phải số đo điện áp cổng USB.',
+     points.power[1],'Chỉ thay cáp, nguồn hoặc bộ ổn áp nếu kỹ thuật viên xác nhận chính bộ phận đó gây sụt áp.')
+    case 'OPEN':case 'NO_ACK':case 'LOOSE':case 'SCREEN':
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 5907196..356fb96 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -947,6 +947,17 @@ window.M1_EXTRA.push(...[
+  {"id": "gptim", "q": "Tim và động mạch chủ nằm ở đâu?", "keys": ["động mạch chủ ở đâu", "tim nằm ở đâu"], "answer": "Tim nằm giữa hai phổi, ngay trên cơ hoành. Động mạch chủ chạy sát phía trước cột sống, nên ép quá mạnh có thể làm tổn thương mạch này.", "why": "", "refs": [["Xem 3D · Tim và mạch lớn", "?xem=nguoi&phan=tim#cau-tao"], ["Trang giải phẫu", "giai-phau.html"], ["Nguồn hình cơ thể", "giai-phau.html#nguon"]], "next": ["y5", "gphoanh", "y4"], "source": ["Xem 3D · Tim và mạch lớn", "?xem=nguoi&phan=tim#cau-tao"]},
+  {"id": "gpuc", "q": "Mũi ức nằm ở đâu?", "keys": ["mỏm mũi kiếm", "mũi kiếm là gì", "mũi ức là gì"], "answer": "Mũi ức là đầu dưới của xương ức, nằm giữa hai bờ sườn. Nắm tay đặt thấp hơn mũi ức và cao hơn rốn, không đè lên nó.", "why": "", "refs": [["Bóc từng lớp dưới nắm tay", "giai-phau.html#lop"], ["Xem 3D · Đặt tay đúng chỗ", "?xem=nhip&phan=tay#cau-tao"], ["Nguồn hình cơ thể", "giai-phau.html#nguon"]], "next": ["datay", "datcao", "gpgan"], "source": ["Bóc từng lớp dưới nắm tay", "giai-phau.html#lop"]},
+  {"id": "sododay", "q": "Xem sơ đồ dây ở đâu?", "keys": ["sơ đồ dây", "sơ đồ mạch", "bảng dây", "dây nào nối vào đâu"], "answer": "Vào Cấu tạo, chọn Dò dây. Có 32 sợi, bấm sợi nào thì hình chỉ sợi đó đi từ giắc nào đến chân nào.", "why": "Có thể hỏi thẳng ở đây, ví dụ “giắc 1 chân 3 là gì” hay “GPIO 18 nối gì”.", "refs": [["Dò dây M1", "?xem=day#cau-tao"], ["Kết nối M1", "docs/ket-noi-m1.pdf#page=1"]], "next": ["giac1", "giac2", "dayho"], "source": ["Dò dây M1", "?xem=day#cau-tao"]},
++ {"id": "batdau", "q": "Người chưa biết gì thì bắt đầu từ đâu?", "keys": ["bắt đầu từ đâu", "người mới xem gì trước", "xem phần nào trước"], "answer": "Bấm nút Bắt đầu từ đây ở đầu trang. Có hai lối: có người bị hóc, và máy M1 có lỗi. Mỗi màn chỉ nói một ý.", "why": "Đi hết lối đầu khoảng hai phút là biết khi nào hóc nặng, phải làm mấy lần và M1 đo gì.", "refs": [["Bắt đầu từ đây", "bat-dau.html"], ["Phim tổng quan 1:40", "?phim=0#video"]], "next": ["start", "hocthat", "chohoc"], "source": ["Bắt đầu từ đây", "bat-dau.html"]},
++ {"id": "chohoc", "q": "Dấu hiệu nào cho biết dị vật kẹt ở đâu?", "keys": ["dấu hiệu kẹt ở đâu", "khàn tiếng là kẹt ở đâu", "khí quản hay phế quản"], "answer": "Khàn hoặc mất tiếng, thở rít: có thể ở thanh quản. Ho sặc sụa, khó thở: có thể ở khí quản. Khò khè hoặc tức ngực một bên: có thể ở phế quản. Người sơ cứu không cần đoán, chỉ nhìn người đó còn ho và nói được không.", "why": "Muốn biết đúng chỗ phải chụp hoặc nội soi ở bệnh viện. M1 không phát hiện dị vật. Phần này đang chờ bác sĩ duyệt.", "refs": [["Xem ba chỗ trên 3D", "bat-dau.html#hoc-2"], ["StatPearls, dị vật đường thở", "https://www.ncbi.nlm.nih.gov/books/NBK553186/"]], "next": ["phequan", "hocthat", "gpket"], "source": ["Xem ba chỗ trên 3D", "bat-dau.html#hoc-2"]},
++ {"id": "phequan", "q": "Dị vật rơi vào phế quản thì sao?", "keys": ["dị vật xuống phế quản", "hóc vào phổi", "dị vật rơi vào phổi"], "answer": "Thường vẫn thở và ho được, nhưng ho dai dẳng, khò khè hoặc tức ngực một bên. Có lúc tạm yên rồi viêm phổi. Còn ho được thì chưa ép bụng, phải đi bệnh viện để nội soi lấy ra.", "why": "M1 không dùng cho trường hợp này. Phần này đang chờ bác sĩ duyệt.", "refs": [["Xem phế quản trên 3D", "bat-dau.html#hoc-2"], ["StatPearls, dị vật đường thở", "https://www.ncbi.nlm.nih.gov/books/NBK553186/"]], "next": ["chohoc", "saukhi", "gpphoi"], "source": ["Xem phế quản trên 3D", "bat-dau.html#hoc-2"]},
++ {"id": "gocmat", "q": "Màn hình hiện góc --.- là sao?", "keys": ["góc hiện --.-", "không có số góc", "cảm biến góc không trả lời"], "answer": "Cảm biến góc chưa trả lời, có thể đầu cắm bị lỏng. Rút USB, cắm lại giắc số 1 rồi thử lại. Vẫn vậy thì báo kỹ thuật. Hai số lực vẫn dùng được.", "why": "Góc và lực đi bằng dây khác nhau, nên mất số góc không làm sai số lực.", "refs": [["Xem chỗ cắm trên 3D", "?xem=day&phan=sda&ho=1#cau-tao"], ["Máy M1 có lỗi", "bat-dau.html#may"]], "next": ["e2", "dayho", "giac1"], "source": ["Xem chỗ cắm trên 3D", "?xem=day&phan=sda&ho=1#cau-tao"]},
++ {"id": "capcuu", "q": "Khi cấp cứu thật có dùng M1 không?", "keys": ["dùng m1 khi cấp cứu", "mang máy ra cứu người"], "answer": "Không. M1 để tập trước, trên nộm. Gặp người hóc nặng thì gọi 115, vỗ lưng 5 cái rồi ép bụng 5 cái, không đợi máy.", "why": "Gắn máy mất thời gian, và M1 chỉ đo trên nộm.", "refs": [["Có người bị hóc", "bat-dau.html#hoc"], ["Mở thẻ bốn bước", "?115=1#tong-quan"]], "next": ["hocthat", "limits", "start"], "source": ["Có người bị hóc", "bat-dau.html#hoc"]},
++ {"id": "mualk", "q": "Hỏng thì mua linh kiện nào, ở đâu?", "keys": ["mua linh kiện ở đâu", "mua linh kiện nào", "thay linh kiện"], "answer": "Tên hàng, cửa hàng và giá nằm trong 23 đơn hàng: cặp cảm biến lực 50 kg là đơn D10, MPU6050 là đơn D16, bo ESP32-S3 là đơn D08. Muốn thay thì chỉ mua khi đã cắm lại mà vẫn lỗi.", "why": "Máy không tự biết linh kiện nào cháy, nên đừng mua theo phỏng đoán.", "refs": [["Xem 23 đơn hàng", "docs/chi-phi.html#don-hang"], ["Tìm chỗ lỗi trước đã", "bat-dau.html#may"]], "next": ["dayho", "c14", "manden"], "source": ["Xem 23 đơn hàng", "docs/chi-phi.html#don-hang"]},
++ {"id": "bendung", "q": "Một bên không lên số thì xem chỗ nào?", "keys": ["bên phải không lên số", "bên trái đứng im", "mất số một bên"], "answer": "Có thể dây đo lực bên đó bị lỏng. Rút USB, cắm lại giắc số 2: chân 1 là bên trái, chân 3 là bên phải. Cắm USB, nhấc tay khỏi tấm ép rồi ép thử lại.", "why": "Hai bên đo bằng hai dây riêng, nên một bên mất số thì chỉ xem dây của bên đó trước.", "refs": [["Xem chỗ cắm trên 3D", "?xem=day&phan=dt2&ho=1#cau-tao"], ["Máy M1 có lỗi", "bat-dau.html#may"]], "next": ["dayho", "giac2", "u7"], "source": ["Xem chỗ cắm trên 3D", "?xem=day&phan=dt2&ho=1#cau-tao"]},
++ {"id": "raplai", "q": "Ráp máy M1 theo thứ tự nào?", "keys": ["cách ráp m1", "lắp lại máy", "thứ tự ráp"], "answer": "Bảy phần: đế mica và hai đai, hai dầm đo lực, ngàm và bu lông chặn, tấm ép, mạch đọc lực, cáp dẹt, rồi hộp điều khiển. Mở phần Máy ráp thế nào, bấm Ráp phần tiếp theo để xem từng phần bay vào chỗ.", "why": "Thứ tự này đi từ phần áp vào bụng nộm ra tới phần có màn hình.", "refs": [["Xem ráp từng phần trên 3D", "bat-dau.html#may-1"], ["Ảnh lắp ráp", "docs/lap-rap.pdf#page=1"]], "next": ["hardware", "dayho", "tusua"], "source": ["Xem ráp từng phần trên 3D", "bat-dau.html#may-1"]},
++ {"id": "tusua", "q": "Người không biết kỹ thuật có tự sửa máy được không?", "keys": ["tự sửa máy", "máy hỏng thì ai sửa", "không biết gì có sửa được không"], "answer": "Cắm lại dây thì được. Mở Máy M1 có lỗi, trả lời ba câu, hình 3D chỉ chỗ cần cắm lại. Có khói, mùi khét, hoặc cắm lại mà vẫn lỗi thì báo kỹ thuật.", "why": "Trang quét lỗi theo quy tắc có sẵn, chỉ chỗ cần kiểm tra, không biết linh kiện nào cháy.", "refs": [["Máy M1 có lỗi", "bat-dau.html#may"], ["Dò từng sợi dây", "?xem=day#cau-tao"]], "next": ["dayho", "mualk", "manden"], "source": ["Máy M1 có lỗi", "bat-dau.html#may"]},
++ {"id": "trinhngan", "q": "Bản trình bày ngắn ở đâu?", "keys": ["trình bày ngắn", "bản thuyết trình ngắn", "thuyết trình 6 bước"], "answer": "Mở Trình bày ngắn: 6 bước, chữ to, không tên, không logo, chạy được khi mất mạng. Bấm T để giám khảo tự thử tình huống, Esc để quay lại. Lời nói gợi ý nằm trong trang Vận hành.", "why": "Đi hết khoảng hai phút rưỡi.", "refs": [["Trình bày ngắn", "trinh-bay.html"], ["Lời nói gợi ý", "docs/van-hanh.html#ban-ngan"]], "next": ["kichban", "batdau", "anonymity"], "source": ["Trình bày ngắn", "trinh-bay.html"]},
++ {"id": "bsduyet", "q": "Bác sĩ đã duyệt phần sơ cứu chưa?", "keys": ["bác sĩ duyệt chưa", "ai duyệt nội dung y khoa", "ai kiểm tra phần sơ cứu"], "answer": "Chưa. Các bước theo hướng dẫn năm 2025 của Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ. Trang đang ghi rõ là bản thử, chờ bác sĩ duyệt.", "why": "Đã có phiếu liệt kê từng câu để gửi giảng viên y khoa đọc và ghi ý kiến.", "refs": [["Phiếu duyệt y khoa", "docs/phieu-duyet.html"], ["Hội đồng Hồi sức Anh, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["hocthat", "chohoc", "limits"], "source": ["Phiếu duyệt y khoa", "docs/phieu-duyet.html"]},
+  {"id": "camon", "q": "Cảm ơn", "keys": ["cảm ơn bạn", "cám ơn", "thank you"], "answer": "Cảm ơn bạn đã xem dự án. Bạn có thể hỏi tiếp về lực, giải phẫu hay dây nối của M1.", "why": "", "refs": [["Trang chính", "#tong-quan"]], "next": ["start", "coche", "dayho"], "source": ["Trang chính", "#tong-quan"]}
+ ]
+ );
+diff --git a/tn03/data/knowledge.js b/tn03/data/knowledge.js
+index cb3281f..f99c293 100644
+--- a/tn03/data/knowledge.js
++++ b/tn03/data/knowledge.js
+@@ -963,8 +963,8 @@ window.TN03_QA = [
+    "giá một bộ m1",
+    "giá thực tế của máy"
+   ],
+-  "answer": "Chưa đủ dữ liệu để tính giá một bộ M1. TN03 dự toán 780.000 đồng tiền linh kiện tháng 11, chưa gồm thân nộm. Còn 1.569.362 đồng là tổng thực trả cho 23 đơn, gồm cả dụng cụ và vật tư mua theo gói.",
+-  "why": "Dự toán gồm 330.000 đồng cho cơ khí và cảm biến cùng 450.000 đồng cho phần điều khiển và phụ kiện. Phạm vi hai bảng khác nhau nên không thể lấy hiệu để kết luận vượt dự toán.",
++  "answer": "Ước tính khoảng 850.000 đồng tiền linh kiện cho một máy, mua lẻ, chưa gồm nộm. Con số này chưa chốt vì còn phải đếm đủ linh kiện đã lắp. Tổng 1.569.362 đồng là tiền của cả 23 đơn, gồm dụng cụ, hàng thử và hàng dư.",
++  "why": "Dự toán tháng 11 là 780.000 đồng, gồm 330.000 đồng cho cơ khí và cảm biến cùng 450.000 đồng cho phần điều khiển và phụ kiện. Phạm vi hai bảng khác nhau nên không thể lấy hiệu để kết luận vượt dự toán.",
+   "refs": [
+    [
+     "23 đơn mua hàng",
+diff --git a/tn03/docs/chi-phi.html b/tn03/docs/chi-phi.html
+index 644215d..0471d9c 100644
+--- a/tn03/docs/chi-phi.html
++++ b/tn03/docs/chi-phi.html
+@@ -5,9 +5,11 @@
+ <body class="guide records"><header><nav aria-label="Hồ sơ M1">
+ <a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a>
+ <a href="../#tai-lieu">Tài liệu</a><a href="tien-do-22-12.pdf">Báo cáo 3 trang</a><a href="thiet-bi.html">Ảnh và kích thước</a><a aria-current="page" href="chi-phi.html">Chi phí</a></nav></header>
+-<main><p class="stamp">Hồ sơ TN03 &nbsp; / &nbsp; 22.12.2026</p><h1>23 đơn hàng cho M1 hết bao nhiêu?</h1>
+-<section class="ledger"><div><small>Tổng tiền của 23 đơn</small><strong>1.569.362 đ</strong><p>Mỗi đơn tính một lần theo số tiền cuối đơn. Tổng này gồm cả dụng cụ dùng lại và vật tư mua theo gói.</p></div>
+-<div><h2>Một bộ M1 giá bao nhiêu?</h2><p>Chưa thể tính. Cần đếm số linh kiện thực lắp và bổ sung các khoản như màn hình, cắt mica và in 3D.</p><a href="#can-bo-sung">Xem 10 khoản cần đối chiếu ↓</a></div></section>
++<main><p class="stamp">Hồ sơ TN03 &nbsp; / &nbsp; 22.12.2026</p><h1>Làm M1 hết bao nhiêu tiền?</h1>
++<section class="baSo"><div class="chinh"><small>Một máy M1, mua lẻ</small><strong>≈ 850.000 đ</strong><p>Ước tính tiền linh kiện cho một máy. Chưa chốt, còn phải <a href="#can-bo-sung">đếm đủ linh kiện đã lắp</a>.</p></div>
++<div><small>Tiền đã mua, trừ dụng cụ</small><strong>1.333.462 đ</strong><p>Còn gồm hàng thử và hàng dư.</p></div>
++<div><small>Tổng 23 đơn hàng</small><strong>1.569.362 đ</strong><p>Gồm cả dụng cụ dùng lại.</p></div></section>
++<p class="quiet">Ba con số đều chưa gồm nộm. Mua sỉ có thể rẻ hơn, nhưng phải có báo giá thật mới ghi vào đây.</p>
+ <div class="links"><a href="don-hang.pdf">Xem 15 ảnh đơn hàng ↗</a><a href="../data/chi-phi.xlsx" download>Tải Excel chi tiết ↓</a><a href="bc-tn03.pdf#page=8">Dự toán ban đầu ↗</a></div>
+ <p class="quiet">Khi dùng ảnh đơn hàng làm minh chứng, hãy soát tên, số điện thoại và địa chỉ theo <a href="the-le.html#an-danh">hướng dẫn bảo vệ thông tin cá nhân</a>.</p>
+ <details><summary>Vì sao dự toán tháng 11 là 780.000 đ?</summary><p>Đó là dự toán 9 khoản cho cấu hình tháng 11. Cơ khí và cảm biến chiếm 330.000 đ, điều khiển và hiển thị chiếm 450.000 đ. Dự toán chưa gồm thân nộm. Phạm vi mua hàng rộng hơn nên chưa thể kết luận chi phí một máy tăng bao nhiêu.</p><a href="../data/du-toan.csv" download>Tải dự toán 9 khoản (CSV)</a></details>
+diff --git a/tn03/docs/ho-so.css b/tn03/docs/ho-so.css
+index 9624d8d..a4f0dea 100644
+--- a/tn03/docs/ho-so.css
++++ b/tn03/docs/ho-so.css
+@@ -75,3 +75,6 @@
+  .records .ledger>div,.records .ledger strong{color:black;background:white}
+  .order,.dim,.shot,.totals{break-inside:avoid}
+ }
++
++.baSo{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px;margin:26px 0 14px}.baSo>div{padding:22px 24px;border:1px solid #dbe5ef;border-radius:20px;background:#fff}.baSo small{display:block;font-size:16px;font-weight:600;color:#44576f}.baSo strong{display:block;margin:6px 0 8px;font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.04em;color:#0b1d30;font-variant-numeric:tabular-nums;white-space:nowrap}.baSo p{margin:0;font-size:16.5px;line-height:1.45}.baSo .chinh{border-color:#006e64;background:#f1fbf7}.baSo .chinh strong{color:#006e64}
++@media(max-width:860px){.baSo{grid-template-columns:1fr}.baSo strong{font-size:32px}}
+diff --git a/tn03/docs/phieu-duyet.html b/tn03/docs/phieu-duyet.html
+new file mode 100644
+index 0000000..c9dfcfd
+--- /dev/null
++++ b/tn03/docs/phieu-duyet.html
+@@ -0,0 +1,58 @@
++<!doctype html>
++<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
++<title>Hai phiếu cần in · TN03</title><link rel="icon" href="../assets/logo.svg">
++<link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="ho-so.css">
++<style>
++.to{margin:26px 0;padding:clamp(20px,3vw,40px);border:1px solid var(--rule);border-radius:20px;background:#fff}
++.to h2{margin:0 0 6px}.to>p{margin:.5em 0 1em}
++.to table{font-size:15px;line-height:1.5}.to td:first-child,.to th:first-child{width:34px;text-align:center}.to td{padding:10px}
++.to .o{white-space:nowrap;width:104px}.to .o i{display:inline-block;width:15px;height:15px;margin:0 6px -2px 0;border:1.5px solid #324e63;border-radius:3px}.to .o span{display:block;line-height:1.9}
++.to .sua{width:25%}.to small{display:block;color:#4d6679;font-size:13.5px}.to .ng{color:#4d6679;font-size:.92em}
++.ky{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;margin-top:18px}.ky span{display:block;padding:20px 0 5px;border-bottom:1px dotted #6d8496;font-size:15px}.ky .rong{grid-column:1/3}
++.inPhieu{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.inPhieu button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--teal);color:#fff;font:600 16px Be,Arial,sans-serif;cursor:pointer}
++@media(max-width:700px){.to .sua{display:none}.to table{font-size:14.5px}}
++@media print{@page{size:A4;margin:13mm 12mm}body{background:#fff;font-size:11pt;line-height:1.4;color:#000}header,.khongIn{display:none!important}.guide main,main{width:auto;max-width:none;margin:0;padding:0}.to{margin:0;padding:0;border:0;border-radius:0;break-after:page}.to:last-of-type{break-after:auto}body.in1 #thu,body.in2 #duyet{display:none}.to h2{font-size:16pt}.to>p{margin:.25em 0 .6em}.to table{font-size:10pt;line-height:1.3}.to .o span{line-height:1.55}.to td,.to th{padding:4px 6px;border:1px solid #8fa3b2}.to th{background:#eef3f6!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.to .sua{display:table-cell}.to small{font-size:9pt;color:#333}.ky{margin-top:4px;gap:2px 30px}.ky span{padding:15px 0 3px;font-size:10.5pt}a{color:inherit;text-decoration:none}}
++</style></head>
++<body class="guide records"><header><nav aria-label="Hồ sơ M1">
++<a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a>
++<a href="../bat-dau.html">Bắt đầu từ đây</a><a href="van-hanh.html">Vận hành</a><a aria-current="page" href="phieu-duyet.html">Phiếu cần in</a></nav></header>
++<main><div class="khongIn"><p class="stamp">Trang Bắt đầu từ đây</p><h1>Hai phiếu cần in</h1>
++<p>Phiếu 1 gửi giảng viên y khoa đọc và duyệt. Phiếu 2 dùng khi cho ba người chưa biết dự án xem thử.</p>
++<div class="inPhieu"><button type="button" data-in="1">In phiếu 1, duyệt y khoa</button><button type="button" data-in="2">In phiếu 2, thử với ba người</button></div></div>
++
++<section class="to" id="duyet"><h2>Phiếu 1. Duyệt nội dung y khoa</h2>
++<p>Đây là những câu đang ghi trên trang “Bắt đầu từ đây” và bản trình bày ngắn, dành cho người lớn, dùng khi tập trên nộm. Nhờ thầy cô đánh dấu từng câu và ghi lại chỗ cần sửa.</p>
++<table><thead><tr><th>#</th><th>Câu đang ghi trên trang</th><th class="o">Ý kiến</th><th class="sua">Sửa thành</th></tr></thead><tbody>
++<tr><td>1</td><td><b>Hóc nhẹ:</b> còn ho, còn nói được. Bảo người đó ho tiếp, đứng cạnh theo dõi, chưa vỗ lưng, chưa ép bụng. <span class="ng">(A, B)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>2</td><td><b>Hóc nặng:</b> không ho, không nói được, hoặc ho rất yếu, tím tái, lơ mơ. Gọi 115, vỗ lưng 5 cái rồi ép bụng 5 cái, lặp lại tới khi dị vật ra hoặc người đó bất tỉnh. <span class="ng">(A, B)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>3</td><td><b>Ngã, không phản ứng:</b> báo 115 và ép tim ngay. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng. <span class="ng">(A, B)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>4</td><td><b>Chỗ vỗ, chỗ ép:</b> vỗ giữa hai xương bả vai khi người đó cúi ra trước. Nắm tay đặt giữa rốn và mũi ức, ép vào trong và lên trên. <span class="ng">(A, B)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>5</td><td><b>Không ép bụng:</b> trẻ dưới 1 tuổi thì xen kẽ 5 vỗ lưng và 5 ấn ngực. Có thai tháng cuối hoặc bụng quá lớn thì ép ngực thay cho ép bụng. <span class="ng">(A, B)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>6</td><td><b>Khàn hoặc mất tiếng, thở rít:</b> có thể kẹt ở thanh quản. Bịt kín thì ngạt rất nhanh. <span class="ng">(C)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>7</td><td><b>Ho sặc sụa, khó thở,</b> có lúc tím tái, tức sau xương ức: có thể kẹt ở khí quản. <span class="ng">(C)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>8</td><td><b>Khò khè hoặc tức ngực một bên,</b> có lúc tạm yên rồi viêm phổi: có thể kẹt ở phế quản. Thường vẫn thở và ho được, chưa ép bụng, đi bệnh viện để nội soi lấy ra. <span class="ng">(C)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>9</td><td><b>Không cần đoán chỗ kẹt.</b> Người sơ cứu chỉ nhìn người đó còn ho và nói được không. Muốn biết đúng chỗ phải chụp hoặc nội soi. <span class="ng">(A, C)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>10</td><td><b>Ép sai:</b> yếu thì dị vật còn kẹt. Quá mạnh, đặt quá cao hoặc lệch bên thì dễ gãy xương sườn, tổn thương gan, lách, dạ dày. Ép xong phải đi khám. <span class="ng">(A, D)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>11</td><td><b>Lực:</b> chưa có con số niutơn nào được công nhận cho người thật. Trang chỉ ghi lực đo khi tập trên nộm.</td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>12</td><td><b>Hình 3D:</b> chỗ dị vật ở thanh quản, khí quản, phế quản phải, và chuyển động khi ép bụng. <span class="ng">(xem trên trang, hình minh họa)</span></td><td class="o"></td><td class="sua"></td></tr>
++</tbody></table>
++<p><small>A: Hội đồng Hồi sức Anh, 2025. B: Hội Tim mạch Hoa Kỳ, 2025. C: StatPearls, Foreign Body Airway Obstruction (NBK553186) và bài tổng hợp của Nhà thuốc Long Châu. D: Cẩm nang MSD.</small></p>
++<div class="ky"><span>Họ tên người duyệt:</span><span>Chức danh, đơn vị:</span><span>Ngày:</span><span>Chữ ký:</span><span class="rong">Đồng ý ghi trên trang “đã được đọc và duyệt”:&nbsp;&nbsp; ☐ Có &nbsp;&nbsp; ☐ Không</span></div></section>
++
++<section class="to" id="thu"><h2>Phiếu 2. Thử với ba người chưa biết dự án</h2>
++<p>Cho từng người mở “Bắt đầu từ đây”, chọn “Có người bị hóc”, tự xem hai phút. Không giải thích thêm. Sau đó đóng trang và hỏi ba câu. Không ghi tên người thử.</p>
++<table><thead><tr><th>#</th><th>Câu hỏi</th><th>Câu trả lời đúng</th><th class="o">Người 1</th><th class="o">Người 2</th><th class="o">Người 3</th></tr></thead><tbody class="ba">
++<tr><td>1</td><td>Khi nào là hóc nặng?</td><td>Không ho, không nói được</td><td class="o"></td><td class="o"></td><td class="o"></td></tr>
++<tr><td>2</td><td>Phải làm mấy lần?</td><td>Vỗ lưng 5, ép bụng 5, lặp lại</td><td class="o"></td><td class="o"></td><td class="o"></td></tr>
++<tr><td>3</td><td>M1 đo gì?</td><td>Lực bên trái và bên phải khi tập trên nộm</td><td class="o"></td><td class="o"></td><td class="o"></td></tr>
++</tbody></table>
++<div class="ky"><span class="rong">Người 1 thấy khó hiểu ở chỗ nào:</span><span class="rong">Người 2 thấy khó hiểu ở chỗ nào:</span><span class="rong">Người 3 thấy khó hiểu ở chỗ nào:</span><span>Ngày thử:</span><span>Mở trên máy tính hay điện thoại:</span></div>
++<p>Cả ba người đúng cả ba câu là đạt. Có người sai thì ghi lại chỗ khó hiểu để sửa trang rồi thử lại với người khác.</p></section>
++</main>
++<script>
++document.querySelectorAll('#duyet tbody .o').forEach(o=>o.innerHTML='<span><i></i>Đúng</span><span><i></i>Cần sửa</span>');
++document.querySelectorAll('.ba .o').forEach(o=>o.innerHTML='<span><i></i>Đúng</span><span><i></i>Sai</span>');
++document.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{document.body.classList.remove('in1','in2');document.body.classList.add('in'+b.dataset.in);print();});
++addEventListener('afterprint',()=>document.body.classList.remove('in1','in2'));
++</script>
++</body></html>
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 0d47ea4..4ae2a5d 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -29,6 +29,19 @@
+ <p><b>Chưa có máy</b> · Mở <a href="../#thuyet-trinh">14 trang trình chiếu</a> hoặc <a href="../#du-lieu">xem 17 nhịp đã lưu</a>. Thử tìm R03 và R10 để thấy hai nhịp có tổng lực gần nhau nhưng lực dồn về hai phía.</p>
+ <p><b>Gian trưng bày</b> · Mở <a href="../?xem=nhip#cau-tao">Một nhịp ép</a>, bấm nút toàn màn hình ở góc trên khung 3D rồi chọn <b>Tự chạy liên tục</b>. Trang lần lượt chiếu Một nhịp ép, Ép sai, Máy M1, Gắn M1 lên nộm, Cơ thể rồi quay vòng. Màn hình không tự tắt. Chạm vào hình để dừng.</p>
+ <p>Muốn khách ép thử: mở <a href="../?xem=nhip&amp;phan=do#cau-tao">bước 8, M1 đo nhịp ép đó</a>, bấm <b>Ép thật trên M1</b> rồi mới cho tự chạy. Có người ép trên nộm thì màn hình sang ngay lực thật. Ngừng ép 8 giây thì chiếu tiếp. Phiên mở từ bước này chạy được cả buổi, lỡ tuột cáp thì cắm lại là đọc tiếp.</p>
++<section id="ban-ngan">
++<h2>Bản trình bày ngắn, hai phút rưỡi</h2>
++<p>Mở <a href="../trinh-bay.html">bản trình bày ngắn</a>, bấm <b>F</b> để toàn màn hình, mũi tên phải để sang bước. Bản này không có tên, logo hay đường dẫn, chạy được khi mất mạng.</p>
++<ol class="kb">
++<li><b>0:00</b><div><p>Bước 1, người bị hóc cần giúp ngay.</p><p class="noi">“Dị vật bịt đường thở, khí không qua được. Bịt kín thì chỉ vài phút là nguy hiểm.”</p></div></li>
++<li><b>0:20</b><div><p>Bước 2, ba chỗ dị vật có thể kẹt. Muốn giám khảo tự chọn dấu hiệu thì bấm <strong>Thử tình huống</strong> hoặc phím <strong>T</strong>, xong bấm <strong>Esc</strong> để quay lại.</p><p class="noi">“Kẹt ở thanh quản thì mất tiếng, ở khí quản thì ho sặc, ở phế quản thì khò khè một bên. Người sơ cứu không cần đoán. Không ho, không nói được thì gọi 115, vỗ lưng 5 cái, ép bụng 5 cái.”</p></div></li>
++<li><b>0:50</b><div><p>Bước 3, người tập không biết mình ép mạnh, nhẹ hay lệch.</p><p class="noi">“Ép yếu thì dị vật còn kẹt. Ép quá mạnh hoặc sai chỗ thì dễ bị thương. Nhìn bằng mắt rất khó biết.”</p></div></li>
++<li><b>1:10</b><div><p>Bước 4, M1 đo lực hai bên.</p><p class="noi">“M1 gắn lên bụng nộm, đo riêng bên trái và bên phải. Hai nhịp này mạnh gần bằng nhau, 64,62 và 69,56 niutơn, nhưng một nhịp lệch phải, một nhịp lệch trái.”</p></div></li>
++<li><b>1:40</b><div><p>Bước 5, máy lỗi thì trang chỉ chỗ cần xem.</p><p class="noi">“Dây bên phải hở thì trang chỉ đúng giắc, đúng chân cần cắm lại. Đây là quét lỗi theo quy tắc, không phải AI.”</p></div></li>
++<li><b>2:05</b><div><p>Bước 6, giới hạn và việc làm tiếp.</p><p class="noi">“Số đo chưa hiệu chuẩn nên em chỉ dùng để so sánh. Em mới đo 17 nhịp trên nộm. Tiếp theo em hiệu chuẩn bằng quả cân, sửa cảm biến góc và thử với nhiều người.”</p></div></li>
++</ol>
++<p>Trước khi cho người ngoài xem, in <a href="phieu-duyet.html">hai phiếu</a>: một phiếu nhờ giảng viên y khoa duyệt, một phiếu thử với ba người chưa biết dự án. Trang chính có tên trường và tên người hỗ trợ, nên hỏi thầy cô trước khi mở cho giám khảo.</p>
++</section>
+ <section id="kich-ban">
+ <h2>Kịch bản 3 phút trước giám khảo</h2>
+ <ol class="kb">
