@@ -1,0 +1,128 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 19f2827..587545e 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -421,7 +421,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+       const N='((?:(?:hai|ba|bon|nam|sau|bay|tam|chin) )?muoi(?: (?:mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin))?|\\d+|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin)',tim=k=>{const m=p.match(new RegExp('\\b(?:(\\d+) (?:den |toi |hay |hoac )?)?'+N+' ?'+k+'\\b'));return m?Math.min(so(m[2]),m[1]?+m[1]:99):null};
+       const tuoi=tim('tuoi'),thang=tim('thang');
+       const mayTuoi=/\b(may|bao nhieu) (tuoi|thang)\b/.test(p)&&/\bep bung\b/.test(p);
+-      const tre=mayTuoi||co(/(^|\s)(trẻ|bé|cháu|con|nhóc|đứa nhỏ|em nhỏ|sơ sinh|nhũ nhi|mẫu giáo|mầm non)(?=[\s?.,!]|$)/,/\b(tre|be|chau|con|nhoc|dua nho|em nho|so sinh|nhu nhi|mau giao|mam non)\b/);
++      const sacSua=co(/(sặc|ọc) sữa/,/\b(?<!ho )(sac|oc) sua\b/),tre=mayTuoi||sacSua||co(/(^|\s)(trẻ|bé|cháu|con|nhóc|đứa nhỏ|em nhỏ|sơ sinh|nhũ nhi|mẫu giáo|mầm non)(?=[\s?.,!]|$)/,/\b(tre|be|chau|con|nhoc|dua nho|em nho|so sinh|nhu nhi|mau giao|mam non)\b/);
+       if(!tre&&!(hoc&&(thang!==null||tuoi!==null&&tuoi<16))){
+         return hoc&&co(/béo|mập|bụng (to|bự)/,/\b(beo|map|bung (to|bu))\b/)||/\b(khong|ko) (om|vong) (duoc|het|vua|qua|noi|xue)\b/.test(p)?{...byid.y6,answer:'Ôm không vòng qua bụng được thì '+ngucThayBung}:null;
+       }
+@@ -429,7 +429,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+       if(/\bnuot\b/.test(p)&&!hoc&&!/\bkhong (ho|noi|tho)\b/.test(p))return byid.nuotvat;
+       const be={...byid.y6,answer:'Trẻ dưới 1 tuổi: không ép bụng. Còn khóc, còn ho được thì để bé ho tiếp. Nếu không thì gọi 115, vỗ lưng 5 cái rồi ấn ngực 5 cái, lặp lại tới khi dị vật ra. Bé lịm đi thì ép tim.'};
+       if(/\b(duoi|chua|gan|sap|nho hon)( \w+){0,2} (1|mot|12|muoi hai) ?(tuoi|thang)\b|\b(tuan|ngay) tuoi\b/.test(p)||tuoi===0)return be;
+-      if(tuoi===null&&(thang!==null?thang<12:/\b(so sinh|nhu nhi|moi (sinh|de)|em be|nua tuoi|con bu|dang bu|bu (me|binh)|thoi noi|day thang|tap bo|(moi|vua|chua) biet (bo|lat|ngoi)|chua biet di|chua moc rang|\d+ tuan)\b/.test(p)))return be;
++      if(tuoi===null&&(thang!==null?thang<12:sacSua||/\b(so sinh|nhu nhi|moi (sinh|de)|em be|nua tuoi|con bu|dang bu|bu (me|binh)|thoi noi|day thang|tap bo|(moi|vua|chua) biet (bo|lat|ngoi)|chua biet di|chua moc rang|\d+ tuan)\b/.test(p)))return be;
+       if(!hoc&&/\bep tim\b/.test(p))return null;
+       return tuoi!==null||thang!==null||hoc||co(/ép bụng|vỗ lưng|cứu/,/\b(ep bung|vo lung|cuu)\b/)?byid.trelon:null;
+     }],
+@@ -468,6 +468,24 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(tra loi )?(sai|nham|lac de)( roi| bet| het| y)$|\b(do qua|te qua|chan qua|khong dung y|khong hieu gi|chang hieu)\b/,'gopy',r=>!/tay|chỗ|nhịp|số|ép/i.test(r)],
+     [/./,'epsai',r=>/(đặt tay sai|tay đặt sai|(đặt|ép) (tay )?(sai|nhầm|lệch) (chỗ|vị trí)|sai vị trí).*(sao|thế nào|gì)/i.test(r)&&!/m1|máy|biết|phát hiện/i.test(r)],
+     [/./,'eligibility',r=>/^ai (được|có thể|đủ điều kiện|được phép).*(thi|tham gia)/i.test(r.trim())],
++    [/./,'moitim',r=>/(môi|mặt|da|người).*(tím|tái xanh|xanh lè)|tím (môi|mặt|tái)/i.test(r)&&!/màu|dây|khối/i.test(r)],
++    [/./,(q,raw)=>/nghẹn.*(có phải|khác|giống|là).*hóc|hóc.*(khác|giống).*nghẹn/i.test(raw)?{...byid.khongep,answer:'Còn thở, nói, ho được thì chưa ép bụng, bảo họ ho tiếp. Không thở, không nói được là hóc đường thở: gọi 115, vỗ lưng rồi ép bụng.'}:null],
++    [/./,'khongep',r=>/ho (sặc|nhiều|mạnh|liên tục|khù khụ).*(ép|làm gì|sao|vỗ)/i.test(r)&&!/máy|m1|nộm/i.test(r)],
++    [/\b(boc|co|ra|bi) khoi\b|\bmui khet\b|\b(chay|no) (bo|mach|may)\b|\b(may|bo|mach|hop|hx711|esp32)\b.*\b(nong( len| qua| bat thuong| ran)?|chay|khet|chap)( thi| co| la| roi|$)/,'nongmay',r=>!/chạy|chậm|khỏi|chay (duoc|tren|bang|khong|may)/i.test(r)],
++    [/./,'motben',r=>/(mất|hỏng|chết|đứt|liệt|còn) (một|1|mỗi) (bên|gối|kênh|dầm|cảm biến)|(dầm|gối|kênh|bên) (trái|phải).*(chết|hỏng|đứt|liệt|mất tín hiệu)/i.test(r)&&/(sao|đúng|dùng|không|thế nào|gì)/i.test(r)],
++    [/./,(q,raw)=>{
++      const m=/(\d+(?:[.,]\d+)?) ?(n|niu ?tơn|newton)(?![a-zà-ỹ]).*(kg|ký|ki ?lô|kilôgam)/i.exec(raw),k=/(\d+(?:[.,]\d+)?) ?(kg|ký|ki ?lô).*(?:^|\s)(n|niu ?tơn|newton)(?![a-zà-ỹ])/i.exec(raw),so=x=>parseFloat(x.replace(',','.')),viet=x=>x.toFixed(1).replace('.',',');
++      if(m)return {...byid.doikg,answer:m[1]+' N tương đương sức đè của vật nặng khoảng '+viet(so(m[1])/9.81)+' kg đặt yên trên tấm ép. Muốn đổi thì chia cho khoảng 9,8.'};
++      if(k)return {...byid.doikg,answer:k[1]+' kg đè xuống khoảng '+viet(so(k[1])*9.81)+' N. Muốn đổi thì nhân với khoảng 9,8.'};
++      return /đổi.*(niu ?tơn|newton|(^|\s)n\s).*(kg|ký|ki ?lô)|(niu ?tơn|newton).*(sang|ra|bằng).*(kg|ký|ki ?lô)/i.test(raw)?byid.doikg:null;
++    }],
++    [/./,'y4',r=>/\d+ ?(n|niu ?tơn)(?![a-zà-ỹ]).*(mạnh|nhẹ|đủ|đạt|nhiều hay ít)|(bao nhiêu|mấy) (n|niu ?tơn)(?![a-zà-ỹ]).*(là )?(đạt|đủ|chuẩn|đúng)/i.test(r)],
++    [/./,'aidung',r=>/(dùng|lấy|đem).*(để )?chấm điểm|(máy|m1).*thay.*(giáo viên|thầy|cô|người hướng dẫn)/i.test(r)&&!/giám khảo|cuộc thi|dự thi/i.test(r)],
++    [/./,'method',r=>/(m1|máy)( này)? đo (được )?(cái )?(gì|những gì)/i.test(r)],
++    [/./,'y5',r=>/(ăn no|no bụng|mới ăn).*ép|ép.*(ăn no|no bụng|mới ăn)/i.test(r)],
++    [/\b(mang|dem) (theo )?(gi|nhung gi|cai gi)\b.*\bthi\b|\bdi thi\b.*\b(mang|dem|chuan bi) (theo )?(gi|nhung gi)\b/,'mangdi'],
++    [/^(what is (m1|this|it)|what s (m1|this))\b/,(q,raw)=>({...byid.start,answer:'M1 is a force module strapped onto a training manikin. It shows how hard each side of the hand presses during abdominal-thrust practice. It is not used on people.'})],
++    [/^how (does|do) (it|this|m1|the device) work\b/,(q,raw)=>({...byid.method,answer:'The press plate sits on two force sensors, left and right. M1 adds them for the total force and compares them to show which side takes more load.'})],
+     [/heimlich|hem ?lich|nghiem phap/,'heimlich'],
+     [/./,(q,raw)=>/(bất tỉnh|ngất|lịm).*(ép bụng|còn ép|ép nữa|ép tiếp)|ép bụng.*(bất tỉnh|ngất)/i.test(raw)&&!/m1|máy|nộm/i.test(raw)?{...byid.hocthat,answer:'Bất tỉnh thì không ép bụng nữa. Đặt nằm ngửa, báo lại 115 rồi ép tim ngay. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng.'}:null],
+     [/./,(q,raw)=>/(ép bụng|ấn bụng).*(khác|bằng|giống|thay).*(ép tim|ấn tim)|(ép tim|ấn tim).*(khác|bằng|giống|thay).*(ép bụng|ấn bụng)/i.test(raw)?{...byid.hocthat,answer:'Hai việc khác nhau. Ép bụng dùng khi người bị hóc còn tỉnh, kéo vào trong và lên trên để đẩy dị vật. Ép tim dùng khi đã bất tỉnh, ấn thẳng xuống giữa ngực.'}:null],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 8336e4b..20f6ba5 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -216,12 +216,12 @@
+  const topics=[
+   ['Bắt đầu',['start','lydo','cauhoi','phamvi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
+   ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','tenzo','esp32','gpio','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
+-  ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
++  ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','doikg','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+   ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','laplai','aiep','daoduc','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+   ['Sử dụng',['usbhong','manden','khongmang','matdien','dienthoai','dung3d','khungtracuu','gopy',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','dungsau','hainguoi','luc3d','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+-  ['Cơ khí hỏi',['dayho','ngoaitam','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','moitim','dungsau','hainguoi','luc3d','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Cơ khí hỏi',['dayho','motben','nongmay','ngoaitam','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+  // CHAT UI
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 472900d..df54ded 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -289,6 +289,56 @@ window.M1_EXTRA = [
+     refs:[['Tài liệu dự án','#tai-lieu']],
+     next:['start','hardware','result']
+   },
++  {
++    id:'moitim',q:'Người bị hóc tím môi thì làm gì?',
++    keys:['môi tím','da tím','tím mặt'],
++    answer:'Môi hoặc da tím là dấu hiệu thiếu ô xy, rất nguy hiểm: gọi 115 ngay. Vỗ lưng tối đa 5 cái rồi ép bụng tối đa 5 lần, lặp lại. Trẻ dưới 1 tuổi thì ấn ngực thay cho ép bụng.',
++    why:'Bất tỉnh thì không ép bụng nữa mà ép tim.',
++    fact:'Bật loa ngoài khi gọi 115 để rảnh tay cứu.',
++    source:['Mở thẻ bốn bước','?115=1#tong-quan'],
++    refs:[['Mở thẻ bốn bước','?115=1#tong-quan'],['Mayo Clinic, sơ cứu hóc dị vật','https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637']],
++    next:['hocthat','khongep','saukhi']
++  },
++  {
++    id:'nongmay',q:'Máy bốc khói, khét hoặc nóng bất thường thì làm gì?',
++    keys:['máy bốc khói','mùi khét','máy nóng bất thường','bo mạch cháy'],
++    answer:'Dừng ngay. Không chạm vào bo, không mở hộp, chỉ rút nguồn khi làm được an toàn. Có khói hoặc lửa thì báo mọi người, rời chỗ đó và gọi 114.',
++    why:'Không cấp điện thử lại cho đến khi người có chuyên môn kiểm tra xong.',
++    fact:'Web không đo được khói hay nhiệt độ từng bo, nên đừng chờ quét lỗi.',
++    source:['Dấu hiệu nguy hiểm','docs/kiem-tra-loi.html#an-toan'],
++    refs:[['Dấu hiệu nguy hiểm','docs/kiem-tra-loi.html#an-toan']],
++    next:['nguondien','usbhong','manden']
++  },
++  {
++    id:'motben',q:'Hỏng một bên cảm biến thì số còn dùng được không?',
++    keys:['mất một bên','một dầm hỏng','chỉ còn một kênh'],
++    answer:'Không. Mất một bên thì tổng lực và độ lệch đều sai, nên dừng đo. Khi đang nối USB, web tô đỏ bên hỏng và chỉ chỗ cần dò.',
++    why:'Độ lệch tính từ hiệu của hai lực, nên phải có đủ hai bên cùng lúc.',
++    fact:'Dò lần lượt ba chỗ: đầu cảm biến, giắc, chân bo.',
++    source:['Dò dây trên hình 3D','?xem=day#cau-tao'],
++    refs:[['Dò dây trên hình 3D','?xem=day#cau-tao'],['M1 mất tín hiệu hay thiếu điện?','docs/kiem-tra-loi.html']],
++    next:['dayho','sododay','calc']
++  },
++  {
++    id:'doikg',q:'Đổi niutơn sang kilôgam thế nào?',
++    keys:['đổi N sang kg','bao nhiêu kg','niutơn sang ký'],
++    answer:'Chia cho khoảng 9,8. Ví dụ 80 N tương đương sức đè của vật nặng khoảng 8,2 kg đặt yên trên tấm ép.',
++    why:'Kilôgam là khối lượng, niutơn là lực. Vật 1 kg đè xuống khoảng 9,8 N.',
++    fact:'Con số chỉ để dễ hình dung, không phải mức lực nên ép trên người.',
++    source:['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11'],
++    refs:[['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11']],
++    next:['units','y4','toida']
++  },
++  {
++    id:'mangdi',contest:true,q:'Đi thi nên mang gì?',
++    keys:['mang gì đi thi','đồ mang đi thi','chuẩn bị đồ đi thi'],
++    answer:'Nên mang: M1 và nộm, cáp USB có truyền dữ liệu, máy tính xách tay kèm sạc, USB chứa bản không mạng, poster, nhật ký và dữ liệu gốc.',
++    why:'Mở thử cả bộ trên đúng máy tính đó trước ngày thi.',
++    fact:'Danh sách này là gợi ý. Yêu cầu chính thức xem ở công văn của Sở.',
++    source:['Vận hành và trình chiếu','docs/van-hanh.html'],
++    refs:[['Vận hành và trình chiếu','docs/van-hanh.html'],['Hồ sơ dự thi','docs/the-le.html']],
++    next:['schedule','kichban','dossier']
++  },
+   {
+     id:'throat',q:'Trong phim 3D, nuốt và hóc khác nhau ở đâu?',
+     keys:['hầu họng','giải phẫu vùng họng','mặt cắt vùng cổ','phim giải phẫu','phim 3d','phim thở nuốt và ho','cơ chế thở nuốt và ho','thở nuốt và ho','đường thở và đường nuốt','khối thức ăn màu tím','viên màu tím','đường đi của thức ăn','ho đẩy dị vật','M1 có phát hiện dị vật không','tắc một phần','tắc hoàn toàn','cửa vào thanh quản','thức ăn đi đâu'],
