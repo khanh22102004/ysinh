@@ -1,0 +1,13 @@
+diff --git a/tn03/assets/kham-pha-vo.js b/tn03/assets/kham-pha-vo.js
+index 9ec76e8..6e78158 100644
+--- a/tn03/assets/kham-pha-vo.js
++++ b/tn03/assets/kham-pha-vo.js
+@@ -78,6 +78,8 @@
+    dich.matrix.multiplyMatrices(MA,Mv);dich.material.opacity=.95*ease(k,.1,.4);const s=1+1.9*l;loe.matrix.copy(dich.matrix).scale(o0.set(s,s,1));loe.material.opacity=l>0&&l<1?.9*(1-l):0;for(const g of [H.g,doN,vo,dich,loe])g.matrixWorldNeedsUpdate=true;}
+   const CAO=.62,yen=matchMedia('(prefers-reduced-motion:reduce)').matches,minh=new Set(Object.values(nut));
+   return {...B,frame0:null,hat:null,parts:[],nodes:[...B.nodes,...minh],noModes:true,moBo:null,bo:null,tat:null,only:n=>minh.has(n)?[-1]:[],aspect:1,gan:1,lac:.09,home:{yaw:-2.3,pitch:.13,dist:1690,x:168,y:1322,z:72},limits:{minDist:300,maxDist:3600},
++   // rời cảnh thì cất hai người đi, vì các cảnh khác dùng chung gốc với cảnh này
++   rest(){B.rest();for(const n of minh)n.group.visible=false;},
+    // một cú vỗ, gọi từ nút bấm hoặc lúc đếm giúp
+    vo(){ky.t=0;},
+    dat,
