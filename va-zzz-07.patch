@@ -1,0 +1,527 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index 30c288f..6cf27a0 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -162,10 +162,11 @@ function results(){
+ }
+ const when=s=>new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'short'});
+ function historyPage(){
+- let lines=HISTORY_TN03.map((m,i)=>'<article><time>'+m.date+'</time><div><h3>'+m.title+'</h3><p>'+m.text+'</p>'+(m.date==='22/12/2026'?'<a class="link" href="docs/tien-do-22-12.pdf">Báo cáo tiến độ ↗</a> · <a class="link" href="docs/chi-phi.html">Tra đơn hàng ↗</a>':i===4?'<button class="link" data-photo="0">Xem ảnh lắp thử '+icon('ArrowUpRight')+'</button>':'')+'</div></article>').join('');
++ const moc=m=>m.anh?'<button class="mocHinh" data-photo="'+ph(m.anh.split('.')[0])+'" aria-label="Phóng to. '+m.ten+'"><img loading="lazy" src="assets/photos/'+m.anh+'" alt=""'+(m.cat?' style="width:'+m.cat[0]+'%;height:auto;max-width:none;transform:translate(-'+m.cat[1]+'%,-'+m.cat[2]+'%)"':'')+'>'+icon('Expand')+'</button>':'<svg class="mocHinh" viewBox="0 0 320 180" role="img" aria-label="'+m.ten+'">'+m.ve()+'</svg>';
++ let lines=HISTORY_TN03.map((m,i)=>'<article><time>'+m.date+'</time><div><div><h3>'+m.title+'</h3><p>'+m.text+'</p>'+(m.date==='22/12/2026'?'<a class="link" href="docs/tien-do-22-12.pdf">Báo cáo tiến độ ↗</a> · <a class="link" href="docs/chi-phi.html">Tra đơn hàng ↗</a>':m.xem?'<a class="link" href="'+m.xem[0]+'">'+m.xem[1]+icon('ArrowRight')+'</a>':'')+'</div>'+moc(m)+'</div></article>').join('');
+  let notes=appState.entries.map((o,i)=>'<article><time>'+o.date.split('-').reverse().join('/')+'</time><div><h3>'+text(o.title)+'</h3><p style="white-space:pre-wrap">'+text(o.body)+'</p><button data-edit="'+i+'" class="link">Chỉnh sửa</button></div></article>').join('');
+  return title('Hành trình <em>nghiên cứu</em>','Từ câu hỏi đầu tiên ngày 10/03 đến hồ sơ ngày 22/12/2026.','<a class="btn blue" href="docs/cap-nhat.html">Xem ảnh và minh chứng '+icon('ArrowRight')+'</a>')+
+- '<div class="panel timeline">'+lines+'</div><details class="beginMore" '+(notes?'open':'')+'><summary>Ghi nhật ký trên máy này</summary>'+title('Ghi chép cá nhân','Ghi chép lưu trong trình duyệt này. Nhật ký nghiên cứu cần người hướng dẫn xác nhận định kỳ theo <a href="docs/the-le.html#khai-bao">Điều 14 và quy định chuyển tiếp</a>. Không nhập tên, thông tin cá nhân hay dữ liệu sức khỏe của người tham gia.',backupButtons())+(notes?button('add','Ghi nhật ký','Plus','btn blue'):'')+
++ '<div class="panel timeline moc">'+lines+'</div><details class="beginMore" '+(notes?'open':'')+'><summary>Ghi nhật ký trên máy này</summary>'+title('Ghi chép cá nhân','Ghi chép lưu trong trình duyệt này. Nhật ký nghiên cứu cần người hướng dẫn xác nhận định kỳ theo <a href="docs/the-le.html#khai-bao">Điều 14 và quy định chuyển tiếp</a>. Không nhập tên, thông tin cá nhân hay dữ liệu sức khỏe của người tham gia.',backupButtons())+(notes?button('add','Ghi nhật ký','Plus','btn blue'):'')+
+  (notes?'<div class="panel timeline">'+notes+'</div>':'<button class="panel empty" data-do="add">'+icon('NotebookPen')+'Ghi lại thử nghiệm tiếp theo</button>')+'</details>'
+ }
+ function editNote(i){
+@@ -234,7 +235,7 @@ function videoRoom(){
+     </div>
+   </div>
+   ${phimNhip()}
+-  <div class="flowHead"><h2>Thực hành và giải phẫu</h2><button data-nom-view="studio">Nộm 3D ${icon('ArrowRight')}</button></div>
++  <div class="flowHead"><h2>Thực hành và giải phẫu</h2><button data-nom-view="gan">Gắn M1 lên nộm ${icon('ArrowRight')}</button></div>
+   ${projectClips(guideFilms.slice(1))}
+   <div class="roomLinks"><a href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a><button data-use-m1>${icon('Orbit')} Thực hành từng bước</button><button data-use-m1="throat">${icon('Layers')} 15 mốc giải phẫu</button><a href="docs/huong-dan.html#phan-6">Phụ đề và nguồn ${icon('ArrowUpRight')}</a></div>
+  </section>`;
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 314ea45..a935432 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -391,6 +391,8 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
+     [/\b(in|ban giay)\b.*\b(cau hoi|54 cau|phan bien)\b|\b(cau hoi|54 cau|phan bien)\b.*\b(in ra|ra giay|ban in)\b/,'inbo'],
+     [/\b(phim|video|clip)\b.*\b(gioi thieu|tong quan|ban tin)\b/,'learn'],
++    [/./,'y9',r=>/(tại sao|vì sao|sao (lại|phải)).*ép.*(lên trên|hướng lên|vào và lên|vào trong)/i.test(r)&&!/phổi|cơ hoành|dị vật/i.test(r)],
++    [/./,'lapnom',r=>/((gắn|lắp|đeo|gá|đặt|cài|buộc)\s(?!.*(người|bụng ai)).*nộm|(thắt|siết|buộc|cài)\s.*đai|đai\s.*(thắt|siết|buộc|cài)|gắn máy.*3d|3d.*gắn máy)/i.test(r)&&/thế nào|ra sao|làm sao|như nào|kiểu gì|cách|các bước|mấy bước|bước nào|3d|hướng dẫn|chỉ (em|tôi|mình)/i.test(r)&&!/nộm (nào|khác)|loại nộm|bao nhiêu nộm|phim|video|clip|dị vật|tay (ở|vào|lên|đúng)|đặt tay/i.test(r)],
+     [/./,'phimnhip',r=>!!byid.phimnhip&&/(phim|video|clip).*(nhịp ép|ép bụng|hoạt động|cơ chế|3d|mô phỏng|dị vật (bật|văng)|không lời|không tiếng)|(nhịp ép|ép bụng|dị vật bật ra).*(phim|video|clip)/i.test(r)&&!/thật|nguyên mẫu|gắn máy|trừ bì|họng|nuốt|\sho(\s|$)|bản tin|cách dùng/i.test(r)],
+     [/^(?!.*\b(phim|video|clip)\b).*(?:\b(kich ban|demo|trinh dien)\b|\b(trinh bay|gioi thieu|thuyet trinh)\b.*\b((\d+|may|ba|nam) phut|tu dau|gi truoc)\b|\b(trinh bay|thuyet trinh)( du an| m1| de tai)? (the nao|ra sao)$|\bbat dau (trinh bay|thuyet trinh|gioi thieu)\b|\b(noi|mo|cho xem) gi (truoc )?(voi|cho|truoc) giam khao\b)/,'kichban'],
+     [/\b(ep that|gian trung bay|khach (den )?(ep|thu)|luc that.*(hinh|3d|man hinh)|(hinh|3d|man hinh).*(chay|dong|nhay) theo (luc|tay|nguoi))\b/,'epthat'],
+diff --git a/tn03/assets/kham-pha-3d.js b/tn03/assets/kham-pha-3d.js
+index 7b58608..3f02a8e 100644
+--- a/tn03/assets/kham-pha-3d.js
++++ b/tn03/assets/kham-pha-3d.js
+@@ -160,7 +160,7 @@
+   // rest() cất hết các phần thêm vào. Phần nào vẫn đang cần thì phải cho hiện lại, kể cả khi độ mờ của nó không đổi
+   const mac=()=>{for(const n of E.vat.nodes){dress(n);n.lastFade=NaN;}};
+   // Khung thấp: hàng nút trên cùng che nhãn của bảng dây (v.ha), nên hạ hình xuống vừa đủ.
+-  E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(i<0&&v.gan&&W<H*.95?v.gan:1),y=q.y+(i<0&&v.ha&&W>H*1.3?Math.min(24,Math.max(0,(608-H)*.27))*2*dist*Math.tan(S.cam.fov*Math.PI/360)/H:0);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z});S.user=false;};
++  E.view=(i,fast)=>{const v=E.vat,p=i>=0?v.parts[i]:null,q=E.mode==='bo'&&v.boView?v.boView(i):E.mode==='apart'?(p?{...p.view,...shifted(p)}:v.apartView||v.home):(p?p.view:v.home);const g=S.goal,yaw=q.yaw??g.yaw,near=g.yaw+Math.atan2(Math.sin(yaw-g.yaw),Math.cos(yaw-g.yaw)),[W,H]=S.size(),dist=q.dist*Math.max(1,.86*H/Math.max(120,H-108*E.k))*(W<H*.95&&(i<0?v.gan:p&&p.hep)||1),y=q.y+(i<0&&v.ha&&W>H*1.3?Math.min(24,Math.max(0,(608-H)*.27))*2*dist*Math.tan(S.cam.fov*Math.PI/360)/H:0);S.go({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z},fast);S.setHome({yaw:near,pitch:q.pitch,dist,x:q.x,y,z:q.z});S.user=false;};
+   const shifted=p=>({x:p.view.x+p.boom[0],y:p.view.y+p.boom[1],z:p.view.z+p.boom[2]});
+   E.focus=(set,at)=>{E.group=set;wish();if(at){S.go(at);S.setHome(at);}S.touch();};
+   E.select=(i,fast)=>{if(!E.vat)return;E.sel=i;E.bad=false;E.clock=reduce&&i>=0?(E.vat.parts[i].still??1.9):0;E.vat.rest();E.kit.off();E.untag();if(E.mode==='apart'||i<0&&E.mode!=='bo')E.mode='all';glow(-1);wish();mac();E.view(i,fast);S.touch();};
+diff --git a/tn03/assets/kham-pha-gan.js b/tn03/assets/kham-pha-gan.js
+index 601f1ef..ad65921 100644
+--- a/tn03/assets/kham-pha-gan.js
++++ b/tn03/assets/kham-pha-gan.js
+@@ -4,7 +4,7 @@
+  'use strict';
+  const hero=document.getElementById('hero'),stage=document.getElementById('stage');
+  if(!hero||!stage||!window.KPmount||!window.KP_DATA)return;
+- const CU=/[?&](day|epnom|nom|use|mach|ct|luc|tach|goc|moc|tour|kiemtra|canh|giaithich|duo|115)(=|&|#|$)/,MUC=['m1','nhip','sai','nguoi','day'];
++ const CU=/[?&](day|epnom|nom|use|mach|ct|luc|tach|goc|moc|tour|kiemtra|canh|giaithich|duo|115)(=|&|#|$)/,MUC=['m1','nhip','sai','nguoi','day','lap'];
+  const root=document.createElement('section');root.id='kpRoot';root.hidden=true;root.setAttribute('aria-label','Khám phá 3D');hero.before(root);
+  const box=document.createElement('div');root.append(box);
+  const more=document.createElement('button');more.type='button';more.className='kpKhac';more.innerHTML=icon('Boxes')+'Công cụ 3D khác'+icon('ArrowRight');root.append(more);
+@@ -12,6 +12,9 @@
+  const mucSai=id=>'?xem=sai'+(window.KP_DATA.sai.phan.some(p=>p.id===id)?'&phan='+id:'')+'#cau-tao';
+  const di=u=>{const o=location.hash==='#cau-tao';cu=false;history.pushState(null,'',u);if(typeof dialog!=='undefined'&&dialog.open)dialog.close();o?sync():render();scrollTo({top:0});};
+  window.openM1Cases=id=>di(mucSai(id));
++ /* Nộm 3D cũ nay là mục Gắn M1 lên nộm. Nút cũ và liên kết ?nom= cũ đều mở mục mới */
++ const mucLap=id=>'?xem=lap'+(id==='lung'?'&phan=lung':'')+'#cau-tao';
++ addEventListener('click',e=>{const b=e.target.closest?.('[data-nom-view]');if(!b||hong)return;e.preventDefault();e.stopImmediatePropagation();di(mucLap(b.dataset.nomView));},true);
+  let ui=null,on=false,hong=false,cu=CU.test(window.KP_URL||''),cham=-1e5,mo=-1e5;
+  let truoc=false;const day=()=>location.hash==='#cau-tao',q=()=>new URLSearchParams(location.search);
+  function ghi(s){if(!on||!day())return;const u=new URL(location.href);u.search='';if(s.vat!==MUC[0]||s.phan)u.searchParams.set('xem',s.vat);if(s.phan)u.searchParams.set('phan',s.phan);history.replaceState(history.state,'',u);}
+@@ -42,5 +45,6 @@
+  addEventListener('popstate',()=>{if(day()&&on)bat();});
+  // Nút cũ nào vừa đổi mô hình cũ thì hiện lại mô hình cũ để thấy kết quả.
+  new MutationObserver(()=>{const t=performance.now();if(on&&t-cham<1500&&t-mo>2500)window.KPgan.tat();}).observe(stage,{subtree:true,attributes:true,attributeFilter:['class','hidden','aria-pressed']});
++ {const nom=q().get('nom');if(['studio','gan','lung'].includes(nom)){history.replaceState(null,'',mucLap(nom));cu=false;render();scrollTo({top:0});}}
+  {const ep=new URLSearchParams(location.search).get('ep');if(ep!==null){history.replaceState(null,'',mucSai(ep));cu=false;render();scrollTo({top:0});}else sync();}
+ })();
+diff --git a/tn03/assets/kham-pha-lap.js b/tn03/assets/kham-pha-lap.js
+new file mode 100644
+index 0000000..cc18d8d
+--- /dev/null
++++ b/tn03/assets/kham-pha-lap.js
+@@ -0,0 +1,81 @@
++/* Gắn M1 lên nộm: đặt máy, thắt đai, dán cảm biến lưng, nối cáp, cắm USB, trừ bì.
++   Cách lắp theo ảnh A05 đến A13 và mục 2.2 của báo cáo IIIa. Nộm dùng lại lưới da của mô hình cơ thể. */
++(()=>{
++ 'use strict';
++ const {ease,mix,clamp}=KP,ID=['dat','dai','lung','cap','usb','tru'],TAU=Math.PI*2,D2=Math.PI/180,XANH='.030,.095,.30';
++ KP.vat.lap=async function(E,onProgress){
++  const B=await KP.vat.nguoi(E,onProgress),{all,pose,HG,tag,at}=B.tools,N=B.tools.nodes,T=E.T,v3=(x,y,z)=>new T.Vector3(x,y,z),root=B.root,{arrow,flow,bits,mesh}=B.kit;
++  const M={};for(const k of ['nom2','m2','dai2','lung2','cap2','hop2','usb2','may2']){M[k]=KP.node(T,-1,[.015,.2,1.8]);M[k].key=k;root.add(M[k].group);}
++  /* --- nộm mặc áo xanh, ngồi trên bàn */
++  const skin=all.da.geometry,Q=B.tools.phang(),g0=new T.BufferGeometry();g0.setAttribute('position',new T.BufferAttribute(Q,3));g0.setIndex(skin.index);g0.computeVertexNormals();
++  // áo xanh có khóa kéo như nộm thật, phủ tới chân cổ. Đầu có tóc, tai lấy từ kham-pha-dau.js
++  KP.hang(M.nom2,new T.Mesh(g0,KP.mat(T,{color:0xffffff,roughness:.84,metalness:0,side:T.DoubleSide},M.nom2,{paint:`if(vFp.y>${KP.MEP})discard;
++   float w=.86+.14*fn(vFp.xy*.9)+.10*fn(vec2(vFp.y*.045,vFp.x*.03+vFp.z*.03)),kh=smoothstep(2.4,1.2,abs(vFp.x+1.))*step(1190.,vFp.y)*step(30.,vFp.z);diffuseColor.rgb=mix(vec3(${XANH})*w,vec3(.012,.03,.08),kh)*(gl_FrontFacing?1.:.2);`})));
++  KP.hang(M.nom2,new T.Mesh(KP.boCo(T,Q,skin.index.array),KP.mat(T,{color:0xffffff,roughness:.9,metalness:0,side:T.DoubleSide},M.nom2,{paint:KP.GAN(XANH)})));
++  {const d=KP.dauCuu(T);for(const k in d){const o=new T.Mesh(d[k],KP.mat(T,{vertexColors:true,metalness:0,side:k==='mat'?T.FrontSide:T.DoubleSide,...KP.DAU[k]},M.nom2,k==='da'?{paint:`if(vFp.y<${KP.MEP}-9.)discard;`}:k==='toc'?KP.TOC:{}));o.frustumCulled=false;KP.hang(M.nom2,o);}}
++  KP.hang(M.nom2,new T.Mesh(B.tools.nap(),KP.mat(T,{color:0x16305c,roughness:.9,metalness:0,side:T.DoubleSide},M.nom2)));
++  mesh(new T.RoundedBoxGeometry(1230,22,900,4,10).translate(330,878,-20),{color:0x14263a,roughness:.95,metalness:0,envMapIntensity:.25},M.nom2);
++  // điểm nằm đúng trên mặt áo: dau=1 phía trước, −1 phía sau
++  const I=skin.index.array,mat=(x,y,dau)=>{let z=-1e9;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ax=Q[a]-x,bx=Q[b]-x,cx=Q[c]-x;if(ax>0&&bx>0&&cx>0||ax<0&&bx<0&&cx<0)continue;const ay=Q[a+1]-y,by=Q[b+1]-y,cy=Q[c+1]-y;if(ay>0&&by>0&&cy>0||ay<0&&by<0&&cy<0)continue;
++   const u=bx*cy-cx*by,v=cx*ay-ax*cy,w=ax*by-bx*ay,s=u+v+w;if(!s||u*s<0||v*s<0||w*s<0)continue;z=Math.max(z,(u*Q[a+2]+v*Q[b+2]+w*Q[c+2])/s*dau);}return z>-1e8?z*dau:0;};
++  /* --- hai đai: đi từ khe bên phải của đế, vòng qua lưng, tới khóa bên trái rồi về đế */
++  const G1=332*D2,G2=62*D2,P=skin.attributes.position,dai=[];   // G1 → 0° → ngược về G2 theo chiều sau lưng
++  for(const y0 of [1143,1045]){const n=120,h=30,r=new Float32Array(n);for(let i=0;i<P.count;i++){const y=P.getY(i);if(Math.abs(y-y0)>13)continue;const x=P.getX(i),z=P.getZ(i)+10,a=Math.round((Math.atan2(x,z)/TAU+1)*n)%n;r[a]=Math.max(r[a],Math.hypot(x,z));}for(let k=0;k<3;k++)for(let i=0;i<n;i++)if(!r[i]){const a=r[(i+n-1)%n],b=r[(i+1)%n];r[i]=a&&b?(a+b)/2:a||b;}
++   const q=Float32Array.from(r,(v,i)=>{let s=0;for(let k=-3;k<=3;k++)s+=Math.max(r[(i+k+n)%n],r[(i+k+n-1)%n],r[(i+k+1+n)%n]);return s/7+3.4;}),R=a=>{const u=((a/TAU)%1+1)%1*n,i=Math.floor(u)%n;return mix(q[i],q[(i+1)%n],u-Math.floor(u));};
++   const vong=(a,b,m)=>{const p=[],nn=[],ix=[];for(let i=0;i<=m;i++){const w=mix(a,b,i/m),x=Math.sin(w)*R(w),z=Math.cos(w)*R(w)-10;for(const dy of [-h/2,h/2]){p.push(x,y0+dy,z);nn.push(Math.sin(w),0,Math.cos(w));}if(i<m){const k=i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3);}}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nn),3));g.setIndex(ix);const o=new T.Mesh(g,KP.mat(T,{color:0x10141a,roughness:.92,metalness:0,side:T.DoubleSide},M.dai2));o.frustumCulled=false;KP.hang(M.dai2,o);return {g,m};};
++   const dau=w=>v3(Math.sin(w)*(R(w)+3),y0,Math.cos(w)*(R(w)+3)-10),khoa=new T.Group();
++   vong(G1,G2+TAU,24);const chay=vong(G1,G2,110);   // đoạn trước đi qua đế, đoạn sau chạy vòng lưng
++   for(const [w,hh,d,m,x] of [[30,38,9,0x1c222b,-14],[24,30,7,0x272f3a,14],[7,20,10,0xe07a1f,0]])khoa.add(new T.Mesh(new T.RoundedBoxGeometry(w,hh,d,2,2).translate(x,0,0),KP.mat(T,{color:m,roughness:.55,metalness:.05},M.dai2)));
++   khoa.position.copy(dau(G2));khoa.rotation.y=G2;for(const o of khoa.children){o.userData.node=M.dai2;o.userData.order=0;M.dai2.meshes.push(o);}M.dai2.group.add(khoa);dai.push({chay,khoa,dau});}
++  /* --- cụm M1, hộp điều khiển và máy tính */
++  const Z0=128,Y1=1094,hold=(o,m)=>{o.matrixAutoUpdate=false;o.matrix.copy(m);};
++  {const src=window.makeM1(T);window.enrichM1?.(T,src);hold(src,new T.Matrix4().set(-1,0,0,0, 0,0,1,Y1, 0,1,0,Z0, 0,0,0,1));KP.bake(T,src,(n,g,b)=>g===1&&/^(Đai|Khoen|Khóa|Gờ khóa|Lưỡi gài|Lẫy)/.test(n)?'':(g===1&&b.max.y>Y1+72||/^Cáp dẹt/.test(n))?'':'m2',M,{tune:s=>s.transparent?{roughness:.16}:{}});}
++  const tft=KP.tft(T),S=1.35,MH=new T.Matrix4().makeTranslation(322,911,226).multiply(new T.Matrix4().makeRotationY(.44)).multiply(new T.Matrix4().makeScale(S,S,S)).multiply(new T.Matrix4().makeRotationY(-.39)).multiply(new T.Matrix4().makeTranslation(-157,0,25));
++  {const o=new T.Group();o.add(window.makeController(T));hold(o,MH);KP.bake(T,o,(n,g,b)=>/^Đường viền hiển thị|^M1$|^TN03$|^Cáp dẹt|cáp|IDC|^Điểm hàn$|^Răng tiếp xúc/i.test(n)&&!/TFT|hộp|Dây/.test(n)?'':'hop2',M,{tune:s=>s.transparent?{roughness:1,opacity:Math.min(s.opacity,.06)}:{}});
++   const Rt=new T.Matrix4().set(.92,-.16,.35,0, 0,.91,.41,0, -.38,-.38,.84,0, 0,0,0,1);KP.hang(M.hop2,new T.Mesh(new T.PlaneGeometry(74.5,47.5).applyMatrix4(new T.Matrix4().compose(v3(141.25,49.05,-63.3),new T.Quaternion().setFromRotationMatrix(Rt),v3(1,1,1))).applyMatrix4(MH),KP.mat(T,{color:0,emissive:0xffffff,emissiveMap:tft.tex,emissiveIntensity:1.1,roughness:1,metalness:0,envMapIntensity:0},M.hop2)));}
++  const pc=KP.mayTinh(T,mesh,M.may2,new T.Matrix4().compose(v3(648,889,40),new T.Quaternion().setFromEuler(new T.Euler(0,.5,0)),v3(1.45,1.45,1.45)));
++  /* --- cáp dẹt xám có vạch đỏ, rủ xuống bàn rồi vào khe hộp */
++  const cong=L=>new T.CatmullRomCurve3(L,false,'centripetal'),vao=v3(151,4.6,37).applyMatrix4(MH),trong=v3(164,10.5,9).applyMatrix4(MH),cd=cong([v3(-58,1052,138),v3(-46,1010,150),v3(-6,948,196),v3(60,900,262),v3(150,892,318),v3(vao.x-34,894,vao.z+52),vao,trong]);
++  const bang=(c,w,lech,mau,nang=0)=>{const n=130,p=[],nn=[],ix=[],a=v3(0,0,0),t=v3(0,0,0),s=v3(0,0,0),m=v3(0,0,0);for(let i=0;i<=n;i++){const u=i/n;c.getPointAt(u,a);c.getTangentAt(u,t);m.set(0,mix(.15,1,ease(u,.18,.5)),mix(1,0,ease(u,.18,.5))).normalize();s.crossVectors(t,m).normalize();const mx=m.x,my=m.y,mz=m.z;m.crossVectors(s,t).normalize();const lat=m.x*mx+m.y*my+m.z*mz<0;if(lat)m.negate();for(const k of [-1,1]){p.push(a.x+s.x*(lech+k*w/2)+m.x*nang,a.y+s.y*(lech+k*w/2)+m.y*nang,a.z+s.z*(lech+k*w/2)+m.z*nang);nn.push(m.x,m.y,m.z);}if(i<n){const k=i*2;ix.push(...(lat?[k,k+2,k+1,k+1,k+2,k+3]:[k,k+1,k+2,k+1,k+3,k+2]));}}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(nn),3));g.setIndex(ix);const o=new T.Mesh(g,KP.mat(T,{color:mau,roughness:.7,metalness:0,side:T.DoubleSide},M.cap2));o.frustumCulled=false;KP.hang(M.cap2,o);return {g,m:n};};
++  const cap=[bang(cd,24,0,0x7f868f),bang(cd,2.6,-10.6,0xc23a34,.7)];
++  /* --- ba miếng dán ở lưng, dây vòng qua vai trái xuống hộp (ảnh A05, A06, A08) */
++  const LU=[1376,1322,1268],MAU=[0x8d5bd0,0x2f9fc4,0xe6ebf0],mieng=[],day=[];
++  const luoi=LU.map(y=>mat(0,y,-1)-8);LU.forEach((y,i)=>{const z=Math.min(...[-19,0,19,29].flatMap(x=>[-17,0,17].map(q=>mat(x,y+q,-1)))),g=new T.Group(),o=(q,p)=>{const m=new T.Mesh(q,KP.mat(T,{roughness:.8,metalness:0,...p},M.lung2));m.userData.node=M.lung2;m.userData.order=0;M.lung2.meshes.push(m);g.add(m);};
++   o(new T.RoundedBoxGeometry(40,38,3,2,1.4),{color:0x0f1318});o(new T.CylinderGeometry(9.4,9.4,1.6,36).rotateX(Math.PI/2).translate(0,0,-2),{color:0xb9c0c8,roughness:.5});o(new T.CylinderGeometry(6.6,6.6,1.8,36).rotateX(Math.PI/2).translate(0,0,-2.2),{color:0x1a2028});o(new T.BoxGeometry(17,8,1.4).translate(22,0,-1.6),{color:0xcfd5db});
++   const n=v3(0,(mat(0,y+16,-1)-mat(0,y-16,-1))/32,-1).normalize();g.position.set(0,y,z-1.2);g.rotation.x=Math.asin(clamp(n.y,-.6,.6));M.lung2.group.add(g);mieng.push(g);
++   const w=4*(i-1),pt=(x,yy,d,k=5)=>v3(x,yy,mat(x,yy,d)+d*k),dinh=(x,zz)=>{let m=0;for(let j=0;j<Q.length;j+=3)if(Q[j+1]>1380&&Math.hypot(Q[j]-x,Q[j+2]-zz)<13)m=Math.max(m,Q[j+1]);return v3(x,m+4,zz);},
++    luon=Array.from({length:14},(_,k)=>{const q=(k+1)/14,x=mix(31,106+w,1-(1-q)**1.6),yy=mix(y,1424,q**1.5);return pt(x,yy,-1,4.5);}),c=cong([v3(29,y,z-3),...luon,dinh(110+w,-66),dinh(112+w,-40),dinh(114+w,-14),pt(117+w,1412,1,7),pt(121+w,1384,1,8),pt(126+w,1340,1,12),v3(168+w,1240,128),v3(222+w,1100,156),v3(262+w,985,176),v3(300+w,934,196)]);
++   const tg=new T.TubeGeometry(c,220,1.6,8);const m=new T.Mesh(tg,KP.mat(T,{color:MAU[i],roughness:.6,metalness:0},M.lung2));m.frustumCulled=false;KP.hang(M.lung2,m);day.push({g:tg,c});});
++  /* --- dây USB trắng từ hộp sang máy tính */
++  const cong0=v3(118.5,12.6,-8.6).applyMatrix4(MH),ra=v3(-.92,0,.38).transformDirection(MH),vaoPC=v3(-116,5,-30).applyMatrix4(new T.Matrix4().compose(v3(648,889,40),new T.Quaternion().setFromEuler(new T.Euler(0,.5,0)),v3(1.45,1.45,1.45)));
++  const du=cong([cong0.clone(),cong0.clone().addScaledVector(ra,46),v3(cong0.x-40,893,cong0.z+118),v3(cong0.x+96,893,cong0.z+168),v3(mix(cong0.x,vaoPC.x,.72),893,cong0.z+92),vaoPC.clone().add(v3(-44,2,26)),vaoPC]),ug=new T.TubeGeometry(du,200,2.9,10);{const o=new T.Mesh(ug,KP.mat(T,{color:0xe9edf2,roughness:.5,metalness:0},M.usb2));o.frustumCulled=false;KP.hang(M.usb2,o);}
++  const dauU=(p,d)=>{const q=new T.Quaternion().setFromUnitVectors(v3(1,0,0),d);return mesh(new T.RoundedBoxGeometry(24,9,15,3,3).applyMatrix4(new T.Matrix4().compose(p.clone().addScaledVector(d,13),q,v3(1,1,1))),{color:0xf4f6f9,roughness:.45},M.usb2);};dauU(cong0,ra);dauU(vaoPC,v3(-44,2,26).normalize());
++  /* --- chuyển động của từng bước */
++  const A=arrow(0xf0620f,7),bCap=bits(cd,{n:12,size:15}),bUsb=bits(du,{n:12,size:15}),fL=day.map((d,i)=>flow(d.c,{n:16,r:2.8,color:MAU[i],front:false}));
++  const nq=(g,tam,k)=>g.setDrawRange(0,Math.round(clamp(k)*tam)*6);
++  function vong(k){for(const d of dai){nq(d.chay.g,d.chay.m,k);d.khoa.children[1].visible=k>.985;}}
++  function keo(k){for(const c of cap)nq(c.g,c.m,k);}
++  const dayL=(i,k)=>day[i].g.setDrawRange(0,Math.round(clamp(k)*220)*48),usb=k=>ug.setDrawRange(0,Math.round(clamp(k)*200)*60);
++  const du_=()=>{vong(1);keo(1);[0,1,2].forEach(i=>{dayL(i,1);mieng[i].visible=true;mieng[i].scale.setScalar(1);});usb(1);M.m2.group.position.set(0,0,0);M.dai2.group.position.set(0,0,0);M.dai2.group.scale.setScalar(1);};
++  // nhãn đứng phía ngoài miếng dán, đổi bên khi hình xoay
++  const yaw=()=>Math.cos(E.S.view.yaw)<0?1:-1;
++  const step={
++   dat(t){const u=t%5.4,k=ease(u,.5,2),z=190*(1-k)*(1-ease(u,4.9,5.4)*0);M.m2.group.position.z=z;A.set(v3(0,Y1+100,Z0+150+z),v3(0,Y1+100,Z0+6+z),k<.99&&u>.2?1:0);if(k>.9){tag('a',at(-74,1250,104),'Mũi ức');tag('b',at(-40,1006,112),'Rốn');}else{tag('a');tag('b');}},
++   dai(t){const u=t%6.4;if(E.bad){vong(1);const s=Math.sin(t*2.1);M.m2.group.position.set(9*s,-7-5*Math.sin(t*1.3),5);M.dai2.group.scale.set(1.035,1,1.05);tag('a',at(96,1150,150),'Máy xê dịch','bad');return;}const k=ease(u,.4,3.4);vong(k);const xong=k>.985,w=mix(G1,G2,k);tag('a',xong?dai[0].dau(G2).add(v3(26,26,20)):dai[0].dau(w).add(v3(0,28,0)),xong?'Cài khóa':'Vòng ra sau lưng',xong?'ok':'');},
++   lung(t){const u=t%8;LU.forEach((y,i)=>{const k=ease(u,.3+i*.55,.9+i*.55);mieng[i].visible=k>.02;mieng[i].scale.setScalar(mix(1.7,1,k));dayL(i,ease(u,1.2+i*.55,3.4+i*.55));if(u>3.8+i*.55)fL[i].set(t*.22,{alpha:.95});else fL[i].off();});const n=['trên','giữa','dưới'],i=u<.9?0:u<1.45?1:u<2.4?2:Math.floor((t*.7)%3);tag('a',Math.cos(E.S.view.yaw)<.25?v3(-52,LU[i],luoi[i]):null,'Lưng '+n[i],'',yaw());tag('b',u>3.4?at(150,1452,-30):null,'Qua vai trái');},
++   cap(t){const u=t%6,k=ease(u,.3,2.2);keo(k);tft.draw('tối','',false);if(u>2.3)bCap.set(t*.2,{alpha:1,lift:7});else bCap.off();tag('a',cd.getPointAt(.42).add(v3(0,34,0)),'Cáp dẹt');tag('b',u>2.3?at(vao.x+20,1092,vao.z-56):null,'Hộp điều khiển','ok');},
++   usb(t){const u=t%7,k=ease(u,.3,2.2);usb(k);const on=u>2.4;pc.monitor(0,false,on?'Đã kết nối M1':'Chưa kết nối');if(on)bUsb.set(t*.24,{lift:6});else bUsb.off();tft.draw(on?'SẴN SÀNG ÉP':'tối','0.0',true);tag('a',on?at(640,1156,-40):null,'200 dòng mỗi giây','ok');},
++   tru(t){const u=t%7,x=E.bad;pose({g:1,hand:true});HG.rotation.set(0,0,0);const nha=x?ease(u,3.4,4.4):1;HG.position.set(0,Y1+20,Z0+39+nha*80);N.tay.fade=x?1-ease(u,3.9,4.5):0;
++    const a=x?6.2:2.3,sau=x?-6.2*nha:0,xong=u>2.2,v=xong?sau:a;tft.draw('SẴN SÀNG ÉP',v.toFixed(1),!x||!xong||nha<.5);pc.monitor(0,false,'Đã kết nối M1');tag('a',at(vao.x+10,1098,vao.z-56),'<small>Số minh họa</small><b>'+(Math.abs(v)<.05?'0,0':v.toFixed(1).replace('.',',').replace('-','−'))+' N</b>',xong?(x&&nha>.5?'bad':'ok'):'');tag('b',u>1.2&&u<2.9?at(0,1206,170):x&&nha>.6?at(0,1206,170):null,u<2.9?'Trừ bì':'Đã buông tay');}
++  };
++  const VIEW={dat:[.62,.12,1240,24,1112,60],dai:[2.25,.13,1360,10,1120,0],lung:[2.72,.12,1180,60,1300,-20],cap:[.62,.34,1040,120,980,190],usb:[.5,.27,1420,430,980,120],tru:[.42,.2,1540,346,1040,110]};
++  const HIEN={dat:['nom2','m2'],dai:['nom2','m2','dai2'],lung:['nom2','m2','dai2','lung2'],cap:['nom2','m2','dai2','lung2','cap2','hop2'],usb:['nom2','m2','dai2','lung2','cap2','hop2','usb2','may2'],tru:['nom2','m2','dai2','lung2','cap2','hop2','usb2','may2']};
++  const ten=(window.KP_DATA?.lap.phan||[]).map(p=>p.ten),L=Object.values(M);
++  const parts=ID.map((id,i)=>{const w=VIEW[id];return {id,ten:ten[i]||id,nodes:[M[{dat:'m2',dai:'dai2',lung:'lung2',cap:'cap2',usb:'usb2',tru:'hop2'}[id]]],keep:[...HIEN[id].map(k=>M[k]),N.tay],keepG:{tay:.4},at:v3(0,1100,100),view:{yaw:w[0],pitch:w[1],dist:w[2],x:w[3],y:w[4],z:w[5]},boom:[0,0,0],hep:{cap:1.1,usb:1.26,tru:1.24}[id],still:{dat:2.6,dai:4,lung:5,cap:3,usb:3.4,tru:3}[id]};});
++  for(const k in M){M[k].part=ID.findIndex(id=>parts.find(p=>p.id===id).nodes.includes(M[k]));M[k].only=[-1,...ID.map((id,i)=>HIEN[id].includes(k)?i:-1).filter(i=>i>=0)];}
++  const than=B.nodes;
++  return {...B,parts,nodes:[...than,...L],noModes:true,moBo:null,bo:null,only:n=>M[n.key]===n?n.only:n===N.tay?[ID.indexOf('tru')]:[],home:{yaw:.56,pitch:.13,dist:2280,x:196,y:1262,z:-60},gan:1.05,lac:.34,limits:{minDist:150,maxDist:3600},tat:null,
++   rest(){B.rest();N.tay.fade=1;du_();tft.draw('SẴN SÀNG ÉP','0.0',true);pc.monitor(0,false,'Đã kết nối M1');for(const n of L)n.group.visible=false;},
++   frame(t,sel){if(sel<0){bCap.set(t*.2,{alpha:.9,lift:7});bUsb.set(t*.24,{lift:6});tag('a',at(0,1206,170),'M1');tag('b',at(vao.x+14,1096,vao.z-56),'Hộp điều khiển');return;}step[ID[sel]](t);}};
++ };
++})();
+diff --git a/tn03/assets/kham-pha-m1.js b/tn03/assets/kham-pha-m1.js
+index 048b0ad..7494bb1 100644
+--- a/tn03/assets/kham-pha-m1.js
++++ b/tn03/assets/kham-pha-m1.js
+@@ -14,6 +14,29 @@
+   if(g===6){if(/^Dây tín hiệu bo quán tính/.test(n))return 'gocDay';if(/quán tính|^Lục giác chìm/.test(n))return 'goc';if(/^Dây nối FSR/.test(n))return 'fsrDay';if(/hổ phách/.test(n))return b.min.y+b.max.y>48?'fsrDay':'docDay';if(/^Dây tín hiệu$/.test(n))return 'docDay';if(/^Cáp dẹt/.test(n))return 'cap';if(n==='Mạch đọc và cáp tín hiệu'&&x<0)return 'goc';return 'doc';}
+   if(g===7){if(/^(Đáy hộp|Thành hộp|Vách khe|Vành hộp|Trụ bắt nắp|Miệng ống ren|Khe cáp|Miệng khe cáp|Đỡ mạch)/.test(n))return 'hop';if(/^(Nắp màn hình|Vị trí vít nắp|Lỗ vít nắp)/.test(n))return 'nap';if(/^Đường viền hiển thị|^M1$|^TN03$/.test(n))return '';if(/^(Dây TFT|Dây phía sau TFT|Bó dây|Cổ chống gập|Cổ tiếp điểm sau)/.test(n))return 'manDay';if(/TFT|màn hình|thẻ|Viền kính|^IC bo/.test(n))return 'man';if(/USB/.test(n))return 'usb';if(/ESP32-S3/.test(n))return 'esp';if(/Cáp dẹt|cáp|IDC|^Điểm hàn|^Răng tiếp xúc/.test(n)&&!/^Dây nhảy/.test(n))return 'cap';return 'esp';}
+  }
++ /* Máy tính xách tay màu đen như lần đo thật, màn hình là trang Theo dõi. Dùng chung cho Máy M1 và Gắn M1 lên nộm */
++ KP.mayTinh=function(T,mesh,node,M){
++  // màn hình máy tính: đúng trang Theo dõi đang phát lại 17 nhịp thật trong Bảng 6
++  const F12=[[30.29,41.29],[72.03,31.13],[19.48,45.14],[47.34,50.92],[49.79,41.38],[41.27,39.43],[54.54,42.81],[46.88,36.89],[46.95,23.09],[51.62,17.95],[58.04,18.03],[58.51,28.68],[56.96,19.53],[59.08,23.20],[55.09,24.87],[53.16,21.45],[43.77,11.53]],SUM=[71.58,103.16,64.62,98.25,91.17,80.70,97.35,83.77,70.03,69.56,76.07,87.19,76.49,82.27,79.95,74.61,55.29],EX=[2,-5.15,5.16,.47,-1.2,-.3,-1.57,-1.55,-4.43,-6.29,-6.84,-4.45,-6.36,-5.67,-4.91,-5.53,-7.58];
++  const pc=document.createElement('canvas');pc.width=1280;pc.height=800;const px=pc.getContext('2d'),ptex=new T.CanvasTexture(pc);ptex.colorSpace=T.SRGBColorSpace;ptex.anisotropy=8;let seen='';
++  function monitor(n,cut,nhan){const key=n+(cut?100:0)+(nhan||'');if(key===seen)return;seen=key;const x=px,t=(s,a,b,c,f,al='left')=>{x.font=f+' Be,Arial';x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);},card=(a,b,w,h)=>{x.fillStyle='#fff';x.strokeStyle='#dce4ef';x.lineWidth=2;x.beginPath();x.roundRect(a,b,w,h,20);x.fill();x.stroke();};
++   x.fillStyle='#f5f8fc';x.fillRect(0,0,1280,800);x.fillStyle='#fff';x.fillRect(0,0,1280,76);x.fillStyle='#dce4ef';x.fillRect(0,75,1280,2);x.fillStyle='#225fed';x.beginPath();x.moveTo(62,18);x.lineTo(88,31);x.lineTo(62,44);x.lineTo(36,31);x.fill();x.beginPath();x.moveTo(36,41);x.lineTo(62,54);x.lineTo(88,41);x.lineTo(88,47);x.lineTo(62,60);x.lineTo(36,47);x.fill();t('TN03',102,49,'#111f38','700 32px');
++   [['Dự án',330],['Video',418],['Cấu tạo',500],['Theo dõi',606],['Thực nghiệm',718],['Hành trình',862],['Tài liệu',986]].forEach(([s,a])=>t(s,a,47,s==='Theo dõi'?'#00685f':'#40536e',(s==='Theo dõi'?'700':'500')+' 21px'));x.fillStyle='#00685f';x.fillRect(604,71,92,5);
++   t('Phiên đo',48,146,'#111f38','700 42px');t('M1',238,146,'#006e64','700 42px');const mau=cut?['#fdecea','#b3261e']:nhan&&nhan[0]!=='C'?['#dff5ec','#0b7f5f']:['#fff0da','#a8540a'],chu=cut?'Mất kết nối':nhan||'Phát lại · 17 đỉnh';x.fillStyle=mau[0];x.beginPath();x.font='600 22px Be,Arial';x.roundRect(316,110,64+x.measureText(chu).width,46,23);x.fill();t('●',336,140,mau[1],'700 18px');t(chu,362,141,mau[1],'600 22px');
++   card(48,186,730,566);card(804,186,428,566);t('Đỉnh lực từng nhịp (N)',78,236,'#111f38','700 26px');t('21/12/2026',748,235,'#526581','400 20px','right');[['#2463d8','Gối trái F₁',78],['#0f9a76','Gối phải F₂',246],['#26354d','Tổng lực',420]].forEach(([c,s,a])=>{x.fillStyle=c;x.fillRect(a,268,26,5);t(s,a+36,277,'#40536e','500 20px');});
++   const Y=v=>690-v*3.42,X=i=>146+i*37;for(const g of [0,27.5,55,82.5,110]){x.strokeStyle='#d9e3ef';x.lineWidth=2;x.setLineDash([7,7]);x.beginPath();x.moveTo(132,Y(g));x.lineTo(752,Y(g));x.stroke();t(String(g).replace('.',','),120,Y(g)+7,'#6a7c96','400 19px','right');}x.setLineDash([]);[0,4,8,12,16].forEach(i=>t('R'+String(i+1).padStart(2,'0'),X(i),724,'#6a7c96','400 19px','center'));
++   for(const [c,f] of [['#26354d',i=>SUM[i]],['#2463d8',i=>F12[i][0]],['#0f9a76',i=>F12[i][1]]]){x.strokeStyle=x.fillStyle=c;x.lineWidth=4;x.lineJoin='round';x.beginPath();for(let i=0;i<n;i++)i?x.lineTo(X(i),Y(f(i))):x.moveTo(X(i),Y(f(i)));x.stroke();for(let i=0;i<n;i++){x.beginPath();x.arc(X(i),Y(f(i)),5.5,0,7);x.fill();}}
++   t('Phân bố lực',834,236,'#111f38','700 26px');if(n){const i=n-1,[a,b]=F12[i],k=a/(a+b),e=EX[i];t('R'+String(n).padStart(2,'0'),1202,235,'#526581','400 20px','right');t(N2(SUM[i]),834,330,'#111f38','700 82px');x.font='700 82px Be,Arial';t('N',846+x.measureText(N2(SUM[i])).width,330,'#40536e','500 32px');t('Gối trái',834,384,'#526581','400 21px');t('Gối phải',1202,384,'#526581','400 21px','right');t(N2(a)+' N',834,424,'#2463d8','700 34px');t(N2(b)+' N',1202,424,'#0b7f5f','700 34px','right');x.fillStyle='#0f9a76';x.fillRect(834,456,368,15);x.fillStyle='#2463d8';x.fillRect(834,456,368*k,15);const m=834+368*(e+13)/26;x.fillStyle='#fff';x.fillRect(m-6,446,12,35);x.fillStyle='#111f38';x.fillRect(m-3,446,6,35);t('−13 mm',834,506,'#6a7c96','400 19px');t('Tâm',1018,506,'#6a7c96','400 19px','center');t('+13 mm',1202,506,'#6a7c96','400 19px','right');x.fillStyle='#e3eaf3';x.fillRect(834,546,368,2);x.fillRect(834,622,368,2);t(e<0?'Lệch trái':'Lệch phải',834,594,'#111f38','600 23px');t((e<0?'−':'+')+N2(Math.abs(e))+' mm',1202,594,'#111f38','700 23px','right');t('Lực đỉnh của phiên',834,670,'#111f38','500 23px');t(N2(Math.max(...SUM.slice(0,n)))+' N',1202,670,'#111f38','700 23px','right');}
++   ptex.needsUpdate=true;}
++  monitor(0);
++  {const shell={color:0x2a2f37,metalness:.3,roughness:.5},put=(g,p)=>mesh(g.applyMatrix4(M),p,node);
++   put(new T.RoundedBoxGeometry(232,9,160,3,3.6).translate(0,4.5,0),shell);
++   const kc=document.createElement('canvas');kc.width=1024;kc.height=430;const k=kc.getContext('2d');k.fillStyle='#14171c';k.fillRect(0,0,1024,430);const rows=['`1234567890-=','QWERTYUIOP[]','ASDFGHJKL;\'','ZXCVBNM,./'],key=(a,b,w,h,c='')=>{k.fillStyle='#23272e';k.beginPath();k.roundRect(a,b,w,h,7);k.fill();if(c){k.fillStyle='#c9d2dd';k.font='500 22px Arial';k.fillText(c,a+13,b+30);}};for(let i=0;i<15;i++)key(14+i*66.6,12,60,36);rows.forEach((r,j)=>{const x0=[14,112,132,164][j],y=58+j*72;[...r].forEach((c,i)=>key(x0+i*66.6,y,60,64,c));if(j)key(14,y,x0-20,64);const e=x0+r.length*66.6;key(e,y,1010-e,64);});[60,60,60,60].forEach((w,i)=>key(14+i*66.6,346,w,68));key(280,346,392,68);for(let i=0;i<5;i++)key(679+i*66.6,346,60,68);
++   const ktex=new T.CanvasTexture(kc);ktex.colorSpace=T.SRGBColorSpace;ktex.anisotropy=8;put(new T.PlaneGeometry(206,86.5).rotateX(-Math.PI/2).translate(0,9.12,-20),{color:0xffffff,map:ktex,roughness:.75,metalness:0});put(new T.PlaneGeometry(64,40).rotateX(-Math.PI/2).translate(0,9.12,51),{color:0x383e48,roughness:.4,metalness:.1});
++   const S=new T.Matrix4().makeRotationX(-.30).setPosition(0,8,-78);put(new T.RoundedBoxGeometry(232,150,5,3,2.4).translate(0,76,-2.5).applyMatrix4(S),shell);put(new T.PlaneGeometry(222,140).translate(0,76.5,.15).applyMatrix4(S),{color:0x0c0e12,roughness:.35,metalness:0});for(const q of [-70,70])put(new T.CylinderGeometry(3.4,3.4,34,20).rotateZ(Math.PI/2).translate(q,8.5,-79),{color:0x15181d,roughness:.5});
++   const o=new T.Mesh(new T.PlaneGeometry(208,130).translate(0,79,.4).applyMatrix4(S).applyMatrix4(M),KP.mat(T,{color:0,emissive:0xffffff,emissiveMap:ptex,emissiveIntensity:.95,roughness:.9,envMapIntensity:.12,metalness:0},node));KP.hang(node,o);}
++  return {monitor};
++ };
+  KP.vat.m1=async function(E){
+   const T=E.T,V=T.Vector3,v3=(x,y,z)=>new V(x,y,z),root=new T.Group();E.scene.add(root);
+   const src=window.makeM1(T);src.add(window.makeController(T));window.enrichM1?.(T,src,false);
+@@ -40,25 +63,7 @@
+   // cáp USB và máy tính xách tay màu đen, như lần đo thật
+   const port=v3(118.5,12.6,-8.6),out=v3(-.92,0,.38),usbC=new T.CatmullRomCurve3([port.clone(),port.clone().addScaledVector(out,16),port.clone().addScaledVector(out,38),v3(72,5,28),v3(58,-1,44),v3(42,0,34),v3(33,2.5,13)],false,'centripetal');
+   mesh(new T.TubeGeometry(usbC,90,2,12),{color:0xe9edf2,roughness:.55},nodes.day);{const q=new T.Quaternion().setFromUnitVectors(v3(1,0,0),out),put=(g,d,p)=>mesh(g.applyMatrix4(new T.Matrix4().compose(port.clone().addScaledVector(out,d),q,v3(1,1,1))),p,nodes.day);put(new T.RoundedBoxGeometry(17,6.4,11,3,2.4),9,{color:0xf4f6f9,roughness:.45});put(new T.RoundedBoxGeometry(15,6.4,11,3,2.4),31,{color:0xf4f6f9,roughness:.45});}
+-  // màn hình máy tính: đúng trang Theo dõi đang phát lại 17 nhịp thật trong Bảng 6
+-  const F12=[[30.29,41.29],[72.03,31.13],[19.48,45.14],[47.34,50.92],[49.79,41.38],[41.27,39.43],[54.54,42.81],[46.88,36.89],[46.95,23.09],[51.62,17.95],[58.04,18.03],[58.51,28.68],[56.96,19.53],[59.08,23.20],[55.09,24.87],[53.16,21.45],[43.77,11.53]],SUM=[71.58,103.16,64.62,98.25,91.17,80.70,97.35,83.77,70.03,69.56,76.07,87.19,76.49,82.27,79.95,74.61,55.29],EX=[2,-5.15,5.16,.47,-1.2,-.3,-1.57,-1.55,-4.43,-6.29,-6.84,-4.45,-6.36,-5.67,-4.91,-5.53,-7.58];
+-  const pc=document.createElement('canvas');pc.width=1280;pc.height=800;const px=pc.getContext('2d'),ptex=new T.CanvasTexture(pc);ptex.colorSpace=T.SRGBColorSpace;ptex.anisotropy=8;let seen=-1;
+-  function monitor(n,cut){const key=n+(cut?100:0);if(key===seen)return;seen=key;const x=px,t=(s,a,b,c,f,al='left')=>{x.font=f+' Be,Arial';x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);},card=(a,b,w,h)=>{x.fillStyle='#fff';x.strokeStyle='#dce4ef';x.lineWidth=2;x.beginPath();x.roundRect(a,b,w,h,20);x.fill();x.stroke();};
+-   x.fillStyle='#f5f8fc';x.fillRect(0,0,1280,800);x.fillStyle='#fff';x.fillRect(0,0,1280,76);x.fillStyle='#dce4ef';x.fillRect(0,75,1280,2);x.fillStyle='#225fed';x.beginPath();x.moveTo(62,18);x.lineTo(88,31);x.lineTo(62,44);x.lineTo(36,31);x.fill();x.beginPath();x.moveTo(36,41);x.lineTo(62,54);x.lineTo(88,41);x.lineTo(88,47);x.lineTo(62,60);x.lineTo(36,47);x.fill();t('TN03',102,49,'#111f38','700 32px');
+-   [['Dự án',330],['Video',418],['Cấu tạo',500],['Theo dõi',606],['Thực nghiệm',718],['Hành trình',862],['Tài liệu',986]].forEach(([s,a])=>t(s,a,47,s==='Theo dõi'?'#00685f':'#40536e',(s==='Theo dõi'?'700':'500')+' 21px'));x.fillStyle='#00685f';x.fillRect(604,71,92,5);
+-   t('Phiên đo',48,146,'#111f38','700 42px');t('M1',238,146,'#006e64','700 42px');x.fillStyle=cut?'#fdecea':'#fff0da';x.beginPath();x.roundRect(316,110,cut?190:234,46,23);x.fill();t('●',336,140,cut?'#b3261e':'#a8540a','700 18px');t(cut?'Mất kết nối':'Phát lại · 17 đỉnh',362,141,cut?'#b3261e':'#a8540a','600 22px');
+-   card(48,186,730,566);card(804,186,428,566);t('Đỉnh lực từng nhịp (N)',78,236,'#111f38','700 26px');t('21/12/2026',748,235,'#526581','400 20px','right');[['#2463d8','Gối trái F₁',78],['#0f9a76','Gối phải F₂',246],['#26354d','Tổng lực',420]].forEach(([c,s,a])=>{x.fillStyle=c;x.fillRect(a,268,26,5);t(s,a+36,277,'#40536e','500 20px');});
+-   const Y=v=>690-v*3.42,X=i=>146+i*37;for(const g of [0,27.5,55,82.5,110]){x.strokeStyle='#d9e3ef';x.lineWidth=2;x.setLineDash([7,7]);x.beginPath();x.moveTo(132,Y(g));x.lineTo(752,Y(g));x.stroke();t(String(g).replace('.',','),120,Y(g)+7,'#6a7c96','400 19px','right');}x.setLineDash([]);[0,4,8,12,16].forEach(i=>t('R'+String(i+1).padStart(2,'0'),X(i),724,'#6a7c96','400 19px','center'));
+-   for(const [c,f] of [['#26354d',i=>SUM[i]],['#2463d8',i=>F12[i][0]],['#0f9a76',i=>F12[i][1]]]){x.strokeStyle=x.fillStyle=c;x.lineWidth=4;x.lineJoin='round';x.beginPath();for(let i=0;i<n;i++)i?x.lineTo(X(i),Y(f(i))):x.moveTo(X(i),Y(f(i)));x.stroke();for(let i=0;i<n;i++){x.beginPath();x.arc(X(i),Y(f(i)),5.5,0,7);x.fill();}}
+-   t('Phân bố lực',834,236,'#111f38','700 26px');if(n){const i=n-1,[a,b]=F12[i],k=a/(a+b),e=EX[i];t('R'+String(n).padStart(2,'0'),1202,235,'#526581','400 20px','right');t(N2(SUM[i]),834,330,'#111f38','700 82px');x.font='700 82px Be,Arial';t('N',846+x.measureText(N2(SUM[i])).width,330,'#40536e','500 32px');t('Gối trái',834,384,'#526581','400 21px');t('Gối phải',1202,384,'#526581','400 21px','right');t(N2(a)+' N',834,424,'#2463d8','700 34px');t(N2(b)+' N',1202,424,'#0b7f5f','700 34px','right');x.fillStyle='#0f9a76';x.fillRect(834,456,368,15);x.fillStyle='#2463d8';x.fillRect(834,456,368*k,15);const m=834+368*(e+13)/26;x.fillStyle='#fff';x.fillRect(m-6,446,12,35);x.fillStyle='#111f38';x.fillRect(m-3,446,6,35);t('−13 mm',834,506,'#6a7c96','400 19px');t('Tâm',1018,506,'#6a7c96','400 19px','center');t('+13 mm',1202,506,'#6a7c96','400 19px','right');x.fillStyle='#e3eaf3';x.fillRect(834,546,368,2);x.fillRect(834,622,368,2);t(e<0?'Lệch trái':'Lệch phải',834,594,'#111f38','600 23px');t((e<0?'−':'+')+N2(Math.abs(e))+' mm',1202,594,'#111f38','700 23px','right');t('Lực đỉnh của phiên',834,670,'#111f38','500 23px');t(N2(Math.max(...SUM.slice(0,n)))+' N',1202,670,'#111f38','700 23px','right');}
+-   ptex.needsUpdate=true;}
+-  monitor(0);
+-  {const M=new T.Matrix4().compose(v3(-82,-4,28),new T.Quaternion().setFromEuler(new T.Euler(0,.26,0)),v3(1,1,1)),shell={color:0x2a2f37,metalness:.3,roughness:.5},put=(g,p)=>mesh(g.applyMatrix4(M),p,nodes.may);
+-   put(new T.RoundedBoxGeometry(232,9,160,3,3.6).translate(0,4.5,0),shell);
+-   const kc=document.createElement('canvas');kc.width=1024;kc.height=430;const k=kc.getContext('2d');k.fillStyle='#14171c';k.fillRect(0,0,1024,430);const rows=['`1234567890-=','QWERTYUIOP[]','ASDFGHJKL;\'','ZXCVBNM,./'],key=(a,b,w,h,c='')=>{k.fillStyle='#23272e';k.beginPath();k.roundRect(a,b,w,h,7);k.fill();if(c){k.fillStyle='#c9d2dd';k.font='500 22px Arial';k.fillText(c,a+13,b+30);}};for(let i=0;i<15;i++)key(14+i*66.6,12,60,36);rows.forEach((r,j)=>{const x0=[14,112,132,164][j],y=58+j*72;[...r].forEach((c,i)=>key(x0+i*66.6,y,60,64,c));if(j)key(14,y,x0-20,64);const e=x0+r.length*66.6;key(e,y,1010-e,64);});[60,60,60,60].forEach((w,i)=>key(14+i*66.6,346,w,68));key(280,346,392,68);for(let i=0;i<5;i++)key(679+i*66.6,346,60,68);
+-   const ktex=new T.CanvasTexture(kc);ktex.colorSpace=T.SRGBColorSpace;ktex.anisotropy=8;put(new T.PlaneGeometry(206,86.5).rotateX(-Math.PI/2).translate(0,9.12,-20),{color:0xffffff,map:ktex,roughness:.75,metalness:0});put(new T.PlaneGeometry(64,40).rotateX(-Math.PI/2).translate(0,9.12,51),{color:0x383e48,roughness:.4,metalness:.1});
+-   const S=new T.Matrix4().makeRotationX(-.30).setPosition(0,8,-78);put(new T.RoundedBoxGeometry(232,150,5,3,2.4).translate(0,76,-2.5).applyMatrix4(S),shell);put(new T.PlaneGeometry(222,140).translate(0,76.5,.15).applyMatrix4(S),{color:0x0c0e12,roughness:.35,metalness:0});for(const q of [-70,70])put(new T.CylinderGeometry(3.4,3.4,34,20).rotateZ(Math.PI/2).translate(q,8.5,-79),{color:0x15181d,roughness:.5});
+-   const o=new T.Mesh(new T.PlaneGeometry(208,130).translate(0,79,.4).applyMatrix4(S).applyMatrix4(M),KP.mat(T,{color:0,emissive:0xffffff,emissiveMap:ptex,emissiveIntensity:.95,roughness:.9,envMapIntensity:.12,metalness:0},nodes.may));KP.hang(nodes.may,o);}
++  const {monitor}=KP.mayTinh(T,mesh,nodes.may,new T.Matrix4().compose(v3(-82,-4,28),new T.Quaternion().setFromEuler(new T.Euler(0,.26,0)),v3(1,1,1)));
+   /* --- hình phụ cho chuyển động */
+   const A=Array.from({length:4},()=>arrow(0xf0620f,3)),B=Array.from({length:8},()=>arrow(0xf0620f,1.7)),G=Array.from({length:4},()=>arrow(0x3fdca4,2)),X=[arrow(0xff6b5e,.95),arrow(0x3fdca4,.95),arrow(0x5cc8ff,.95)];
+   // cùng một mã màu trên cả trang: bên trái xanh dương, bên phải xanh lá, tổng lực màu cam
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index e4a9ba4..ea6c716 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -173,3 +173,6 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ .kpCard .kpEp~.kpPhu,.kpCard .kpDoc~.kpPhu{align-self:flex-start;margin-top:6px;padding:0}
+ /* In ra giấy: trình duyệt không in được khung 3D nên thay bằng hình chụp của mục đó */
+ @media print{.kpTop,.kpAngle,.kpMode,.kpChuoi,.kpHai,.kpTag,.kpGo,.kpNav,.kpThat,.kpDoi,.kpKhac{display:none!important}.kpApp .kpLoad{opacity:1!important;visibility:visible!important}.kpApp .kpLoad>:not(img){display:none!important}.kpApp .kpLoad img{display:block!important;opacity:1!important}.kpApp .kpBieu{display:none!important}}
++/* Gắn M1 lên nộm: nút mở từ danh sách của Máy M1. Ảnh A08 lấy phần có ba miếng dán */
++.kpApp .kpLap{display:block;margin:10px 0 0;padding:0;text-align:left}
++.kpAnh img[src*="/a08."]{object-position:50% 14%}
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index 757028a..f3bcc1e 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -4,13 +4,13 @@
+  'use strict';
+  const D=window.KP_DATA,V='?v=gp2',TAU=Math.PI*2,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const has={'assets/fasteners.js':()=>window.makeBolt,'assets/mounts.js':()=>window.M1Mounts,'assets/circuits.js':()=>window.M1Circuits,'assets/harness.js':()=>window.linkM1Wires,'assets/model.js':()=>window.makeM1,'assets/box.js':()=>window.makeController,'assets/co-the-3d.js':()=>window.loadMesh3D,'data/ban-tay.js':()=>window.BAN_TAY,'data/duong-khi.js':()=>window.KP_AIR,'assets/patient-face.js':()=>window.makePatientFace};
+- const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();
++ const M1=['assets/fasteners.js','assets/mounts.js','assets/circuits.js','assets/harness.js','assets/model.js','assets/box.js','data/ban-tay.js'],NEED={nhip:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-cat.js','assets/kham-pha-cuu.js','assets/kham-pha-nhip.js'],m1:[...M1,'assets/kham-pha-m1.js'],lap:[...M1,'assets/co-the-3d.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/patient-face.js','assets/kham-pha-dau.js','assets/kham-pha-m1.js','assets/kham-pha-lap.js'],nguoi:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js'],sai:['assets/co-the-3d.js','data/ban-tay.js','data/duong-khi.js','assets/kham-pha-luoi.js','assets/kham-pha-nguoi.js','assets/kham-pha-cat.js','assets/kham-pha-sai.js'],day:['assets/kham-pha-day.js','assets/kham-pha-thu.js']},have=new Map();
+  const script=f=>{if(has[f]&&has[f]())return Promise.resolve();if(!have.has(f))have.set(f,new Promise((ok,no)=>{const s=document.createElement('script');s.src=f+V;s.async=false;s.onload=ok;s.onerror=()=>{have.delete(f);no(new Error('Không tải được '+f));};document.head.append(s);}));return have.get(f);};window.KPtai=script;script.can=v=>{truoc(v);return Promise.all((NEED[v]||[]).map(script));};
+  // mạng chậm: gọi lưới và ảnh mặt cắt ngay lúc bấm, song song với mã, không đợi lần lượt
+- const CAT=['3d/co-the/co-the-360.bin','3d/co-the/co-the.bin','3d/co-the/cat.webp','3d/co-the/niem-mac.webp','kham-pha/cat-dau.webp'],KEM={nhip:CAT,sai:CAT,nguoi:CAT.slice(0,1)},goi=new Set(),truoc=v=>{if(window.TN_MESH_SRC||!/^http/.test(location.protocol))return;for(const f of KEM[v]||[]){if(goi.has(f))continue;goi.add(f);const l=document.createElement('link');l.rel='preload';l.as=/bin$/.test(f)?'fetch':'image';l.crossOrigin='anonymous';l.href='media/'+f+V;document.head.append(l);}};
++ const CAT=['3d/co-the/co-the-360.bin','3d/co-the/co-the.bin','3d/co-the/cat.webp','3d/co-the/niem-mac.webp','kham-pha/cat-dau.webp'],KEM={nhip:CAT,sai:CAT,nguoi:CAT.slice(0,1),lap:CAT.slice(0,1)},goi=new Set(),truoc=v=>{if(window.TN_MESH_SRC||!/^http/.test(location.protocol))return;for(const f of KEM[v]||[]){if(goi.has(f))continue;goi.add(f);const l=document.createElement('link');l.rel='preload';l.as=/bin$/.test(f)?'fetch':'image';l.crossOrigin='anonymous';l.href='media/'+f+V;document.head.append(l);}};
+  const ICON={quay:'<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.5 3.5v4.6h-4.6"/>',trai:'<path d="M14.5 5.5 8 12l6.5 6.5"/>',phai:'<path d="M9.5 5.5 16 12l-6.5 6.5"/>',phat:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',dung:'<path d="M8.5 6v12M15.5 6v12" stroke-width="3"/>',het:'<path d="M14 6l-6 6 6 6"/>',to:'<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',nho:'<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',loa:'<path d="M4.5 9.6v4.8h3.3L12 18V6L7.8 9.6zM15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>',usb:'<path d="M12 20V5M8.6 8.2 12 4l3.4 4.2M12 16l-5-3v-2.6M12 13.5l5-3V8.6"/>'},svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
+  window.KPmount=function(root,{vat='',phan='',ho=false,chi,onState,more=null,level='h1'}={}){
+-  const TABS=(chi||Object.keys(D)).filter(k=>D[k]&&D[k].phan.length);
++  const CO=(chi||Object.keys(D)).filter(k=>D[k]&&D[k].phan.length),TABS=CO.filter(k=>!D[k].an);
+   root.classList.add('kpApp');
+   root.innerHTML=`<div class="kpHead"><${level} class="kpTitle"></${level}><div class="kpTabs" role="group" aria-label="Chọn vật thể">${TABS.map(k=>`<button type="button" data-v="${k}">${D[k].tab}</button>`).join('')}</div></div>
+ <div class="kpBody"><section class="s3 kpStage" aria-label="Mô hình 3D"><div class="kpTop"><button type="button" class="kpSpin" aria-pressed="false">${svg('quay')}Xoay 360°</button><button type="button" class="kpPlay" aria-label="Dừng chuyển động"></button><button type="button" class="kpTo" aria-label="Toàn màn hình" title="Toàn màn hình">${svg('to')}</button></div><div class="kpAngle" role="group" aria-label="Góc xoay"><button type="button" data-turn="-1" aria-label="Xoay trái 30 độ">${svg('trai')}</button><button type="button" data-home title="Về góc nhìn đầu"><output>0°</output></button><button type="button" data-turn="1" aria-label="Xoay phải 30 độ">${svg('phai')}</button></div>
+@@ -35,7 +35,7 @@
+   // danh sách của từng loại: ảnh bộ phận, các bước, hoặc dây theo nhóm giắc
+   function list(d){
+    if(d.kieu==='sai')return `<div class="kpList buoc sai">${d.phan.map((q,i)=>`<button type="button" data-i="${i}"><i>${i+1}</i><span>${esc(q.ten)}<small class="${q.m1[0]}">${MAY[q.m1[0]]}</small></span></button>`).join('')}</div>${nutTour()}`;
+-   if(d.kieu!=='day')return `<div class="kpList ${d.kieu||''}">${d.phan.map((q,i)=>`<button type="button" data-i="${i}">${d.kieu==='buoc'?`<i>${i+1}</i>`:`<img src="${pic(name,q.id)}" alt="" width="96" height="72" loading="lazy">`}<span>${esc(q.ten)}</span></button>`).join('')}</div>${nutTour()}`;
++   if(d.kieu!=='day')return `<div class="kpList ${d.kieu||''}">${d.phan.map((q,i)=>`<button type="button" data-i="${i}">${d.kieu==='buoc'?`<i>${i+1}</i>`:`<img src="${pic(name,q.id)}" alt="" width="96" height="72" loading="lazy">`}<span>${esc(q.ten)}</span></button>`).join('')}</div>${name==='m1'&&CO.includes('lap')?`<button type="button" class="kpPhu kpLap" data-v="lap">Xem gắn máy lên nộm</button>`:''}${nutTour()}`;
+    const on=doc.on,ok=on&&!doc.day.length,nut=(k,t,c='kpGo',i='')=>`<button type="button" class="${c}" ${k}>${i}${t}</button>`;
+    const top=!on?'':doc.im&&!doc.day.length&&doc.talk?`<p class="kpDoc cho">${esc(window.M1R57.cau(doc.talk))}</p>${window.Live.stepList(doc.talk)}`:doc.im&&!doc.day.length?'<p class="kpDoc cho">Đã nối, đang chờ máy gửi số</p><p class="kpCach">Máy phải đang gửi RAW_LOG hoặc chạy <a href="docs/kiem-tra-loi.html#tu-do" target="_blank" rel="noopener">chương trình tự dò</a>.</p>':ok?`<p class="kpDoc ok${doc.live?' song':''}">${doc.live?'Máy đang canh, chưa sợi nào hở':doc.press?'Ấn lần lượt vùng bụng và lưng':doc.done?'Đã dò xong, không thấy dây hở':'Đang đọc từ máy, chưa thấy dây hở'}</p>${doc.live&&doc.press?'<p class="kpCach">Năm dây chạm: ấn từng vùng bụng và lưng để dò.</p>':''}`:`<p class="kpDoc bad">${doc.chac?doc.day.length>1?'Các sợi này hở':'Sợi này hở':'Một trong các sợi này hở'}</p>${!doc.chac&&doc.ma?`<p class="kpCach">M1 báo mã ${esc(doc.ma)}.</p>`:''}${tuot()}<div class="kpNghi">${doc.day.map(id=>{const i=d.phan.findIndex(p=>p.id===id);return `<button type="button" data-i="${i}">${vo(d.phan[i].day)}<span>${esc(d.phan[i].ten)}</span></button>`;}).join('')}</div>${doc.chac?'':`<p class="kpCach">Muốn biết đúng một sợi, nạp <a href="docs/kiem-tra-loi.html#tu-do" target="_blank" rel="noopener">chương trình tự dò</a>.</p>`}`;
+    const dau={ok:'<em>Tốt</em>',open:'<em class="err">Hở</em>',press:doc.live?'<em class="cho">Chưa ấn</em>':''};
+@@ -150,7 +150,7 @@
+   document.addEventListener('keydown',e=>{if(!rong||e.altKey||e.ctrlKey||e.metaKey||$('.kpBig').open)return;const k=e.key,di=k==='ArrowRight'||k==='PageDown'?1:k==='ArrowLeft'||k==='PageUp'?-1:0;
+    if(di&&ve&&(di>0?sel===D[name].phan.length-1:sel<0))nho();else if(di)pick(di<0&&sel<=0?-1:sel+di);else if(k===' '&&!e.target.closest('button,summary'))play(!E.playing);else if(k==='Escape')nho();else return;e.preventDefault();e.stopPropagation();},true);
+   async function open(v,ph='',ho=false){
+-   if(busy)return;busy=true;stop();ngungDoc();thu=null;const im=load.querySelector('img'),say=load.querySelector('span');load.classList.remove('off');say.textContent='';im.hidden=false;im.src=pic(v,'lon');name=v;root.dataset.vat=v;$('.kpChuoi').innerHTML=(D[v].chuoi||[]).map(([id,ten])=>`<button type="button" data-i="${D[v].phan.findIndex(p=>p.id===id)}">${esc(ten)}</button>`).join(svg('phai'));$('.kpTitle').innerHTML=D[v].tieude;root.querySelectorAll('.kpTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
++   if(busy)return;busy=true;stop();ngungDoc();thu=null;const im=load.querySelector('img'),say=load.querySelector('span');load.classList.remove('off');say.textContent='';im.hidden=false;im.src=pic(D[v].hinh||v,'lon');name=v;root.dataset.vat=v;$('.kpChuoi').innerHTML=(D[v].chuoi||[]).map(([id,ten])=>`<button type="button" data-i="${D[v].phan.findIndex(p=>p.id===id)}">${esc(ten)}</button>`).join(svg('phai'));$('.kpTitle').innerHTML=D[v].tieude;root.querySelectorAll('.kpTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(D[v].an||v)));
+    try{if(!E.tinh){truoc(v);await Promise.all(NEED[v].map(script));}await new Promise(r=>setTimeout(r,30));await E.load(v,n=>{say.textContent='Đang tải '+(n/1e6).toFixed(1).replace('.',',')+' MB';});sel=D[v].phan.findIndex(p=>p.id===ph);nhom=sel>=0&&D[v].kieu==='day'?D[v].phan[sel].day.g:'';E.select(sel,true);if(ho&&sel>=0&&D[v].phan[sel].loi)E.setBad(true);draw();if(E.tinh)say.innerHTML='Máy này chưa bật 3D nên trang dùng hình chụp.'+(v==='nhip'?' <a href="#phong-video">Xem phim</a>':'');load.classList.add('off');host.classList.add('kpReady');}
+    catch(e){im.hidden=true;load.querySelector('i').hidden=true;say.textContent='Không mở được mô hình 3D. Hãy tải lại trang.';console.error(e);}
+    busy=false;
+@@ -165,7 +165,7 @@
+   card.addEventListener('pointerover',e=>{const b=e.target.closest('[data-i]');E.glow(b?+b.dataset.i:-1);});card.addEventListener('pointerleave',()=>E.glow(-1));card.addEventListener('focusin',e=>{const b=e.target.closest('[data-i]');if(b)E.glow(+b.dataset.i);});
+   host.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(tour||sangVat)stop();if(E.spin)spin(false);},true);
+   root.addEventListener('keydown',e=>{if(e.target.closest('canvas,dialog,summary'))return;if(e.key==='ArrowRight'&&sel>=0)pick(sel+1);else if(e.key==='ArrowLeft'&&sel>=0)pick(sel-1);else if(e.key==='Escape'&&sel>=0)pick(-1);else return;e.stopPropagation();});
+-  play(E.playing);open(TABS.includes(vat)?vat:TABS[0],phan,ho);
++  play(E.playing);open(CO.includes(vat)?vat:TABS[0],phan,ho);
+   return {E,open,pick,hong,nghe,stop,nho,trinh,docM1:()=>name==='day'||laDo()||!!(tour&&rong),state:()=>({vat:name,sel})};
+  };
+ })();
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index 59493a6..f7673bf 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -281,3 +281,19 @@ body:not(.inspecting):not(.beam) #stage:not(.large):not(.epActive):not(.solo) .t
+ @media(min-width:1700px){.wrap,body>header .bar{width:min(1500px,84vw)}#m1Directory .wrap{max-width:1500px}}
+ /* Không để một chữ rơi xuống dòng cuối */
+ .intro p,.kpCard p,.kpHoi dd,.kpStory p{text-wrap:pretty}
++/* Hành trình: mỗi mốc có một hình bên phải, chữ bên trái. */
++#view .moc{padding:28px 30px 12px}
++#view .moc article{grid-template-columns:132px 1fr;gap:18px}
++#view .moc article>div{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:34px;align-items:start;padding:0 0 26px 32px}
++#view .moc article>div>div{padding-top:5px}#view .moc article>div:before{top:13px}
++#view .moc article>time{padding-top:8px}
++#view .moc h3{font-size:19px;letter-spacing:-.02em}
++#view .moc p{max-width:54ch;margin-top:7px;line-height:1.6}
++#view .moc .link{margin-top:9px}
++#view .moc .mocHinh{display:block;width:100%;aspect-ratio:16/9;margin:0;padding:0;border:0;border-radius:14px;background:#eef4f8;overflow:hidden;position:relative}
++#view .moc .mocHinh img{width:100%;height:100%;object-fit:cover;display:block}
++#view .moc .mocHinh .icon{position:absolute;right:9px;bottom:9px;width:30px;height:30px;padding:7px;border-radius:9px;background:rgba(8,28,44,.82);color:#fff}
++#view .moc svg.mocHinh text{font-family:Be,Arial,sans-serif}
++@media(max-width:1000px){#view .moc article>div{grid-template-columns:minmax(0,1fr) 224px;gap:22px}}
++@media(max-width:750px){#view .moc{padding:20px 16px 4px}#view .moc article>div{display:block;padding:0 0 30px 20px}#view .moc article>time{padding-top:0}#view .moc article>div>div{padding-top:0}#view .moc article>div:before{top:5px}#view .moc .mocHinh{margin-top:13px;max-width:420px}#view .moc h3{font-size:18px}}
++@media print{#view .moc article{break-inside:avoid}}
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 47707d7..3d83dfb 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -229,6 +229,15 @@ window.M1_EXTRA = [
+     refs:[['Luyện 5 nhịp','#luyen-ep'],['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7']],
+     next:['vung78','m19','banhc']
+   },
++  {
++    id:'lapnom',q:'Gắn M1 lên nộm thế nào?',
++    keys:['gắn máy lên nộm','đeo máy cho nộm','các bước lắp M1 lên nộm'],
++    answer:'Có sáu bước. Đặt tấm đế lên bụng nộm, trên rốn và dưới mũi ức. Thắt hai đai vòng ra sau lưng. Dán ba cảm biến lưng. Nối cáp dẹt vào hộp. Cắm USB vào máy tính. Cuối cùng buông tay khỏi tấm ép rồi trừ bì để số về 0.',
++    why:'Đai phải giữ chắc tấm đế mà vẫn để tấm ép tự do. Trừ bì khi còn tựa tay thì nhịp nào sau đó cũng báo thấp hơn thật.',
++    source:['Gắn M1 lên nộm 3D','?xem=lap#cau-tao'],
++    refs:[['Mục 2.3.1 · IIIa · tr. 6','docs/bao-cao.pdf#page=6'],['Ảnh lắp máy thật','docs/thiet-bi.html#gan']],
++    next:['nomnao','luyen5','epthat']
++  },
+   // Chỉ có khi tệp phim đã nằm trên web, lúc dựng trang sẽ đánh dấu ở thẻ html.
+   ...(typeof document!=='undefined'&&document.documentElement?.hasAttribute?.('data-phim-nhip')?[{
+     id:'phimnhip',q:'Có phim nào cho thấy một nhịp ép không?',
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index 54b874c..5907196 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -895,7 +895,7 @@ window.M1_EXTRA.push(...[
+  {"id": "toida", "q": "M1 đo được tối đa bao nhiêu niutơn?", "keys": ["đo tối đa", "giới hạn đo", "lực lớn nhất đo được"], "answer": "Khoảng 420 N khi lực nằm giữa. Tới đó bu lông chạm chặn nên số hiện thấp hơn lực thật. 17 nhịp đã đo cao nhất là 103,16 N.", "why": "Mốc 420 N lấy từ thiết kế tháng 11. Lực càng lệch thì một góc tấm ép càng dễ chạm chặn sớm hơn. Cần thử tải để có số thật.", "refs": [["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"], ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"], ["Xem 3D · Quá mạnh", "?xem=sai&phan=manh#cau-tao"]], "next": ["k2", "k1", "mean"], "source": ["Xem độ bền khi lệch", "?giaithich=do-ben#tong-quan"]},
+  {"id": "dayho", "q": "Rút một sợi dây thì web báo gì?", "keys": ["dây nào hở", "dây nào hỏng", "dây bị tuột", "dây bị đứt", "dò dây"], "answer": "Khi đang nối USB, kênh nào mất tín hiệu thì web tô đỏ đường dây của kênh đó và chỉ ba chỗ cần dò: đầu cảm biến, giắc, chân bo.", "why": "Muốn biết đúng từng lõi dây thì phải nạp chương trình dò dây. Chương trình này chưa chạy thử trên máy thật.", "refs": [["Dò dây M1", "?xem=day#cau-tao"], ["Kiểm tra lỗi M1", "?kiemtra=1#theo-doi"], ["Cách trang kiểm tra lỗi", "docs/kiem-tra-loi.html"]], "next": ["e1", "e2", "u7"], "source": ["Dò dây M1", "?xem=day#cau-tao"]},
+  {"id": "mica", "q": "Tấm mica có bị cong hay vỡ không?", "keys": ["mica có vỡ", "tấm ép có cong", "độ bền mica"], "answer": "Công thức tính độ lệch coi tấm ép là tấm cứng, nên tấm bị cong thì độ lệch sẽ sai. Hồ sơ chưa có phép thử độ bền của tấm mica 5 mm.", "why": "Theo thiết kế tháng 11, tấm ép chỉ xuống 1,0 đến 1,5 mm là chạm chặn. Trước mỗi buổi nên nhìn xem tấm có vết nứt không.", "refs": [["Xem sơ đồ lực", "?giaithich=co-hoc#tong-quan"], ["Mục 3.1.1 · BC-TN03", "docs/bc-tn03.pdf#page=5"]], "next": ["k3", "k6", "c4"], "source": ["Xem sơ đồ lực", "?giaithich=co-hoc#tong-quan"]},
+- {"id": "nomnao", "q": "M1 gắn được lên nộm nào?", "keys": ["nộm nào dùng được", "gắn nộm khác", "loại nộm"], "answer": "M1 đã thử trên nộm người lớn, cài bằng dây đai, không khoan cắt. Với nộm khác cần kiểm tra lại độ cong, độ cứng, chỗ gá và mức siết đai.", "why": "Bốn yếu tố này đổi cách lực truyền xuống hai gối, nên phải trừ bì và thử lại trước khi so số.", "refs": [["Mục 4.3 · IIIa", "docs/bao-cao.pdf#page=13"], ["Gắn M1 lên nộm 3D", "?nom=1#cau-tao"]], "next": ["c12", "y7", "pt0"], "source": ["Mục 4.3 · IIIa", "docs/bao-cao.pdf#page=13"]},
++ {"id": "nomnao", "q": "M1 gắn được lên nộm nào?", "keys": ["nộm nào dùng được", "gắn nộm khác", "loại nộm"], "answer": "M1 đã thử trên nộm người lớn, cài bằng dây đai, không khoan cắt. Với nộm khác cần kiểm tra lại độ cong, độ cứng, chỗ gá và mức siết đai.", "why": "Bốn yếu tố này đổi cách lực truyền xuống hai gối, nên phải trừ bì và thử lại trước khi so số.", "refs": [["Mục 4.3 · IIIa", "docs/bao-cao.pdf#page=13"], ["Gắn M1 lên nộm 3D", "?xem=lap#cau-tao"]], "next": ["c12", "y7", "pt0"], "source": ["Mục 4.3 · IIIa", "docs/bao-cao.pdf#page=13"]},
+  {"id": "hanche", "q": "Đề tài còn hạn chế gì?", "keys": ["hạn chế", "điểm yếu", "còn thiếu gì"], "answer": "Ba điểm chính: hai gối chưa hiệu chuẩn bằng quả cân, cảm biến góc chưa chạy ổn định, và chưa thử với nhiều người tập.", "why": "Vì vậy chưa kết luận về độ chính xác, ngưỡng lực an toàn hay mức tiến bộ của người học.", "refs": [["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"], ["Việc cần làm tiếp", "#tien-do"]], "next": ["saiso", "e2", "m19"], "source": ["Mục 4.4 · IIIa", "docs/bao-cao.pdf#page=13"]},
+  {"id": "luudau", "q": "Số đo USB lưu ở đâu, có gửi đi không?", "keys": ["dữ liệu lưu ở đâu", "có lộ dữ liệu không", "riêng tư", "bảo mật dữ liệu"], "answer": "Số đo chỉ nằm trong trình duyệt đang mở trang. Muốn giữ lại thì bấm “Lưu CSV”.", "why": "Nếu bật GPT, câu hỏi và tóm tắt tối đa hai nhịp được gửi đến OpenAI. Không bật thì khung hỏi đáp trả lời ngay trên máy.", "refs": [["Trạm đo", "#theo-doi"], ["Dữ liệu gửi khi bật GPT", "docs/gpt-usb.html"]], "next": ["u9", "u10", "u1"], "source": ["Trạm đo", "#theo-doi"]},
+  {"id": "trelon", "q": "Trẻ trên 1 tuổi bị hóc thì làm gì?", "keys": ["trẻ bị hóc", "bé bị hóc"], "answer": "Trẻ trên 1 tuổi làm như người lớn. Còn ho được thì để trẻ ho tiếp. Không ho được thì gọi 115, vỗ lưng tối đa 5 cái rồi ép bụng tối đa 5 lần, lặp lại. Trẻ dưới 1 tuổi thì không ép bụng, chỉ vỗ lưng và ấn ngực.", "why": "Quỳ ngang tầm trẻ và ép nhẹ tay hơn. M1 dùng nộm người lớn nên không luyện trường hợp trẻ em.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["Mayo Clinic, Choking: First aid", "https://www.mayoclinic.org/first-aid/first-aid-choking/basics/art-20056637"]], "next": ["y6", "hocthat", "mochong"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+diff --git a/tn03/data/history.js b/tn03/data/history.js
+index 809c951..8032ca9 100644
+--- a/tn03/data/history.js
++++ b/tn03/data/history.js
+@@ -1,12 +1,34 @@
+-window.HISTORY_TN03 = [
+-  {date:'10/03/2026',title:'Đặt câu hỏi về phân bố lực',text:'Khi ép bụng nộm, làm sao người tập biết lực dồn về bên nào? Dự án chọn một mô-đun gắn ngoài, có thể tháo khỏi nộm mà không cần khoan cắt.'},
+-  {date:'25/03–14/04/2026',title:'Thử hai cách đo một kênh',text:'Cảm biến màng dễ bão hòa. Thanh trượt dễ kẹt khi chịu lực xiên. Thiết kế chuyển sang hai gối đo cách nhau 26 mm để nghiên cứu phân bố lực.'},
+-  {date:'12/05–15/06/2026',title:'Thiết kế khung và mô phỏng mạch',text:'Hai tấm mica, bốn ngàm dẫn hướng và bốn bu lông tạo thành khung nhận tải. Mô phỏng giúp kiểm tra cách xử lý khi tín hiệu chạm đạt giới hạn.'},
+-  {date:'18/07–18/10/2026',title:'Tách việc đo khỏi việc hiển thị',text:'Phần mềm đọc cảm biến riêng với tác vụ vẽ màn hình. Dự án bổ sung kiểm tra mất tín hiệu, chuẩn bị chỗ lưu hệ số và rà soát bản vẽ in 3D.'},
+-  {date:'16–26/11/2026',title:'Lắp nguyên mẫu M1 lên nộm',text:'Sau khi gia công, hàn mạch và sửa dây đấu nhầm, dự án thử gá M1 lên nộm và áo tập. Màn hình thay đổi trạng thái khi ép thử.'},
+-  {date:'15/12/2026',title:'Kiểm tra phép tính với R55',text:'Hai thời điểm trong 461 bản tin có tổng lực gần nhau và độ lệch trái dấu. Mức nền chưa xác định nên R55 chỉ dùng để minh họa phép tính.'},
+-  {date:'19/12/2026',title:'Rà soát 268 nhịp cũ',text:'Giá trị quán tính đứng yên ở 266 nhịp. Có 47 nhịp thiếu tín hiệu bụng tại đỉnh lực. Dự án bổ sung cảnh báo khi cảm biến ngừng cập nhật.'},
+-  {date:'21/12/2026',title:'Đối chứng khi bật và tắt Wi-Fi',text:'Trong hai pha liên tiếp, mỗi pha 5 giây, kênh phải sụt dưới −0,9 N tới 48 lần khi bật Wi-Fi và 0 lần khi tắt lại. M1 chuyển sang truyền qua USB.'},
+-  {date:'21/12/2026',title:'Đo 17 nhịp trên nộm',text:'R03 và R10 chỉ chênh 4,94 N về tổng lực. Vị trí hợp lực quy đổi cách nhau 11,45 mm và nằm ở hai phía của tâm tấm ép. Hai kênh lực còn chờ hiệu chuẩn.'},
+-  {date:'22/12/2026',title:'Đối chiếu chi phí và hồ sơ lắp ráp',text:'Hồ sơ tổng hợp 23 đơn hàng và 15 ảnh thiết bị có chú thích. Để tính giá một bộ M1, cần đếm linh kiện đã lắp và bổ sung các khoản gia công.'}
+-];
++/* Mười mốc của dự án. Ngày và số liệu theo nhật ký nghiên cứu, báo cáo IIIa và báo cáo tiến độ 22/12/2026.
++   Mỗi mốc có một hình: ảnh thật (anh) hoặc hình vẽ (ve) lấy đúng số ghi trong phần chữ. */
++window.HISTORY_TN03=(()=>{
++ const T='#2463d8',P='#0f9a76',C='#e8620e',M='#0a2a40',X='#54697a',L='#00685f',D='#c2362b',G='#93a4b1',V='#efad3c';
++ const o=(x,y,w,h,m,r=4,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${m}"${t}/>`;
++ const chu=(x,y,n,t,m=M,w=600,a='middle')=>`<text x="${x}" y="${y}" font-size="${n}" font-weight="${w}" fill="${m}" text-anchor="${a}">${t}</text>`;
++ const net=(d,m,w=3,t='')=>`<path d="${d}" fill="none" stroke="${m}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${t}/>`;
++ const goi=(x,y,m=G)=>`<path d="M${x} ${y}l11 18h-22z" fill="${m}"/>`;
++ const xuong=(x,a,b,m=C,t='')=>`<g${t}>${net(`M${x} ${a}V${b-9}`,m,6)}<path d="M${x} ${b}l-10-14h20z" fill="${m}"/></g>`;
++ const dau=(x,y,dung)=>`<circle cx="${x}" cy="${y}" r="13" fill="${dung?P:D}"/>`+net(dung?`M${x-6} ${y}l4 5 8-10`:`M${x-5} ${y-5}l10 10M${x+5} ${y-5}l-10 10`,'#fff',3);
++ const so=(v,k=2)=>v.toFixed(k).replace('.',',').replace('-','−');
++ return [
++  {date:'10/03/2026',title:'Lực dồn về bên nào?',text:'Khi ép bụng nộm, người tập không biết điều này. Dự án chọn một mô-đun gắn ngoài, tháo ra được, không khoan cắt nộm.',ten:'Tay ép lên một tấm phẳng đặt trên hai gối, chưa biết lực dồn sang trái hay phải',
++   ve:()=>xuong(112,62,100,C,' opacity=".28"')+xuong(208,62,100,C,' opacity=".28"')+xuong(160,56,100)+`<circle cx="160" cy="34" r="19" fill="${C}"/>`+chu(160,43,25,'?','#fff',700)+o(62,102,196,10,M)+goi(98,113,T)+goi(222,113,P)+chu(98,152,15,'trái?',T,700)+chu(222,152,15,'phải?',P,700)},
++  {date:'25/03–14/04/2026',title:'Thử hai cách đo một kênh',text:'Cảm biến màng dễ bão hòa, thanh trượt dễ kẹt khi lực xiên. Thiết kế chuyển sang hai gối đo cách nhau 26 mm.',ten:'Cảm biến màng và thanh trượt bị loại, hai gối đo được chọn',
++   ve:()=>xuong(56,22,48)+`<circle cx="56" cy="76" r="23" fill="#fff" stroke="${X}" stroke-width="3"/><circle cx="56" cy="76" r="14" fill="none" stroke="${G}" stroke-width="5" stroke-dasharray="5 4"/>`+net('M50 99v18M62 99v18',X,3)+dau(56,146)
++    +`<g transform="rotate(20 160 30)">${xuong(160,18,50)}</g>`+o(133,54,7,62,X,3)+o(180,54,7,62,X,3)+`<g transform="rotate(13 160 82)">${o(142,68,36,28,G,4)}</g>`+dau(160,146)
++    +xuong(264,22,68)+o(222,70,84,9,M)+goi(240,80,T)+goi(288,80,P)+net('M240 112h48',X,2)+net('M240 107v10M288 107v10',X,2)+dau(264,146,1)},
++  {date:'12/05–15/06/2026',title:'Thiết kế khung, mô phỏng mạch',text:'Hai tấm mica, bốn ngàm dẫn hướng và bốn bu lông tạo thành khung nhận tải. Mạch được mô phỏng để xem máy xử lý ra sao khi tín hiệu chạm tới giới hạn.',ten:'Khung nhìn ngang: tấm ép ở trên, tấm đế ở dưới, giữa là ngàm dẫn hướng và gối đo',
++   ve:()=>xuong(160,16,48)+[54,266].map(x=>o(x-5,38,10,96,G,3)+o(x-10,32,20,9,X,3)).join('')+[88,232].map(x=>o(x-15,66,30,50,'#2b4a63',5)).join('')+o(116,72,30,38,T,5)+o(174,72,30,38,P,5)+o(34,52,252,13,'#9fc3dc',4)+o(34,118,252,13,'#9fc3dc',4)+chu(160,160,14,'tấm ép · hai gối đo · tấm đế',X,500)},
++  {date:'18/07–18/10/2026',title:'Tách việc đo khỏi việc hiển thị',text:'Hai việc chạy riêng để số đo đỡ bị gián đoạn. Dự án thêm cảnh báo mất tín hiệu, chỗ lưu hệ số và rà bản vẽ in 3D.',ten:'Hai việc chạy riêng: đọc cảm biến đều đặn, vẽ màn hình lúc nhanh lúc chậm',
++   ve:()=>chu(24,40,15,'Đọc cảm biến',L,700,'start')+o(24,50,272,30,'#d5efe9',8)+Array.from({length:27},(_,k)=>net(`M${34+k*9.7} 58v14`,L,3)).join('')+chu(24,116,15,'Vẽ màn hình',T,700,'start')+o(24,126,272,30,'#dbe7fb',8)+[[32,40],[84,70],[166,34],[212,76]].map(([x,w])=>o(x,133,w,16,T,5)).join('')},
++  {date:'16–26/11/2026',title:'Lắp nguyên mẫu M1 lên nộm',text:'Gia công, hàn mạch, sửa dây đấu nhầm rồi gá thử lên nộm. Màn hình đổi trạng thái khi ép.',ten:'Ảnh thật: M1 gắn trên nộm bằng dây đai, cáp dẹt nối với hộp hiển thị và máy tính',anh:'setup.webp',cat:[202.7,2.5,20]},
++  {date:'15/12/2026',title:'Kiểm tra phép tính với R55',text:'Hai thời điểm có tổng lực gần nhau, hiệu hai bên lại đổi dấu. Mức nền chưa xác định nên R55 chỉ dùng để thử công thức.',ten:'Tổng lực 124,11 và 125,31 N, hiệu lực phải trừ trái là −2,79 và +12,11 N',
++   ve:()=>chu(24,36,14,'Tổng lực',X,500,'start')+chu(204,36,14,'Phải trừ trái, N',X,500)+net('M204 48V158',G,2)+[[86,124.11,-2.79,T],[134,125.31,12.11,P]].map(([y,F,h,m])=>chu(24,y+6,21,so(F)+' N',C,700,'start')+o(h<0?204+h*4:204,y-13,Math.abs(h)*4,26,m,3)+chu(h<0?204+h*4-7:204+h*4+7,y+6,16,(h>0?'+':'')+so(h),m,700,h<0?'end':'start')).join('')},
++  {date:'19/12/2026',title:'Rà soát 268 nhịp cũ',text:'Cảm biến góc đứng yên ở 266 nhịp, 47 nhịp thiếu tín hiệu bụng tại đỉnh lực. Dự án thêm cảnh báo khi cảm biến ngừng cập nhật.',ten:'Lưới 268 ô, mỗi ô một nhịp, 266 ô có cảm biến góc đứng yên',
++   ve:()=>Array.from({length:268},(_,k)=>o(12+(k%27)*11,16+Math.floor(k/27)*11,9,9,k<266?V:P,2)).join('')+chu(12,156,19,'266 / 268',M,700,'start')+chu(112,156,15,'nhịp có góc đứng yên',X,500,'start')},
++  {date:'21/12/2026',title:'Bật rồi tắt Wi-Fi để so sánh',text:'Mỗi pha 5 giây, không ép. Bật Wi-Fi, kênh phải sụt dưới −0,9 N tới 48 lần. Tắt lại còn 0 lần. M1 chuyển sang gửi số qua cáp USB.',ten:'Bật Wi-Fi 48 lần sụt, tắt lại 0 lần',
++   ve:()=>[['Bật',48,D,'#fdecea'],['Tắt lại',0,X,'#fff']].map(([t,n,m,nen],k)=>{const x=14+k*150;return o(x,14,142,152,nen,12)+chu(x+71,40,15,'Wi-Fi '+t.toLowerCase(),M,700)+net(`M${x+12} 56H${x+130}`,m,2.4)+Array.from({length:n},(_,i)=>net(`M${(x+13+i*2.46).toFixed(1)} 56v34`,m,1.3)).join('')+net(`M${x+12} 78H${x+130}`,G,1.6,' stroke-dasharray="4 5"')+chu(x+71,148,46,n,n?D:M,700);}).join('')},
++  {date:'21/12/2026',title:'Đo 17 nhịp trên nộm',text:'R03 và R10 chỉ chênh 4,94 N nhưng lệch về hai phía, cách nhau 11,45 mm. Hai kênh lực còn chờ hiệu chuẩn.',ten:'Độ lệch của 17 nhịp: 14 nhịp lệch trái, 3 nhịp lệch phải',xem:['#du-lieu','Xem 17 nhịp'],
++   ve:()=>{const R=window.SAMPLE_TN03?.rows||[];return R.map((r,k)=>{const x=20+k*16.8,h=Math.abs(r.e)*11,p=r.e>0;return o(x,p?74-h:74,12,Math.max(h,1.5),p?P:T,2)+(r.id==='R03'||r.id==='R10'?chu(x+6,p?74-h-6:74+h+15,12,r.id,p?P:T,700):'')}).join('')+net('M14 74H306',M,2)+chu(306,60,13,'lệch phải',P,700,'end')+chu(16,160,13,'lệch trái',T,700,'start');}},
++  {date:'22/12/2026',title:'Đối chiếu chi phí và hồ sơ lắp ráp',text:'Tổng hợp 23 đơn hàng và 15 ảnh thiết bị có chú thích. Muốn tính giá một bộ M1 còn phải đếm linh kiện đã lắp và tiền gia công.',ten:'Ảnh thật: các bộ phận của M1 bày trên sàn trước khi gá',anh:'z01.webp'}
++ ];
++})();
+diff --git a/tn03/data/kham-pha.js b/tn03/data/kham-pha.js
+index 1992549..74e0f69 100644
+--- a/tn03/data/kham-pha.js
++++ b/tn03/data/kham-pha.js
+@@ -43,6 +43,15 @@ window.KP_DATA={
+   {id:'thuc-quan',ten:'Thực quản',cau:'Đường thức ăn, nằm ngay sau khí quản.',so:'Không phải đường thở'},
+   {id:'tim',ten:'Tim và mạch lớn',cau:'Nằm giữa hai phổi, ngay trên cơ hoành.',so:'Động mạch chủ sát cột sống'},
+   {id:'cot-song',ten:'Cột sống',cau:'Trụ cứng phía sau để lực ép có chỗ tựa.',so:'Lưng tựa vào người cứu'}]},
++ /* an: không có thẻ riêng trên hàng chọn, mở từ mục ghi ở đây */
++ lap:{an:'m1',hinh:'m1',tab:'Gắn máy',ten:'Gắn M1 lên nộm',tieude:'Gắn M1 <em>lên nộm</em>',cau:'Sáu bước, từ lúc đặt máy tới lúc sẵn sàng ép.',kieu:'buoc',nguon:['Cách lắp theo ảnh máy thật A05 đến A13 và mục 2.2 của <a href="docs/bao-cao.pdf#page=3" target="_blank" rel="noopener">báo cáo IIIa</a>.','Nộm dựng từ BodyParts3D, © The Database Center for Life Science, CC BY 4.0, dự án đã chỉnh sửa. Chỗ đặt khóa đai và đường dây vẽ minh họa.'],phan:[
++  {id:'dat',ten:'Đặt máy lên bụng',cau:'Tấm đế áp vào bụng nộm, tấm ép quay ra ngoài.',so:'Trên rốn, dưới mũi ức',anh:'z13.webp',nguon:['Ảnh là mặt sau của máy, phía áp vào nộm.']},
++  {id:'dai',ten:'Thắt hai đai',cau:'Đai trên và đai dưới vòng ra sau lưng rồi cài khóa.',so:'Đế chắc, tấm ép vẫn tự do',loi:['Đai lỏng','Máy xê dịch khi ép, tay không còn đúng chỗ trên tấm ép.'],anh:'z05.webp',nguon:['Chỗ đặt khóa đai vẽ minh họa.']},
++  {id:'lung',ten:'Dán ba cảm biến lưng',cau:'Ba miếng dán dọc giữa lưng, dây vòng qua vai trái rồi xuống hộp.',so:'Báo khi lưng bị chạm',anh:'a08.jpeg',nguon:['Ảnh A08. Ba cảm biến chạm ở lưng trên, giữa và dưới, nối chân 1, 2 và 7 của ESP32-S3.']},
++  {id:'cap',ten:'Nối cáp dẹt',cau:'Cáp dẹt đưa tín hiệu từ cụm đo về hộp điều khiển.',so:'Cắm chặt cả hai đầu',anh:'z14.webp'},
++  {id:'usb',ten:'Cắm USB vào máy tính',cau:'Dây USB vừa cấp điện cho máy, vừa gửi số đo. Trên trang, bấm Kết nối USB.',so:'200 dòng mỗi giây',nguon:['Nguồn điện: <a href="docs/bc-tn03.pdf#page=6" target="_blank" rel="noopener">đề tài tháng 11, mục 3.1.2</a>.']},
++  {id:'tru',ten:'Trừ bì',cau:'Buông tay khỏi tấm ép rồi trừ bì để số về 0.',so:'Chưa ép: 0,0 N',loi:['Còn tựa tay','Số 0 bị đặt sai, nhịp nào sau đó cũng báo thấp hơn thật.'],nguon:['Trừ bì là lấy số đo lúc chưa ép làm mốc 0. Số trên hình ở bước này là số minh họa.']}
++ ]},
+  m1:{tab:'Máy M1',ten:'Máy M1',tieude:'Cấu tạo mô-đun <em>M1</em>',cau:'Chọn một bộ phận để xem nó hoạt động.',phan:[
+   {id:'tam',ten:'Tấm ép',cau:'Nhận lực tay rồi chia xuống hai dầm.',so:'120 × 120 × 5 mm',anh:'z02.webp',nguon:'Phiếu cắt 19/11. Lực trong hình là nhịp R06, tổng 80,70 N.'},
+   {id:'cham',ten:'Cảm biến chạm',cau:'Màng mỏng, bị ấn thì điện trở giảm.',so:'2 ở bụng, 3 ở lưng',loi:['Đứt dây','Có chạm nhưng máy không báo.'],anh:'z07.webp',nguon:'Phụ lục IIIa và ảnh A08. Màng chỉ báo có chạm, không đo ra N.'},
+diff --git a/tn03/docs/cap-nhat.html b/tn03/docs/cap-nhat.html
+index 79da86c..5ef386b 100644
+--- a/tn03/docs/cap-nhat.html
++++ b/tn03/docs/cap-nhat.html
+@@ -167,7 +167,7 @@ footer .links{margin-top:10px;font-size:13px}
+     <div class="date">19/12/2026<span>Thử chạm · R56</span></div>
+     <div><h3>Một lần chạm có thể làm hai vùng cùng báo</h3>
+      <p>Ở giây 26,34, vùng giữa lưng đạt đỉnh. Cùng lúc, vùng dưới cũng ghi tín hiệu nhỏ. Cần xem đồng thời các kênh trước khi đếm số lần chạm.</p>
+-     <div class="links"><a href="thiet-bi.html#lung">Ảnh A08 và Bảng 4</a><a href="../?nom=lung#cau-tao">Ba điểm chạm trên nộm 3D</a></div>
++     <div class="links"><a href="thiet-bi.html#lung">Ảnh A08 và Bảng 4</a><a href="../?xem=lap&amp;phan=lung#cau-tao">Ba điểm chạm trên nộm 3D</a></div>
+     </div>
+     <aside class="dataNote"><b>2.593 và 267</b>mã ADC ở lưng giữa và lưng dưới. Các giá trị này chưa cho biết lực vỗ.</aside>
+    </li>
+@@ -228,7 +228,7 @@ footer .links{margin-top:10px;font-size:13px}
+  <p><a href="../?epnom=1&amp;v=nap45#cau-tao">Ép nộm</a> và <a href="../?use=press&amp;v=nap45#cau-tao">hướng dẫn ép</a> hiển thị nộm và mặt cắt họng cùng lúc. Khi tay ép vào M1, có thể theo dõi khối tím qua hầu, ổ miệng rồi ra ngoài mà không đổi góc nhìn. Chuyển động chỉ để minh họa. M1 ghi lực và vùng chạm.</p>
+  <p>Trong <a href="../?v=nap45#giai-phau-m1">Giải phẫu 3D · 01:35</a>, chọn cảnh R10 rồi xem ở <strong>01:19</strong> để đối chiếu hai hình. Trong <a href="../?v=nap45#quy-trinh">Thực hành 3D · 01:00</a>, xem hai nhịp từ <strong>00:18</strong>. Số đo tại đỉnh vẫn lấy từ Bảng 6. Các giá trị giữa hai thời điểm trong mô phỏng được nội suy.</p>
+  <p><a href="../?use=throat&amp;v=nap45#cau-tao">15 mốc giải phẫu</a> · <a href="giai-phau-m1.html?v=nap45#doi-chieu">Sáu thời điểm khi nuốt và khi ho</a> · <a href="de-do-mach.html">Tám góc nhìn của hai bo mạch</a></p>
+- <p>Ngày 23/12, mô hình bổ sung <a href="../?nom=gan#cau-tao">trình tự gắn máy</a>, <a href="../?nom=lung#cau-tao">ba điểm chạm sau lưng</a> và <a href="../?use=throat&amp;v=nap45#cau-tao">mặt cắt vùng họng</a>. Chọn cảnh <strong>So sánh R03 và R10</strong> ở 01:11 trong bản tin hoặc 00:35 trong phim thực hành.</p>
++ <p>Ngày 23/12, mô hình bổ sung <a href="../?xem=lap#cau-tao">trình tự gắn máy</a>, <a href="../?xem=lap&amp;phan=lung#cau-tao">ba điểm chạm sau lưng</a> và <a href="../?use=throat&amp;v=nap45#cau-tao">mặt cắt vùng họng</a>. Chọn cảnh <strong>So sánh R03 và R10</strong> ở 01:11 trong bản tin hoặc 00:35 trong phim thực hành.</p>
+  <p>Đặng Gia Khánh (GK) hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Trong <a href="../?v=nap45#phong-video">phòng video</a>, <a href="../?v=nap45#quy-trinh">phim quy trình 01:00</a> có đủ bảy bước. <a href="../#ban-tin">Bản tin 01:40</a> giữ mốc hình của hai nhịp R03 và R10. Cả ba phim chính của Dự án TN03 · M1 dùng giọng Anh Khôi, mở đầu bằng lời chào Ban giám khảo và kết thúc bằng 12 giây cảm ơn, ghi công cùng logo TN03 và GK. Số đo trong Bảng 6 giữ nguyên.</p>
+  <div class="links"><a href="../#tai-lieu">Tài liệu dự án</a><a href="the-le.html?v=m1credits#khai-bao">Hỗ trợ và khai báo</a><a href="https://github.com/giakhanh22102004abcd-cmyk/giakhanh22102004abcd-cmyk.github.io/blob/main/tn03/CHANGELOG.md">Lịch sử cập nhật website trên GitHub</a></div>
+ </div></footer>
+diff --git a/tn03/docs/de-do-mach.html b/tn03/docs/de-do-mach.html
+index 0f7da40..da293f0 100644
+--- a/tn03/docs/de-do-mach.html
++++ b/tn03/docs/de-do-mach.html
+@@ -138,7 +138,7 @@ figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+ <body class="guide">
+ <header><nav aria-label="Dự án M1">
+ <a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a>
+-<a href="../#cau-tao">Cấu tạo M1</a><a href="../?nom=gan#cau-tao">Gá trên nộm</a><a class="wideOnly" href="../#giai-phau-m1">Phim mô phỏng</a>
++<a href="../#cau-tao">Cấu tạo M1</a><a href="../?xem=lap#cau-tao">Gá trên nộm</a><a class="wideOnly" href="../#giai-phau-m1">Phim mô phỏng</a>
+ </nav></header>
+ <main>
+ <div class="headline"><div><h1>Hai bo mạch được đỡ thế nào?</h1>
+@@ -182,7 +182,7 @@ figure{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+ </section>
+ </div>
+ <div class="explain"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg><p><strong>Đối chiếu với nguyên mẫu.</strong> <a href="bao-cao.pdf#page=5">Hình 3b–3e của Phụ lục IIIa</a> cho thấy mạch đọc, dây và hộp mở nắp. Số trụ, vật liệu, cách bắt vít và màu dây ở đây là minh họa. Ảnh chưa đủ để xác nhận cách cố định hoặc thứ tự chân cắm trên máy thật.</p></div>
+-<div class="discover"><a href="thiet-bi.html#bung">Ảnh cụm đo thật ↗</a><a href="bao-cao.pdf#page=4">Cụm đo và hộp hiển thị ↗</a><a href="../?nom=gan#cau-tao">Gá M1 lên nộm →</a><a href="../#giai-phau-m1">Xem phim mô phỏng →</a></div>
++<div class="discover"><a href="thiet-bi.html#bung">Ảnh cụm đo thật ↗</a><a href="bao-cao.pdf#page=4">Cụm đo và hộp hiển thị ↗</a><a href="../?xem=lap#cau-tao">Gá M1 lên nộm →</a><a href="../#giai-phau-m1">Xem phim mô phỏng →</a></div>
+ <noscript><p>Bật JavaScript để xem tám góc nhìn. <a href="../media/de-do/hop-ngang.webp">Mở ảnh bo điều khiển</a>.</p></noscript>
+ </main>
+ <script>
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 0a94dc4..194f712 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -85,9 +85,8 @@
+ </details>
+ <details><summary>Xoay máy, tách dây và xem từng chi tiết</summary>
+  <ol>
+-  <li>Chọn <a href="../?nom=lung#cau-tao">Sau lưng</a> và thử chọn một trong ba vùng. Các thanh cho biết số đọc cùng thời điểm trong <a href="thiet-bi.html#lung">bản ghi R56</a>.</li>
+-  <li><a href="../?nom=gan#cau-tao">Gắn M1</a> cho thấy cụm ép, đai vai, đai bụng và đường nối cáp. Chọn <strong>Phát thao tác</strong> hoặc kéo thanh thời gian. <a href="../media/gan-m1.mp4?v=lung46">Xem phim gắn máy 10 giây</a> hoặc <a href="../media/gan-sau-lung.mp4?v=lung46">xem chậm cách gắn ba cảm biến sau lưng</a>.</li>
+-  <li>Mở <a href="../?nom=3d#cau-tao">M1 trên nộm</a>. Kéo để xoay và tìm tấm ép, dây đai, cáp nối và hộp hiển thị. So sánh với <a href="../#phim-that">phim quay nguyên mẫu</a>.</li>
++    <li>Mở <a href="../?xem=lap#cau-tao">Gắn M1 lên nộm</a> để xem sáu bước: đặt máy, thắt đai, dán cảm biến lưng, nối cáp, cắm USB, trừ bì. Bấm <strong>Xem lần lượt</strong> thì hình tự chạy. Kéo để xoay đủ 360°.</li>
++  <li>Ở bước <a href="../?xem=lap&amp;phan=lung#cau-tao">Dán ba cảm biến lưng</a>, tìm ba miếng dán và đường dây qua vai. Số đọc của từng vùng nằm trong <a href="thiet-bi.html#lung">bản ghi R56</a>. Muốn xem máy thật thì mở <a href="../#phim-that">phim quay nguyên mẫu</a>.</li>
+   <li>Trong <a href="../#cau-tao">Cấu tạo</a>, chọn <b>Cụm ép</b>, <b>Dây mạch</b> hoặc <b>Hộp điều khiển</b> để xem nhãn của từng nhóm. Mở <a href="../?ct=all#cau-tao">bảy cụm</a> và thử chọn <a href="../?ct=2.3#cau-tao">bu lông chặn</a>, <a href="../?ct=3.2#cau-tao">gối bên phải</a> hoặc <a href="../?ct=7.5#cau-tao">bó dây màn hình</a>.</li>
+   <li>Chọn <a href="../?day=1#cau-tao">Tách dây</a> rồi <b>Soi từng dây</b>. Bấm <b>Nối dây</b> để nối cáp hoặc <b>Ráp lại</b> để lắp từng cụm. Khi đủ chỗ, khung bên trái phóng to vít và đai ốc đang xoay. Màu và đường dây chỉ minh họa chức năng. Hãy kiểm tra sơ đồ thực trước khi đấu điện.</li>
+   <li>Trong <a href="../?mach=esp&amp;v=m1nam#cau-tao">Soi mạch</a>, chọn một bo rồi bấm số dây. Bấm tên từng đầu nối để phóng to chỗ tiếp xúc. Số trên nút chỉ thứ tự dây trong hình. <a href="bc-tn03.pdf#page=7">Bảng 3</a> ghi số chân GPIO của bản tháng 11.</li>
+diff --git a/tn03/docs/tai-lieu-tham-khao.html b/tn03/docs/tai-lieu-tham-khao.html
+index 760e673..f3c5b13 100644
+--- a/tn03/docs/tai-lieu-tham-khao.html
++++ b/tn03/docs/tai-lieu-tham-khao.html
+@@ -11,7 +11,7 @@
+ <section id="mo-phong">
+ <h2>Nộm tập và người thực hành trong mô hình 3D</h2>
+ <p><strong>M1 được thử trên nộm người lớn.</strong> Hình người mặc áo xanh ngọc đứng sau giúp người xem theo dõi đường đi của hai tay khi ép. Nộm mặc áo xanh lam, có đai qua vai và hai bàn tay đặt trên bàn. Cả hai hình đều do phần mềm dựng.</p>
+-<p><a href="../#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../?use=press&amp;v=m1nam#cau-tao">Xem thao tác ép 3D</a> · <a href="../?nom=3d&amp;v=m1nam#cau-tao">Xoay nộm</a> · <a href="../?v=m1credits#ban-tin">Bản tin 01:40</a></p>
++<p><a href="../#quy-trinh">Gắn máy, trừ bì và đo lực · 01:00</a> · <a href="../?use=press&amp;v=m1nam#cau-tao">Xem thao tác ép 3D</a> · <a href="../?xem=lap#cau-tao">Xoay nộm</a> · <a href="../?v=m1credits#ban-tin">Bản tin 01:40</a></p>
+ <p>Khi người tập ấn vào tấm ép, hai gối đỡ bên dưới cùng chịu lực. Trong <a href="bao-cao.pdf#page=11">nhịp R03 của Bảng 6</a>, gối phải chịu 45,14 N và gối trái chịu 19,48 N. Tỉ lệ lực ở gối phải là 69,9%. Ở nhịp R10, gối phải chịu 17,95 N, chỉ chiếm 25,8% tổng lực. Gối trái chịu 51,62 N.</p>
+ <h3 id="duong-tho">Nuốt và hóc khác nhau ở đâu?</h3>
+ <p>Mở <a href="../?use=throat#cau-tao">mặt cắt vùng họng với 15 mốc giải phẫu</a> hoặc <a href="giai-phau-m1.html?v=m1credits#doi-chieu">so sánh sáu thời điểm trên cùng một hình</a>. Khi hít vào bằng miệng, khí qua hầu, vào thanh quản rồi xuống khí quản. Thực quản nằm sau khí quản.</p>
+diff --git a/tn03/docs/thiet-bi.html b/tn03/docs/thiet-bi.html
+index 59f87e1..88a95e2 100644
+--- a/tn03/docs/thiet-bi.html
++++ b/tn03/docs/thiet-bi.html
+@@ -29,7 +29,7 @@
+ <div class="links"><a href="#gan">Gá trên nộm</a><a href="#lung">Ba điểm chạm lưng</a><a href="#bung">Cụm bụng</a><a href="#hop">Hộp và dây</a><a href="#kich-thuoc">Kích thước</a></div>
+ <p class="quiet">Chọn ảnh để mở chú thích đầy đủ trong PDF. Theo <a href="anh-thiet-bi.pdf#page=1">ghi chú của bộ ảnh</a>, AI hỗ trợ đánh số chi tiết sau khi chụp. <a href="the-le.html#khai-bao">Xem cách ghi nhận việc dùng AI</a>.</p>
+ <section id="gan">
+-<h2>Cách gá lên nộm</h2><div class="links"><a href="../?nom=gan#cau-tao">Xem trình tự gắn M1 trong 3D</a><a href="../media/gan-m1.mp4?v=lung46">Phim gắn máy · 00:10</a></div>
++<h2>Cách gá lên nộm</h2><div class="links"><a href="../?xem=lap#cau-tao">Xem trình tự gắn M1 trong 3D</a><a href="../media/gan-m1.mp4?v=lung46">Phim gắn máy · 00:10</a></div>
+ <div class="album">
+ <a class="shot" id="A05" href="anh-thiet-bi.pdf#page=6" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a05.jpeg" alt="A05 · M1 trên nộm thực hành"><div><b>A05 · M1 trên nộm thực hành ↗</b><span>Hai đai giữ cụm đo trước bụng. Thiết bị gắn ngoài nên có thể tháo khỏi nộm.</span></div></a>
+ <a class="shot" id="A07" href="anh-thiet-bi.pdf#page=8" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a07.jpeg" alt="A07 · Hai đai giữ cụm bụng"><div><b>A07 · Hai đai giữ cụm bụng ↗</b><span>Hai đai đi qua khe trên tấm đế. Chưa ghi độ căng của đai sau mỗi lần gá.</span></div></a>
+@@ -38,7 +38,7 @@
+ <section id="lung" aria-labelledby="lung-title">
+ <h2 id="lung-title">Ba điểm chạm sau lưng</h2>
+ <p>Khi chạm một điểm, vùng bên cạnh cũng có thể báo tín hiệu. Các cảm biến này giúp nhận biết <strong>vùng tiếp xúc</strong>. Số đọc chưa cho biết lực vỗ mạnh hay nhẹ.</p>
+-<div class="links"><a href="../?nom=lung#cau-tao">Xoay nộm để xem mặt lưng 3D</a><a href="../media/gan-sau-lung.mp4?v=lung46">Xem cách gắn ba cảm biến · 13,5 giây</a><a href="#lung-r56">Xem số đo của ba vùng</a></div>
++<div class="links"><a href="../?xem=lap&amp;phan=lung#cau-tao">Xoay nộm để xem mặt lưng 3D</a><a href="../media/gan-sau-lung.mp4?v=lung46">Xem cách gắn ba cảm biến · 13,5 giây</a><a href="#lung-r56">Xem số đo của ba vùng</a></div>
+ <div class="album">
+ <a class="shot" id="A08" href="anh-thiet-bi.pdf#page=9" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a08.jpeg" alt="Ba miếng nền đen xếp dọc giữa lưng nộm, phía trên hai đai ngang. Dây từ mỗi miếng đi về phía vai."><div><b>A08 · Ba điểm chạm sau lưng ↗</b><span>Ba màng cảm biến (FSR) dán trên nền đen, xếp dọc lưng nộm. Mỗi màng có một dây riêng đi lên vai.</span></div></a>
+ <a class="shot" id="A06" href="anh-thiet-bi.pdf#page=7" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a06.jpeg" alt="Nhìn từ bên hông, bó dây quấn băng vàng đi từ vai nộm xuống phía trước."><div><b>A06 · Đường dây qua vai ↗</b><span>Băng vàng giữ bó dây dọc cổ và qua vai về hộp hiển thị. Dây có thể bị kéo căng khi xoay nộm.</span></div></a>
+diff --git a/tn03/index.html b/tn03/index.html
+index a161d41..733fa0a 100644
+--- a/tn03/index.html
++++ b/tn03/index.html
+@@ -101,8 +101,7 @@ nut=b;d.documentElement.classList.add('dangTai')}d.addEventListener('click',giu,
+    </details>
+    <details open><summary>Mô phỏng 3D</summary>
+     <a href="?day=1#cau-tao">Tách 7 cụm linh kiện</a>
+-    <button type="button" data-nom-view="studio">Nộm 3D</button>
+-    <button type="button" data-nom-view="gan">Gắn M1 lên nộm</button>
++    <a href="?xem=lap#cau-tao">Gắn M1 lên nộm</a>
+     <a href="?xem=nhip#cau-tao">Một nhịp ép 3D</a>
+     <a href="?xem=nguoi#cau-tao">Cơ thể 3D</a>
+     <a href="?xem=day#cau-tao">Dò dây M1</a>
