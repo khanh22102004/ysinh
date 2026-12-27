@@ -1,0 +1,346 @@
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index f06fb86..5cd9524 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -393,6 +393,18 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(phim|video|clip)\b.*\b(gioi thieu|tong quan|ban tin)\b/,'learn'],
+     [/^(?!.*\b(phim|video|clip)\b).*(?:\b(kich ban|demo|trinh dien)\b|\b(trinh bay|gioi thieu|thuyet trinh)\b.*\b((\d+|may|ba|nam) phut|tu dau|gi truoc)\b|\b(trinh bay|thuyet trinh)( du an| m1| de tai)? (the nao|ra sao)$|\bbat dau (trinh bay|thuyet trinh|gioi thieu)\b|\b(noi|mo|cho xem) gi (truoc )?(voi|cho|truoc) giam khao\b)/,'kichban'],
+     [/\b(ep that|gian trung bay|khach (den )?(ep|thu)|luc that.*(hinh|3d|man hinh)|(hinh|3d|man hinh).*(chay|dong|nhay) theo (luc|tay|nguoi))\b/,'epthat'],
++    [/\b(thiet bi y te|bo y te|giay phep y te|(phep|dang ky) luu hanh|kiem dinh y te)\b/,'thietbiyte'],
++    [/./,'tenzo',r=>/tenzo|strain ?gauge|lá điện trở/i.test(r)||/(load ?cell|gối đo|cảm biến lực|dầm đo( lực)?)( này)? (là (cái )?gì|(hoạt động|làm việc|đo)( như)? (thế nào|ra sao|làm sao|kiểu gì))|nguyên lý.*(load ?cell|gối đo|cảm biến lực)/i.test(r)],
++    [/\b(vi sao|tai sao|sao phai|sao can|de lam gi)\b.*\btru bi\b(?!.*hieu chuan)|^(?!.*hieu chuan).*\btru bi\b.*\b(de lam gi|lam gi|vi sao|tai sao)\b/,'vitrubi'],
++    [/./,'lech0',r=>/(bằng|đều|như|cân) nhau.*(độ lệch|lệch|eₓ|ex)( là| thì)?.*(bằng (mấy|bao nhiêu|0)|bao nhiêu|là mấy)/i.test(r)&&!/tổng|nhịp|r ?\d/i.test(r)],
++    [/./,'coai',r=>/^(dự án|đề tài|em|nhóm|bạn|các em|máy|m1)?\s*(này )?(có )?(dùng|sử dụng|xài) (tới |đến )?(ai|trí tuệ nhân tạo|chatgpt|claude)( gì)?( không| ko| hông)?( ạ| vậy)?\s*\??$/i.test(r.trim())],
++    [/\b(co )?(can|phai) (co )?(mang|internet|wifi)( moi)?( dung| chay| do)?( duoc)? khong\b|\b(dung|chay|mo|do|xem) .*\bkhong (co |can )?(mang|internet|wifi)\b|\bkhong (co |can )?(mang|internet|wifi)\b.*\b(dung|chay|mo|do|xem|sao|the nao|duoc)\b|\b(mat|rot|dut) (mang|internet|wifi)\b|\boffline\b/,'khongmang',r=>!/màng|máng/i.test(r)],
++    [/./,'manden',r=>/màn hình.*(tối|đen|trắng|không (lên|sáng|hiện)|đứng hình|mất hình|sọc|nhiễu)|(máy|m1|bo)( bật| cắm)?( mãi)? (không|chưa) (lên( nguồn| đèn| hình)?|sáng|khởi động)(?=[\s?.,!]|$)|(man hinh|may|m1)( bat)? (khong|chua) (len|sang|hien|khoi dong)/i.test(r)&&!/web|máy chiếu|điện thoại|laptop|máy tính|số (mới|đo)|không lên số/i.test(r)],
++    [/\b(mat|cup) dien\b|\bhet pin\b/,'matdien',r=>!/dây|giắc|chân|gpio|hx711|cảm biến|màn hình/i.test(r)],
++    [/\b(may|m1|thiet bi|bo mach)\b.*\b(nguon (dien )?(gi|nao|may)|dien (gi|nao|may von))\b/,'nguondien',r=>!/số liệu|dữ liệu|thông tin|tài liệu|ảnh|video/i.test(r)],
++    [/\b(khong|chua) (the )?(ket noi|mo|nhan|tim thay|thay|noi|vao)( duoc)?( voi)? (cong |cap )?(usb|com|cong)\b|\b(usb|cong com|cong usb)\b.*\b(khong|chua) (ket noi|nhan|hien|thay|len|noi|mo)( duoc)?\b/,'usbhong'],
++    [/./,'dienthoai',r=>/(chạy|xem|mở|dùng|vào|coi|hỗ trợ|hiện|chay|mo|dung|vao|ho tro).*(iphone|ipad|android|điện thoại|dien thoai|máy tính bảng|may tinh bang)/i.test(r)&&/(không|khong|ko|chưa|được|duoc)/i.test(r)&&!/ghép|ghep|mã mời|kết nối điện thoại|số đo|lực|phim|video nào/i.test(r)],
++    [/\b(thi truong|hang (khac|ngoai|nuoc ngoai)|san pham (khac|ban san|co san)|may (khac|ban san|co san)|ngoai cho)\b.*\b(hon|khac|so|moi|tot)\b|\b(hon|khac|so voi)\b.*\b(thi truong|hang (khac|ngoai|nuoc ngoai)|san pham (khac|ban san|co san)|may (ban san|co san))\b/,'sosanh'],
+     // Khó thở vì nguyên nhân khác thì không ép bụng, kể cả trẻ em.
+     [/./,'khacnguyen',r=>(/đuối nước|chết đuối|sặc nước.*(bơi|hồ|biển|sông|suối|ao)|(xốc|dốc) nước|hen (suyễn|phế quản)|cơn hen|dị ứng|phản vệ|đau tim|nhồi máu|đột quỵ|co giật|động kinh|ngộ độc|ngạt (khói|khí)/i.test(r)||/\b(duoi nuoc|chet duoi|hen suyen|di ung|dau tim|dot quy|co giat|ngo doc)\b/i.test(r))&&!/m1|máy|nộm/i.test(r)],
+     // Trẻ em và người có thai xét trước hết: trẻ dưới 1 tuổi tuyệt đối không ép bụng. Không rõ tuổi thì trả lời cả hai trường hợp.
+@@ -422,6 +434,20 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+       return tuoi!==null||thang!==null||hoc||co(/ép bụng|vỗ lưng|cứu/,/\b(ep bung|vo lung|cuu)\b/)?byid.trelon:null;
+     }],
+     // Câu ban giám khảo, bác sĩ và thợ cơ khí hay hỏi mà cách đoán theo từ khóa dễ trả lời lạc đề
++    [/./,'datay',r=>/(nắm tay|bàn tay|tay) .*(đặt|để|nằm) (ở )?(đâu|chỗ nào|vị trí nào)/i.test(r)&&!/cảm biến|màng|máy|hình/i.test(r)],
++    [/./,'hocthat',r=>/vỗ (vào )?lưng.*(ở đâu|chỗ nào|vị trí nào|thế nào|ra sao|kiểu gì)/i.test(r)],
++    [/./,'gpuc',r=>/(mỏm|mũi|xương) ức.*(ở đâu|là gì|nằm|chỗ nào)/i.test(r)],
++    [/./,'saukhi',r=>/(vì sao|tại sao|có (cần|phải|nên)|sao phải).*(khám|bệnh viện)/i.test(r)&&/(^|\s)(ép|hóc|dị vật)/i.test(r)&&!/m1|máy|nộm/i.test(r)],
++    [/./,'gpthanh',r=>/thanh quản (là gì|ở đâu|nằm|để làm gì|làm gì)/i.test(r)],
++    [/./,'hopluc',r=>/(hợp lực|tâm áp lực)( là)? (cái )?gì/i.test(r)],
++    [/\bgpio( la gi)?$/,'gpio'],
++    [/./,'esp32',r=>/(esp ?32(-s3)?|vi điều khiển|bộ xử lý) (là (cái )?gì|(dùng )?để làm gì|làm gì)/i.test(r)],
++    [/./,'ngoaitam',r=>/(ép|tay|tì|đè|đặt).*(ngoài|khỏi|trúng|vào) (tấm|mép|rìa|cạnh)( tấm)?/i.test(r)&&!/mica|vì sao/i.test(r)],
++    [/./,'m11',r=>/(ép|nhịp).*nhanh.*(kịp|bắt được|ghi được|đo được)/i.test(r)],
++    [/./,'nhipep',r=>/(mấy|bao nhiêu) (nhịp|cái|lần)( ép)? (mỗi|một|trong một|trên) ?(một )?phút/i.test(r)],
++    [/./,'nhieu',r=>/(lọc|giảm|chống|khử)( bớt)? nhiễu/i.test(r)],
++    [/./,'u4',r=>/sai số.*đai|đai.*sai số/i.test(r)],
++    [/./,'dung3d',r=>/(xoay|quay|phóng to|thu nhỏ|phóng lớn|zoom)( được)?( cái)? .*(3d|mô hình)|(3d|mô hình).*(xoay|quay|phóng to|thu nhỏ|zoom|bị đơ|đứng im|không (hiện|xoay|quay|lên|chạy))|đơ .*3d|(xem|mở|coi) (hình |mô hình )?3d (ở đâu|chỗ nào|thế nào|kiểu gì|ra sao)/i.test(r)&&!/ép thật|m1 (đang )?chạy/i.test(r)],
+     [/heimlich|hem ?lich|nghiem phap/,'heimlich'],
+     [/./,(q,raw)=>/(bất tỉnh|ngất|lịm).*(ép bụng|còn ép|ép nữa|ép tiếp)|ép bụng.*(bất tỉnh|ngất)/i.test(raw)&&!/m1|máy|nộm/i.test(raw)?{...byid.hocthat,answer:'Bất tỉnh thì không ép bụng nữa. Đặt nằm ngửa, báo lại 115 rồi ép tim ngay. Chỉ lấy dị vật khi nhìn thấy rõ trong miệng.'}:null],
+     [/./,(q,raw)=>/(ép bụng|ấn bụng).*(khác|bằng|giống|thay).*(ép tim|ấn tim)|(ép tim|ấn tim).*(khác|bằng|giống|thay).*(ép bụng|ấn bụng)/i.test(raw)?{...byid.hocthat,answer:'Hai việc khác nhau. Ép bụng dùng khi người bị hóc còn tỉnh, kéo vào trong và lên trên để đẩy dị vật. Ép tim dùng khi đã bất tỉnh, ấn thẳng xuống giữa ngực.'}:null],
+@@ -431,7 +457,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/./,'m8',r=>/lệch sẵn|nghiêng sẵn|thuận tay|tay thuận/i.test(r)],
+     [/./,'c13',r=>/bluetooth|(vì sao|tại sao|sao).*(không dùng|bỏ) (wi-?fi|không dây)/i.test(r)],
+     [/./,'luudau',r=>/(mất|đứt|rút) (kết nối|điện|cáp|mạng).*(dữ liệu|số liệu|số đo).*(mất|còn|sao)|(dữ liệu|số liệu|số đo) có (bị )?mất/i.test(r)],
+-    [/./,(q,raw)=>/(web|trang).*(cần|phải có|tốn) (mạng|internet|wi-?fi)/i.test(raw)?{...byid.u13,answer:'Mở trang lần đầu thì cần mạng. Muốn chạy hẳn không cần mạng thì tải bản ZIP về máy có Python 3 rồi mở tại đó.'}:null],
++    [/./,'khongmang',r=>/(web|trang).*(cần|phải có|tốn) (mạng|internet|wi-?fi)/i.test(r)],
+     [/./,(q,raw)=>/tiếng anh|english/i.test(raw)?{...byid.mohinh,answer:'Chưa. Web viết bằng tiếng Việt. Riêng trang giải phẫu có bảng tên gọi Việt, Latin và Anh.',why:'Bảng này giúp tra tên khi đọc atlas hoặc tài liệu nước ngoài.',refs:[['Tên gọi Việt, Latin và Anh','giai-phau.html#ten-goi']],source:['Tên gọi Việt, Latin và Anh','giai-phau.html#ten-goi']}:null],
+     [/./,'y7',r=>/nộm.*(có|giống).*(phổi|cơ hoành|dạ dày|nội tạng|bên trong)/i.test(r)],
+     [/./,'support',r=>/(em|bạn|học sinh|tác giả).*tự làm|tự làm.*(phần nào|bao nhiêu)|(thầy cô|giáo viên|ai|người lớn).*(giúp|hỗ trợ)|ai (viết|lập trình) (code|mã|chương trình|phần mềm|web)/i.test(r)&&!/115|hóc|m1 giúp/i.test(r)],
+diff --git a/tn03/assets/ask.js b/tn03/assets/ask.js
+index 309b3fc..f73571f 100644
+--- a/tn03/assets/ask.js
++++ b/tn03/assets/ask.js
+@@ -156,7 +156,7 @@
+    "u10": "Khi máy tính nhận hai lực qua USB, cho điện thoại dùng chung Wi-Fi với máy tính và mở “Ghép điện thoại” trên cả hai. Gửi riêng mã mời sang điện thoại rồi gửi mã trả lời về máy tính để kết nối.",
+    "u11": "Bấm S để mở bài chiếu rồi đến trang 4 và chọn “Trạm đo USB”. Bấm “Slide” để quay lại bài nói.",
+    "u12": "Vào “Theo dõi” và chọn “Phát 17 nhịp”. Hãy nói rõ đây là các đỉnh lực đã ghi trên nộm và khoảng cách thời gian giữa các nhịp chỉ để trình diễn.",
+-   "u13": "Nếu đã tải bản ZIP và máy có Python 3, bạn có thể mở trạm đo ngay trên máy khi mất mạng. Giải nén rồi làm theo mục cuối trang 3 của hướng dẫn kết nối USB.",
++   "u13": "Giải nén bản chạy không cần mạng rồi mở index.html bằng Chrome hoặc Edge. Cắm M1 và bấm “Kết nối USB” như bình thường.",
+    "u14": "Trong “Cấu tạo”, chọn phiên bản rồi bấm vào bộ phận muốn xem. Bấm “Dự toán” để xem giá ước tính của bản tháng 11, trong đó một số món được tính chung."
+ });
+  for(const [id,entry] of Object.entries(basic))byid[id].simple=entry;
+@@ -215,13 +215,13 @@
+  }
+  const topics=[
+   ['Bắt đầu',['start','lydo','cauhoi','aidung','thoigian','truong','tailieu','terms','throat','c1','method','result','origin','photos','photoSet','learn','refs','units','limits']],
+-  ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
+-  ['Đọc số liệu',['pair','haiben','vung78','mau','calc','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
+-  ['Kiểm chứng',['hanche','saiso','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
++  ['Cấu tạo',['hardware','sensors','x1','pt0','pt1','pt2','pt3','pt4','pt5','pt6',...Array.from({length:12},(_,i)=>'c'+(i+2)),'c17','tenzo','esp32','gpio','nomnao','cach26','nhua','nguondien','phanmem','den','manhinh','sododay','giac1','giac2','giac3'].filter(id=>byid[id])],
++  ['Đọc số liệu',['pair','haiben','vung78','mau','calc','hopluc','lech0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','mean','pairs','x2','x3','x4','x5','x6','x7','x12','x13','x14']],
++  ['Kiểm chứng',['hanche','saiso','thietbiyte','coai','vitrubi','nhieu','khokhan','tieptheo','thongke','cvla','bienso','troi','sosanh','timoi','dotre','origin','sample','proof','c18','m15','m16','m17','m18','m19','m20','gen','x8','x9','x10','x11']],
+   ['Chi phí',['orders','c14','d14','missingCost','toolsCost','c16','c15','u14','genCost','gen']],
+-  ['Sử dụng',[...Array.from({length:14},(_,i)=>'u'+(i+1)),'luudau','manguon'].filter(id=>byid[id])],
+-  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
+-  ['Cơ khí hỏi',['dayho','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
++  ['Sử dụng',['usbhong','manden','khongmang','matdien','dienthoai','dung3d',...Array.from({length:14},(_,i)=>'u'+(i+1)).filter(id=>id!=='u13'),'luudau','manguon'].filter(id=>byid[id])],
++  ['Bác sĩ hỏi',['hocthat','khongep','saukhi','taptren','nuotvat','khacnguyen','nhipep','huongdan','heimlich','haigi','mohinh','trelon','motminh','datay','datcao','mochong','xuongca','coche','gphoanh','gpgan','gpbung','gpphoi','gpkhi','gpthanh','gpnap','gpket','gpnoi','gptim','gpuc','apsuat','epsai','lechben','vonhanh','y1','y2','y3','y4','y5','y6','y7','y8','y9'].filter(id=>byid[id])],
++  ['Cơ khí hỏi',['dayho','ngoaitam','toida','chon50','mica','cau','lodam','momen','banve','nanggiu','k1','k2','k3','k4','k5','k6','e1','e2','e3'].filter(id=>byid[id])],
+   ['Thể lệ dự thi',window.M1_EXTRA.filter(item=>item.contest).map(item=>item.id)]
+  ];
+  // CHAT UI
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index c66b76a..e70655e 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -84,7 +84,7 @@ body.m1Start .intro .firstLinks:has([data-use-m1]){display:flex;align-items:cent
+ .m1Start #view>.beginMore summary{line-height:1.55}
+ .m1Start .beginMore[open]{padding-bottom:26px!important}
+ .videoRoom .flowHead:first-child{margin:0 0 26px}
+-.filmFeature{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(0,1fr);align-items:center;gap:clamp(22px,3.4vw,52px);margin-bottom:38px}
++.filmFeature{display:grid;grid-template-columns:minmax(0,1.54fr) minmax(0,1fr);align-items:start;gap:clamp(22px,3.4vw,52px);margin-bottom:38px}
+ .filmFeature .coverArt{aspect-ratio:1.83}
+ .filmFeature .coverCopy{display:none}
+ .filmFeature .goMovie{width:54px;height:54px;bottom:20px;left:20px}
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 3af43b3..d9bd312 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -29,6 +29,176 @@ window.M1_EXTRA = [
+     refs:[['Luyện trả lời phản biện','luyen-tap.html'],['Tiêu chí chấm','docs/the-le.html#tieu-chi']],
+     next:['limits','pair','hardware']
+   },
++  {
++    id:'thietbiyte',q:'M1 có phải thiết bị y tế không?',
++    keys:['thiết bị y tế','giấy phép y tế','bộ y tế cấp phép','đăng ký lưu hành'],
++    answer:'Không. M1 là dụng cụ tập gắn trên nộm. Máy không dùng trên người, không chẩn đoán và không thay người hướng dẫn sơ cứu.',
++    why:'Số đo là lực cơ học trên nộm. Muốn kết luận về người thật cần nghiên cứu khác, có chuyên môn y tế tham gia.',
++    fact:'Gặp người hóc thật thì gọi 115 và sơ cứu ngay, không dùng máy.',
++    source:['Mục 4.3 · IIIa','docs/bao-cao.pdf#page=13'],
++    refs:[['Mục 4.3 · IIIa','docs/bao-cao.pdf#page=13'],['Dưới nắm tay là gì?','giai-phau.html']],
++    next:['limits','hocthat','aidung']
++  },
++  {
++    id:'tenzo',q:'Cảm biến lực bên trong hoạt động thế nào?',
++    keys:['tenzo','dầm đo lực','lá điện trở','strain gauge'],
++    answer:'Mỗi gối đo là một dầm kim loại có dán lá điện trở, gọi là tenzo. Ép xuống thì dầm cong rất ít và điện trở đổi theo. Mạch HX711 đọc thay đổi đó, máy đổi ra niutơn.',
++    why:'Hai dầm đặt hai bên nên biết bên nào chịu nhiều hơn. Mỗi dầm có tải danh định 50 kg.',
++    fact:'Độ cong rất nhỏ, mắt thường không thấy. Hình 3D vẽ phóng đại cho dễ nhìn.',
++    source:['Mục 2.2 · IIIa','docs/bao-cao.pdf#page=4'],
++    refs:[['Hai dầm đo lực trên hình 3D','?xem=m1&phan=dam#cau-tao'],['Mục 2.2 · IIIa','docs/bao-cao.pdf#page=4']],
++    next:['sensors','cach26','m15']
++  },
++  {
++    id:'vitrubi',q:'Vì sao phải trừ bì trước khi ép?',
++    keys:['trừ bì để làm gì','sao phải trừ bì','tại sao trừ bì'],
++    answer:'Dây đai, áo tập và tấm ép đã tì lên cảm biến từ trước. Trừ bì đưa phần đó về 0, nên số hiện ra chỉ còn lực tay ép.',
++    why:'Làm khi đã gá máy và phủ áo xong, lúc chưa có tay tì lên tấm ép.',
++    fact:'Trừ bì chỉ đưa mốc về 0. Muốn biết sai số thì phải hiệu chuẩn bằng tải đã biết.',
++    source:['Mục 2.3.1 · IIIa','docs/bao-cao.pdf#page=6'],
++    refs:[['Mục 2.3.1 · IIIa','docs/bao-cao.pdf#page=6']],
++    next:['m15','c12','saiso']
++  },
++  {
++    id:'lech0',q:'Hai bên chịu bằng nhau thì độ lệch bằng mấy?',
++    keys:['hai bên bằng nhau','độ lệch bằng 0','hai gối bằng nhau'],
++    answer:'Bằng 0 mm. Khi hai gối chịu bằng nhau, hợp lực nằm đúng giữa hai gối.',
++    why:'Ép một điểm ngay giữa hay hai điểm đối xứng đều cho số 0, nên số này không nói tay đặt thế nào.',
++    fact:'Số âm là lệch sang gối trái, số dương là lệch sang gối phải.',
++    source:['Hình 5 · IIIa','docs/bao-cao.pdf#page=6'],
++    refs:[['Hình 5 · IIIa','docs/bao-cao.pdf#page=6'],['Bảng 6 · IIIa','docs/bao-cao.pdf#page=11']],
++    next:['calc','x4','x5']
++  },
++  {
++    id:'coai',q:'Dự án có dùng AI không?',
++    keys:['có dùng ai không','dùng trí tuệ nhân tạo không'],
++    answer:'Trong máy thì chưa: cảnh báo do quy tắc phần mềm tạo ra, cây quyết định mới chỉ đo thời gian chạy. Khi viết mã và nội dung web thì có dùng ChatGPT/Codex và Claude.',
++    why:'Học sinh phải tự làm phần nghiên cứu cốt lõi, giải thích được kết quả và khai đúng phần đã dùng AI.',
++    fact:'Phạm vi và mức sử dụng ghi ở Phụ lục VI, có người hướng dẫn xác nhận.',
++    source:['Hỗ trợ và công cụ đã dùng','docs/the-le.html#khai-bao'],
++    refs:[['Hỗ trợ và công cụ đã dùng','docs/the-le.html#khai-bao'],['Bảng 5 · IIIa','docs/bao-cao.pdf#page=10']],
++    next:['m18','declaration','support']
++  },
++  {
++    id:'khongmang',q:'Không có mạng thì dùng được không?',
++    keys:['chạy không cần mạng','mất internet','không có wifi','bản không mạng'],
++    answer:'Có bản chạy không cần mạng: giải nén rồi mở index.html bằng Chrome hoặc Edge. M1 cũng tự hiện số trên màn hình của máy, không cần mạng.',
++    why:'Bản đó có đủ 3D, video, tài liệu và đọc USB. Chỉ trợ lý trực tuyến, ghép điện thoại và đường dẫn ra ngoài là cần mạng.',
++    fact:'Nhóm nên chép sẵn bản này vào máy tính và một USB trước ngày thi.',
++    source:['Vận hành và trình chiếu','docs/van-hanh.html'],
++    refs:[['Vận hành và trình chiếu','docs/van-hanh.html'],['Mở trạm đo','#theo-doi']],
++    next:['matdien','u1','u9']
++  },
++  {
++    id:'matdien',q:'Đang đo mà mất điện thì sao?',
++    keys:['mất điện','cúp điện','máy tính hết pin'],
++    answer:'M1 lấy điện từ cổng USB của máy tính, nên máy tính xách tay còn pin thì vẫn đo được. Đo xong bấm “Dừng phiên” rồi “Lưu CSV” để giữ số.',
++    why:'Số đo nằm trong trang đang mở. Máy tính tắt khi chưa lưu thì mất phiên đó.',
++    fact:'Sạc đầy máy tính và mang theo dây sạc khi đi thi.',
++    source:['Mục 3.1.2 · BC-TN03','docs/bc-tn03.pdf#page=6'],
++    refs:[['Mục 3.1.2 · BC-TN03','docs/bc-tn03.pdf#page=6'],['Mở trạm đo','#theo-doi']],
++    next:['nguondien','u9','khongmang']
++  },
++  {
++    id:'usbhong',q:'Không kết nối được USB thì làm gì?',
++    keys:['không thấy USB Single Serial','không nhận cổng USB','không mở được cổng'],
++    answer:'Làm lần lượt: đóng Arduino IDE và chương trình khác đang mở cổng, đổi cáp có truyền dữ liệu, cắm đúng cổng ghi COM hoặc UART, rồi bấm “Kết nối USB” và chọn “USB Single Serial”.',
++    why:'Cần Chrome hoặc Edge trên máy tính. Danh sách cổng trống thì rút cáp ra, cắm lại rồi bấm kết nối lần nữa.',
++    fact:'Đã nối mà không có số, bấm “Xem 5 dòng USB gần nhất” để xem máy gửi gì.',
++    source:['Kết nối M1','docs/ket-noi-m1.pdf#page=1'],
++    refs:[['Kết nối M1','docs/ket-noi-m1.pdf#page=1'],['M1 mất tín hiệu hay thiếu điện?','docs/kiem-tra-loi.html'],['Mở trạm đo','#theo-doi']],
++    next:['u7','u1','dayho']
++  },
++  {
++    id:'manden',q:'Máy hoặc màn hình không lên thì sao?',
++    keys:['màn hình tối','màn hình trắng','máy không lên nguồn','màn hình đứng hình'],
++    answer:'Máy tắt hẳn: đổi cáp và cắm sang cổng USB khác. Màn tối mà USB vẫn có số: kiểm tra dây 5 V và GND của màn hình. Màn trắng hoặc đứng hình: kiểm tra các dây tín hiệu của màn.',
++    why:'Màn hình và phần đo lực đi hai đường dây riêng, nên màn hỏng thì web vẫn có thể nhận số.',
++    fact:'Có khói, mùi khét hoặc nóng bất thường thì dừng, không cấp điện thử lại.',
++    source:['M1 mất tín hiệu hay thiếu điện?','docs/kiem-tra-loi.html'],
++    refs:[['M1 mất tín hiệu hay thiếu điện?','docs/kiem-tra-loi.html'],['Dây màn hình trên hình 3D','?xem=day&phan=tvcc#cau-tao']],
++    next:['usbhong','dayho','nguondien']
++  },
++  {
++    id:'dienthoai',q:'Mở trang này trên điện thoại được không?',
++    keys:['xem web trên điện thoại','chạy trên iphone','xem trên máy tính bảng'],
++    answer:'Được. Điện thoại xem được web, hình 3D và video. Riêng đọc số từ M1 qua USB thì cần Chrome hoặc Edge trên máy tính.',
++    why:'Muốn xem số đang đo trên điện thoại, mở Theo dõi trên cả hai máy rồi dùng Ghép điện thoại.',
++    fact:'Hai máy dùng chung Wi-Fi thì ghép được.',
++    source:['Ghép điện thoại · Theo dõi','#theo-doi'],
++    refs:[['Ghép điện thoại · Theo dõi','#theo-doi'],['Hướng dẫn sử dụng','docs/huong-dan.html']],
++    next:['u10','u1','khongmang']
++  },
++  {
++    id:'hopluc',q:'Hợp lực và tâm áp lực là gì?',
++    keys:['hợp lực là gì','tâm áp lực là gì','điểm đặt lực'],
++    answer:'Hai lực ở hai gối gộp lại thành một lực duy nhất, gọi là hợp lực. Điểm hợp lực đặt lên tấm ép là tâm áp lực. M1 tính điểm đó lệch khỏi giữa bao nhiêu milimét.',
++    why:'Lấy lực phải trừ lực trái, chia cho tổng lực rồi nhân 13 mm.',
++    fact:'Đây là vị trí trên đường nối hai gối, không phải vị trí bàn tay trên bụng.',
++    source:['Mục 4.1 · IIIa','docs/bao-cao.pdf#page=12'],
++    refs:[['Mục 4.1 · IIIa','docs/bao-cao.pdf#page=12'],['Hình 5 · IIIa','docs/bao-cao.pdf#page=6']],
++    next:['calc','lech0','cach26']
++  },
++  {
++    id:'ngoaitam',q:'Tay ép ra ngoài tấm thì số đo thế nào?',
++    keys:['ép ngoài tấm','ép vào mép tấm','trượt khỏi tấm ép'],
++    answer:'M1 chỉ đo phần lực đi qua tấm ép. Tay tì ra ngoài tấm thì phần đó không vào hai gối, nên số hiện thấp hơn lực tay.',
++    why:'Tấm ép rộng 120 × 120 mm. Nên canh tay vào giữa tấm trước khi ép.',
++    fact:'M1 không biết tay đặt đúng chỗ trên bụng hay chưa, việc đó do người hướng dẫn xem.',
++    source:['Phiếu cắt 19/11','docs/lap-rap.pdf#page=2'],
++    refs:[['Phiếu cắt 19/11','docs/lap-rap.pdf#page=2'],['Tấm ép trên hình 3D','?xem=m1&phan=tam#cau-tao']],
++    next:['k4','k3','datay']
++  },
++  {
++    id:'nhieu',q:'Giảm nhiễu cho số đo bằng cách nào?',
++    keys:['lọc nhiễu','chống nhiễu','khử nhiễu'],
++    answer:'Khi đo 17 nhịp, nhóm tắt Wi-Fi trên bo để giảm nhiễu. Để yên 30 giây không tải, số đo dao động với độ lệch chuẩn 0,287 N.',
++    why:'Lúc bật Wi-Fi, kênh phải có những lần sụt âm. Đo lại sau khi tắt để so sánh.',
++    fact:'Con số này nói số đo ổn định đến đâu lúc không ép, không phải sai số của máy.',
++    source:['Hình 9 · IIIa','docs/bao-cao.pdf#page=9'],
++    refs:[['Hình 9 · IIIa','docs/bao-cao.pdf#page=9']],
++    next:['m10','m11','saiso']
++  },
++  {
++    id:'esp32',q:'ESP32 trong máy làm gì?',
++    keys:['esp32 là gì','vi điều khiển là gì','bo mạch chính'],
++    answer:'ESP32-S3 là bo điều khiển, giống bộ não của máy. Nó đọc cảm biến, tính lực hai bên, vẽ màn hình và gửi số qua USB.',
++    why:'Một luồng đọc cảm biến 200 lần mỗi giây, một luồng vẽ màn hình 10 lần mỗi giây.',
++    fact:'Bản tháng 11 dùng bo ESP32-S3 với màn hình 3,5 inch.',
++    source:['Mục 3.2.3 · BC-TN03','docs/bc-tn03.pdf#page=9'],
++    refs:[['Bộ xử lý trên hình 3D','?xem=m1&phan=esp#cau-tao'],['Mục 3.2.3 · BC-TN03','docs/bc-tn03.pdf#page=9']],
++    next:['phanmem','gpio','nguondien']
++  },
++  {
++    id:'gpio',q:'GPIO là gì?',
++    keys:['số gpio','chân gpio','chân esp32'],
++    answer:'GPIO là chân nối vào ra của bo ESP32-S3. Số GPIO cho biết một sợi dây cắm vào chân nào, ví dụ SDA của cảm biến góc nối GPIO 8.',
++    why:'Khi dây hở, web chỉ đúng giắc, chân và GPIO để cắm lại.',
++    fact:'',
++    source:['Dò dây trên hình 3D','?xem=day#cau-tao'],
++    refs:[['Dò dây trên hình 3D','?xem=day#cau-tao']],
++    next:['dayho','esp32','sododay']
++  },
++  {
++    id:'gpthanh',q:'Thanh quản là gì?',
++    keys:['thanh quản nằm ở đâu','dây thanh','hộp thanh quản'],
++    answer:'Thanh quản là cửa vào đường thở, nằm ở cổ, ngay trên khí quản, có hai dây thanh ở giữa. Dị vật kẹt ở đây thì không thở, không nói được.',
++    why:'Khi nuốt, nắp thanh môn gập lại che cửa này để thức ăn đi vào thực quản.',
++    fact:'M1 không nhìn thấy dị vật. Hình trên web là minh họa.',
++    source:['Xem 3D · Thanh quản','?xem=nguoi&phan=thanh-quan#cau-tao'],
++    refs:[['Xem 3D · Thanh quản','?xem=nguoi&phan=thanh-quan#cau-tao'],['Nguồn hình cơ thể','giai-phau.html#nguon']],
++    next:['gpnap','gpket','gpkhi']
++  },
++  {
++    id:'dung3d',q:'Xoay và phóng to hình 3D thế nào?',
++    keys:['xem 3d ở đâu','xoay hình 3d','phóng to hình 3d','hình 3d bị đơ'],
++    answer:'Mở Cấu tạo rồi chọn một mô hình. Kéo để xoay, lăn chuột để phóng to, bấm vào một bộ phận để xem nó hoạt động. Trên điện thoại, chụm hai ngón để phóng to.',
++    why:'Hình đứng hoặc không hiện thì tải lại trang và đóng bớt thẻ khác. Máy quá cũ thì xem phim và ảnh.',
++    fact:'Bấm Xoay 360° để hình tự xoay.',
++    source:['Cấu tạo','?xem=nhip#cau-tao'],
++    refs:[['Một nhịp ép','?xem=nhip#cau-tao'],['Máy M1','?xem=m1#cau-tao'],['Phòng video','#phong-video']],
++    next:['hardware','learn','dienthoai']
++  },
+   {
+     id:'throat',q:'Trong phim 3D, nuốt và hóc khác nhau ở đâu?',
+     keys:['hầu họng','giải phẫu vùng họng','mặt cắt vùng cổ','phim giải phẫu','phim 3d','phim thở nuốt và ho','cơ chế thở nuốt và ho','thở nuốt và ho','đường thở và đường nuốt','khối thức ăn màu tím','viên màu tím','đường đi của thức ăn','ho đẩy dị vật','M1 có phát hiện dị vật không','tắc một phần','tắc hoàn toàn','cửa vào thanh quản','thức ăn đi đâu'],
+diff --git a/tn03/data/ask-proof.js b/tn03/data/ask-proof.js
+index 46c69c8..4c2c045 100644
+--- a/tn03/data/ask-proof.js
++++ b/tn03/data/ask-proof.js
+@@ -98,7 +98,7 @@ window.M1_PROOF = (() => {
+     u10: item(['setup','z15'], 'Máy tính gửi mã mời, điện thoại gửi mã trả lời. Trao đổi cả hai mã qua kênh riêng vì mã có thể chứa địa chỉ mạng nội bộ.', ['Ghép điện thoại · Theo dõi','#theo-doi'], ['u1','c13','u9']),
+     u11: item(['setup','z12'], 'Ở trang chiếu 4, chọn “Trạm đo USB” để mở giao diện theo dõi. Khi trình bày, dùng phím N để hiện hoặc ẩn lời nói.', ['Bài chiếu 14 trang','#thuyet-trinh'], ['u12','u1','schedule']),
+     u12: item(['z04','setup'], 'Nút “Phát 17 nhịp” dùng các đỉnh R01–R17. Tệp trích đỉnh không lưu thời điểm nên không thể suy ra nhịp độ ép thật.', ['17 đỉnh lực · CSV','data/bang-6.csv'], ['m4','u8','u11']),
+-    u13: item(['setup','z01'], 'Bản ZIP chạy trên máy có Python 3 qua cổng 8080. Giữ cửa sổ lệnh mở trong lúc dùng trang cục bộ.', usb(3), ['u12','u1','u9']),
++    u13: item(['setup','z01'], 'Hướng dẫn trang 3 còn một cách khác: chạy bản ZIP bằng Python 3 qua cổng 8080 rồi mở trang cục bộ.', usb(3), ['u12','u1','u9']),
+     u14: item(['z01','z18'], 'Mô hình cho xem 7 cụm. Nút “Dự toán” mở 9 khoản tháng 11. Một số vật tư dùng chung nên không có giá riêng từng cụm.', ['Cấu tạo và dự toán','#cau-tao'], ['orders','c16','hardware']),
+ 
+     rows: item(['z04','z07'], 'Trong Bảng 6, mỗi dòng ứng với đỉnh tổng lực của một nhịp. Cờ chất lượng xét cả nhịp, kể cả sau khi lực đạt đỉnh.', iii(11,'Mục 3.3 và Bảng 6'), ['calc','m5','m9'])
+diff --git a/tn03/data/knowledge.js b/tn03/data/knowledge.js
+index 71451d2..cb3281f 100644
+--- a/tn03/data/knowledge.js
++++ b/tn03/data/knowledge.js
+@@ -1452,8 +1452,8 @@ window.TN03_QA = [
+    "mở trên máy cục bộ",
+    "mở file html không nhận USB"
+   ],
+-  "answer": "Có, nếu đã tải và giải nén bản ZIP trên máy có Python 3. Mở Terminal tại thư mục chứa thư mục tn03 rồi chạy lệnh py -m http.server 8080 --bind 127.0.0.1 trên Windows.",
+-  "why": "Nếu máy dùng lệnh python3, thay py bằng python3. Giữ Terminal mở và bấm địa chỉ cục bộ ở cuối trang 3 của hướng dẫn trên chính máy đó. Trình duyệt cần trang HTTPS hoặc địa chỉ cục bộ tin cậy để truy cập cổng nối tiếp.",
++  "answer": "Có. Giải nén bản chạy không cần mạng, mở index.html bằng Chrome hoặc Edge, cắm M1 rồi bấm “Kết nối USB”.",
++  "why": "Bản đó có đủ 3D, video, tài liệu và đọc USB. Mỗi lần mở lại trang, trình duyệt sẽ hỏi chọn cổng một lần.",
+   "refs": [
+    [
+     "Lệnh và địa chỉ cục bộ · tr. 3",
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 50f11ae..0a94dc4 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -141,12 +141,11 @@
+  <p>Đọc USB và tra cứu trên máy không cần khóa API. Nếu bật GPT, máy chủ gửi câu hỏi và tối đa bốn lượt trò chuyện trước đến OpenAI. Chỉ chọn <b>Gửi U… cho GPT</b> khi bạn đồng ý chia sẻ tóm tắt nhịp. Tránh đưa thông tin cá nhân vào câu hỏi.</p>
+  <p><a href="../docs/gpt-usb.html">Cài máy chủ GPT và kiểm tra USB</a>. Không nhập khóa OpenAI lên website. Dịch vụ API có thể tính phí.</p>
+ </details>
+-<details><summary>Mở bản dự phòng trên máy tính</summary>
++<details><summary>Mở khi không có mạng</summary>
+  <div id="phan-5">
+- <p>Cài Python 3. Từ thư mục chứa thư mục <code>tn03</code>, mở cửa sổ lệnh trên Windows và chạy</p>
+- <pre><code>py -m http.server 8080 --bind 127.0.0.1</code></pre>
+- <p>Trên macOS hoặc Linux, thay <code>py</code> bằng <code>python3</code>. Mở <a href="http://127.0.0.1:8080/tn03/">bản cục bộ</a>. Nếu thiếu WebGL, dùng ảnh và phim thay cho mô hình 3D. Lưu dữ liệu rồi dừng máy chủ bằng Ctrl+C.</p>
+- <p>Trong bản sao, <code>assets/</code> chứa giao diện và mô hình, <code>data/</code> chứa số liệu, <code>docs/</code> chứa hồ sơ. Phim nằm ở <code>media/</code>, bài chiếu ở <code>slides/</code>, máy chủ GPT ở <code>bridge/</code> và kiểm thử ở <code>tests/</code>.</p>
++ <p>Giải nén <b>TN03-khong-mang.zip</b> ra máy tính hoặc USB, rồi mở <b>index.html</b> bằng Chrome hoặc Edge. 3D, video, tài liệu và đọc USB vẫn chạy.</p>
++ <p>Máy không hiện được hình 3D thì dùng ảnh và phim.</p>
++ <p>Trong thư mục, <code>assets/</code> chứa giao diện và mô hình, <code>data/</code> chứa số liệu, <code>docs/</code> chứa hồ sơ, <code>media/</code> chứa phim và <code>slides/</code> chứa bài chiếu.</p>
+  </div>
+ </details>
+ <details><summary>Tải phim, lời đọc, phụ đề và tra cứu nguồn</summary>
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 0a5aa21..6756eeb 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -152,9 +152,10 @@
+ <p><a href="tien-do-22-12.pdf">Báo cáo tiến độ</a> ngày 22/12 ghi <strong>1.569.362 đồng</strong> cho <a href="chi-phi.html#don-hang">23 đơn hàng</a>, gồm cả dụng cụ và vật tư mua theo gói. <a href="don-hang.pdf">Ảnh đơn hàng</a> không thay thế hóa đơn thuế. Để tính chi phí một bộ, cần kiểm kê linh kiện đã lắp và bổ sung chứng từ còn thiếu. <a href="chi-phi.html#can-bo-sung">10 khoản cần đối chiếu</a> · <a href="../data/chi-phi.xlsx">Bảng kê Excel</a>.</p>
+ </details>
+ <details>
+-<summary>Mở bản sao cục bộ</summary>
++<summary id="khong-mang">Mở khi không có mạng</summary>
+ 
+-<p>Giải nén, vào thư mục chứa thư mục tn03 rồi chạy <code>python -m http.server 8080 --bind 127.0.0.1</code>. Mở <a href="http://127.0.0.1:8080/tn03/">trang cục bộ</a> trên chính máy đó. Xem mô hình cần WebGL. Kết nối nối tiếp yêu cầu HTTPS hoặc localhost. Không đưa bản ghi cá nhân hay giấy tờ có chữ ký vào thư mục công khai.</p>
++<p>Dùng bản chạy không cần mạng của nhóm, tệp <strong>TN03-khong-mang.zip</strong>. Giải nén cả thư mục ra máy tính hoặc USB, bấm chuột phải vào <strong>index.html</strong> rồi mở bằng Chrome hoặc Edge.</p>
++<p>3D, video, tài liệu và đọc USB vẫn chạy. Mỗi lần mở lại trang, trình duyệt hỏi chọn cổng một lần. Mở thử trên đúng máy sẽ mang đi thi.</p>
+ 
+ </details>
+ <details>
