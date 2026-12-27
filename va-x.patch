@@ -1,0 +1,36 @@
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 31d0fc8..495fdcc 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -168,7 +168,7 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ @media(max-width:600px) and (orientation:portrait){.kpApp:not(.kpRong) .kpStage.coBieu{height:auto;min-height:436px}}
+ /* Bước M1 đo: số thật khi đang cắm M1 */
+ .kpApp .kpThat{display:flex;align-items:center;justify-content:center;gap:9px;flex:none;min-height:44px;margin-top:10px;padding:6px 14px;border:1px solid #bcd9d5;border-radius:12px;background:#fff;font-weight:600;font-size:15.5px;color:#00685f}.kpApp .kpThat:hover{background:#eef7f5;color:#00574f}.kpThat svg{width:18px;height:18px}
+-.kpEp{margin-top:14px}.kpCard .kpEp p{font-weight:600;font-size:22px;line-height:1;color:#a8480a}.kpEp p b{font-size:58px;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.kpEp div{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:16.5px;color:var(--i)}.kpEp div b{text-align:right;font-variant-numeric:tabular-nums}.kpEp i{display:block;height:14px;border-radius:4px;background:linear-gradient(#2a78d6,#2a78d6) no-repeat 0/var(--w,0) 100%,#e9eff5}.kpEp div+div i{background-image:linear-gradient(#0f9a76,#0f9a76)}.kpEp small{display:block;margin-top:14px;font-weight:600;font-size:17px;line-height:1.4;color:#3b4d68}
++.kpEp{margin-top:14px}.kpEp>span{display:block;margin-bottom:2px;font-weight:600;font-size:15.5px;color:#526581}.kpCard .kpEp p{font-weight:600;font-size:22px;line-height:1;color:#a8480a}.kpEp p b{font-size:58px;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.kpEp div{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;align-items:center;gap:10px;margin-top:12px;font-weight:600;font-size:16.5px;color:var(--i)}.kpEp div b{text-align:right;font-variant-numeric:tabular-nums}.kpEp i{display:block;height:14px;border-radius:4px;background:linear-gradient(#2a78d6,#2a78d6) no-repeat 0/var(--w,0) 100%,#e9eff5}.kpEp div+div i{background-image:linear-gradient(#0f9a76,#0f9a76)}.kpEp small{display:block;margin-top:14px;font-weight:600;font-size:17px;line-height:1.4;color:#3b4d68}
+ .kpCard .kpEp~.kpPhu,.kpCard .kpDoc~.kpPhu{align-self:flex-start;margin-top:6px;padding:0}
+ /* In ra giấy: trình duyệt không in được khung 3D nên thay bằng hình chụp của mục đó */
+ @media print{.kpTop,.kpAngle,.kpMode,.kpChuoi,.kpHai,.kpTag,.kpGo,.kpNav,.kpThat,.kpDoi,.kpKhac{display:none!important}.kpApp .kpLoad{opacity:1!important;visibility:visible!important}.kpApp .kpLoad>:not(img){display:none!important}.kpApp .kpLoad img{display:block!important;opacity:1!important}.kpApp .kpBieu{display:none!important}}
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index efe3a5d..40b09d6 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -83,10 +83,15 @@
+    const ngat=q.usb?'<button type="button" class="kpPhu" data-ngat>Ngắt kết nối</button>':'';
+    if(!q.k)return navigator.serial&&window.isSecureContext&&window.Live?`<button type="button" class="kpThat" data-usb>${svg('usb')}Ép thật trên M1</button>`:'';
+    if(q.k!=='chay')return (q.ho?'<p class="kpDoc bad">Máy báo có dây hở</p><button type="button" class="kpThat" data-v="day">Xem sợi nào hở</button>':`<p class="kpDoc cho">${q.t?esc(window.M1R57.cau(q.t)):q.mat?'Mất tín hiệu, kiểm tra cáp USB':'Đã nối, đang chờ máy gửi số'}</p>${q.t?window.Live.stepList(q.t):''}`)+ngat;
+-   return `<p class="kpDoc ok song">Đang đọc từ M1</p><div class="kpEp"><p><b>0,0</b> N</p>${q.mono?'':'<div><span>Trái</span><i></i><b>0,0</b></div><div><span>Phải</span><i></i><b>0,0</b></div>'}<small></small></div>`+ngat;
++   return `<p class="kpDoc ok song">Đang đọc từ M1</p><div class="kpEp"><span>Chưa ép</span><p><b>0,0</b> N</p>${q.mono?'':'<div><span>Trái</span><i></i><b>0,0</b></div><div><span>Phải</span><i></i><b>0,0</b></div>'}<small></small></div>`+ngat;
+   }
+-  function soThat(r){const o=card.querySelector('.kpEp');if(!o)return;const chu=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t;},[tong,...ben]=o.querySelectorAll('b'),R=Math.max(88,r.f1||0,r.f2||0);const im=r.total<1?.5:.05;chu(tong,N1(r.total,im));[...o.querySelectorAll('i')].forEach((e,k)=>{const v=k?r.f2:r.f1;e.style.setProperty('--w',Math.max(0,v/R*100)+'%');chu(ben[k],N1(v,im));});
+-   const doLech=(a,b)=>a>=0&&b>=0&&a+b>=1?13*(b-a)/(a+b):null,ep=r.total>=1,e=!r.mono&&ep?doLech(r.f1,r.f2):null,v=vua&&!r.mono?doLech(vua.f1,vua.f2):null;chu(o.querySelector('small'),ep?e===null?'Đang ép':chuLech(e)[0].toUpperCase()+chuLech(e).slice(1):vua?`Nhịp vừa rồi ${N1(vua.peak)} N`+(v===null?'':', '+chuLech(v)):'Ép thử một nhịp trên nộm');}
++  // Đang ép thì hiện số trực tiếp. Nhả tay thì giữ lại đỉnh của nhịp vừa rồi để người xem kịp đọc
++  let dangEp=false,idCu=0,lucCuoi=0;
++  function soThat(r){const o=card.querySelector('.kpEp');if(!o)return;const now=performance.now(),ep=r.total>=1;
++   if(ep){dangEp=true;lucCuoi=now;}else if(dangEp){if((vua?vua.id:0)===idCu&&now-lucCuoi<500)return;dangEp=false;idCu=vua?vua.id:0;}
++   const giu=!ep&&vua,q=giu?{f1:vua.f1,f2:vua.f2,total:vua.peak}:r,im=ep||giu?.05:.5,chu=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t;},[tong,...ben]=o.querySelectorAll('b'),R=Math.max(88,q.f1||0,q.f2||0);
++   chu(o.querySelector('span'),ep?'Đang ép':giu?'Nhịp vừa rồi':'Chưa ép');chu(tong,N1(q.total,im));[...o.querySelectorAll('i')].forEach((e,k)=>{const v=k?q.f2:q.f1;e.style.setProperty('--w',Math.max(0,v/R*100)+'%');chu(ben[k],N1(v,im));});
++   const e=!r.mono&&(ep||giu)&&q.f1>=0&&q.f2>=0&&q.f1+q.f2>=1?13*(q.f2-q.f1)/(q.f1+q.f2):null,t=e===null?'':chuLech(e);chu(o.querySelector('small'),t?t[0].toUpperCase()+t.slice(1):ep||giu?'':'Ép thử một nhịp trên nộm');}
+   setInterval(()=>{if(busy||document.hidden||!laDo()||!E.vat)return;const q=that();if(q.k!==thatKey)draw();if(q.k==='chay')soThat(q.r);},90);
+   function draw(){
+    if(thu){card.innerHTML=chamThu();modes();return;}
