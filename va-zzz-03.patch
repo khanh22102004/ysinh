@@ -1,0 +1,378 @@
+diff --git a/tn03/assets/app.js b/tn03/assets/app.js
+index a5d18cd..30c288f 100644
+--- a/tn03/assets/app.js
++++ b/tn03/assets/app.js
+@@ -207,6 +207,20 @@ function progress(){
+  title('Giấy tờ theo hoạt động thực tế','Bảy mục dưới đây thuộc kế hoạch cũ. Chỉ kiểm tra khi có hoạt động tương ứng. Mẫu cần nộp xem tại bảng kiểm hồ sơ cấp tỉnh.')+
+  '<article class="panel tasks">'+checklist('forms',formItems)+'<p>Chỉ đánh dấu giấy tờ đã xem bản gốc. Trang lưu dấu tự kiểm trên máy. Lưu riêng bản có chữ ký và xác nhận nộp hồ sơ của Sở.</p></article></details>'
+ }
++// Phim không lời dựng từ mô hình 3D của mục Một nhịp ép. Tệp phim nặng nên đưa lên kho riêng, có tệp thì phần này mới hiện.
++const MOC_NHIP=[[0,'Toàn cảnh'],[7.6,'Dị vật chặn'],[14.6,'Đặt tay'],[21.2,'Ép vào và lên'],[27.4,'Cơ hoành lên'],[33.6,'Phổi bị nén'],[40,'Bật ra'],[47,'M1 đo'],[55.4,'Tay lệch'],[63.4,'17 nhịp']];
++function phimNhip(){
++ if(!document.documentElement.hasAttribute('data-phim-nhip'))return '';
++ return `<section class="phimNhip" aria-labelledby="phimNhipTen"><div class="flowHead"><h2 id="phimNhipTen">Một nhịp ép hoạt động ra sao?</h2><a href="?xem=nhip#cau-tao">Tự xoay 3D ${icon('ArrowRight')}</a></div>
++  <div class="panel"><video src="media/mot-nhip-ep.mp4?v=1" poster="media/kham-pha/nhip-lon.webp?v=gp2" preload="metadata" playsinline controls aria-label="Phim không lời: một nhịp ép, từ lúc hóc đến lúc bật ra"></video><div class="phimMoc" role="group" aria-label="Chọn cảnh">${MOC_NHIP.map(([t,ten])=>`<button type="button" data-moc="${t}"><small>${filmClock(t)}</small>${ten}</button>`).join('')}</div></div>
++  <p>Phim không lời, 1 phút 17 giây. Chuyển động trong cơ thể là minh họa, số đo lấy từ Bảng 6. <a href="media/mot-nhip-ep.mp4?v=1" download="TN03-mot-nhip-ep.mp4">Tải MP4</a></p></section>`;
++}
++function moPhimNhip(){
++ const o=$('.phimNhip'),v=o?.querySelector('video');if(!v)return;const nut=[...o.querySelectorAll('[data-moc]')],toi=enableFilmSeeking(v);
++ v.addEventListener('timeupdate',()=>{let k=0;nut.forEach((b,i)=>{if(+b.dataset.moc<=v.currentTime+.05)k=i});nut.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k&&(v.currentTime>0||!v.paused))))});
++ v.addEventListener('play',()=>{v.classList.add('daXem');window.GiuMan?.('phim',true)});for(const s of ['pause','ended','emptied'])v.addEventListener(s,()=>window.GiuMan?.('phim',false));
++ o.addEventListener('click',e=>{const b=e.target.closest('[data-moc]');if(b)toi(+b.dataset.moc+.05)});
++}
+ // Reuse the same film index, player and chapters as the project and slide deck.
+ function videoRoom(){
+  return `<section class="videoRoom" aria-labelledby="videoTitle">
+@@ -219,6 +233,7 @@ function videoRoom(){
+       ${[[0,'Ý tưởng và nguyên mẫu'],[10,'Bảy cụm thiết bị'],[45,'Nối dây và lắp ráp'],[64,'Gắn M1 lên nộm'],[76,'Số đo và kết luận'],[88,'Lời cảm ơn']].map(([t,label])=>'<button data-film="0" data-start="'+t+'"><span>'+filmClock(t)+'</span>'+label+icon('Play')+'</button>').join('')}
+     </div>
+   </div>
++  ${phimNhip()}
+   <div class="flowHead"><h2>Thực hành và giải phẫu</h2><button data-nom-view="studio">Nộm 3D ${icon('ArrowRight')}</button></div>
+   ${projectClips(guideFilms.slice(1))}
+   <div class="roomLinks"><a href="?xem=nhip#cau-tao">${icon('Orbit')} Một nhịp ép 3D</a><button data-use-m1>${icon('Orbit')} Thực hành từng bước</button><button data-use-m1="throat">${icon('Layers')} 15 mốc giải phẫu</button><a href="docs/huong-dan.html#phan-6">Phụ đề và nguồn ${icon('ArrowUpRight')}</a></div>
+@@ -386,7 +401,7 @@ function render(reset=true){
+  window.M1Workbench?.leave();
+  window.closeM1Practice?.();
+  window.M1FaultPanel?.close(false);
+- const index=Math.max(0,sections.indexOf(location.hash.slice(1)));route=sections[index];
++ const toiPhim=location.hash==='#mot-nhip-ep',index=Math.max(0,sections.indexOf(toiPhim?'phong-video':location.hash.slice(1)));route=sections[index];
+  const muc='#'+(index>7?'theo-doi':route);
+  $$('#nav a').forEach(a=>{a.classList.toggle('active',a.hash===muc);if(a.hash===muc)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(nov&&index!==1)pickVersion(false);
+@@ -428,11 +443,13 @@ function render(reset=true){
+  }
+  view.innerHTML=index>7?'<div id="trangRieng" class="hc"><p>Đang mở…</p></div>':[project,hardware,results,historyPage,progress,docs,Live.panel,videoRoom][index]();
+  if(index>7)moRieng(index);
++ if(index===7)moPhimNhip();
+  if(index===1)view.insertAdjacentHTML('afterbegin',manikinPanel());
+  window.pageGoal?.(index,view);
+  if(index===2){compare();mountReport()}
+  Live.mounted(index===6?0:1);
+  if(reset)window.scrollTo(0,0);
++ if(toiPhim)requestAnimationFrame(()=>$('.phimNhip')?.scrollIntoView({block:'start'}));
+  if(index===1 && reset && new URLSearchParams(location.search).get('nom')==='1'){
+    requestAnimationFrame(()=>document.getElementById('nomM1')?.scrollIntoView({block:'start'}));
+    const next=new URL(location.href);next.searchParams.delete('nom');history.replaceState(history.state,'',next);
+diff --git a/tn03/assets/ask-engine.js b/tn03/assets/ask-engine.js
+index 4e0e94f..314ea45 100644
+--- a/tn03/assets/ask-engine.js
++++ b/tn03/assets/ask-engine.js
+@@ -391,6 +391,7 @@ window.makeM1Guide = function({all,byid,orig,readRows,fmt,adc,wires=()=>null}) {
+     [/\b(cam on|thank|thanks|tks)\b/,'camon'],
+     [/\b(in|ban giay)\b.*\b(cau hoi|54 cau|phan bien)\b|\b(cau hoi|54 cau|phan bien)\b.*\b(in ra|ra giay|ban in)\b/,'inbo'],
+     [/\b(phim|video|clip)\b.*\b(gioi thieu|tong quan|ban tin)\b/,'learn'],
++    [/./,'phimnhip',r=>!!byid.phimnhip&&/(phim|video|clip).*(nhịp ép|ép bụng|hoạt động|cơ chế|3d|mô phỏng|dị vật (bật|văng)|không lời|không tiếng)|(nhịp ép|ép bụng|dị vật bật ra).*(phim|video|clip)/i.test(r)&&!/thật|nguyên mẫu|gắn máy|trừ bì|họng|nuốt|\sho(\s|$)|bản tin|cách dùng/i.test(r)],
+     [/^(?!.*\b(phim|video|clip)\b).*(?:\b(kich ban|demo|trinh dien)\b|\b(trinh bay|gioi thieu|thuyet trinh)\b.*\b((\d+|may|ba|nam) phut|tu dau|gi truoc)\b|\b(trinh bay|thuyet trinh)( du an| m1| de tai)? (the nao|ra sao)$|\bbat dau (trinh bay|thuyet trinh|gioi thieu)\b|\b(noi|mo|cho xem) gi (truoc )?(voi|cho|truoc) giam khao\b)/,'kichban'],
+     [/\b(ep that|gian trung bay|khach (den )?(ep|thu)|luc that.*(hinh|3d|man hinh)|(hinh|3d|man hinh).*(chay|dong|nhay) theo (luc|tay|nguoi))\b/,'epthat'],
+     [/\b(thiet bi y te|bo y te|giay phep y te|(phep|dang ky) luu hanh|kiem dinh y te)\b/,'thietbiyte'],
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index a446ce5..48e8b20 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -69,6 +69,7 @@
+    ['Hỏi về M1','Hỏi đáp','CircleHelp','data-ask','hỗ trợ hỏi đáp câu hỏi chatbot trợ lý'],
+    ['Trình chiếu dự án','Thuyết trình','Monitor','data-talk=start','slide trình bày'],
+  ];
++ if(document.documentElement.hasAttribute('data-phim-nhip'))entries.splice(2,0,['Phim Một nhịp ép','01:17','Play','#mot-nhip-ep','phim nhịp ép, phim ép bụng, video ép bụng, video nhịp ép, phim cơ chế, phim 3d, phim không lời, dị vật bật ra cơ hoành phổi m1 đo 1 phút 17 giây 77 giây']);
+  entries.forEach(row=>add(...row));
+  // docs() is the source for file labels, formats and extra keywords.
+  // Parse in an inert template so the library is never mounted a second time.
+@@ -166,7 +167,7 @@
+        }else if(row.target==='practice'||row.target.startsWith('mode:')){
+          openModel(row.target)
+        }else if(row.target===location.hash){
+-         window.M1FaultPanel?.close(false);window.scrollTo(0,0)
++         window.M1FaultPanel?.close(false);window.scrollTo(0,0);if(row.target==='#mot-nhip-ep')document.querySelector('.phimNhip')?.scrollIntoView({block:'start'})
+        }
+      });
+      list.append(el)
+diff --git a/tn03/assets/kham-pha.css b/tn03/assets/kham-pha.css
+index 495fdcc..6c66c5d 100644
+--- a/tn03/assets/kham-pha.css
++++ b/tn03/assets/kham-pha.css
+@@ -68,7 +68,7 @@ body.kpOn #hero{display:none!important}#kpRoot[hidden]{display:none}#kpRoot[aria
+ .kpThree strong{display:flex;align-items:center;gap:8px;margin-top:13px;font-size:21px;letter-spacing:-.02em}.kpThree strong svg{width:18px;height:18px;color:#00685f}.kpThree a>span:last-child{margin-top:3px;font-size:16px;color:#526581}
+ @media(max-width:860px){.kpShelf{margin-top:34px}.kpShelf .kpStory{grid-template-columns:1fr;min-height:0}.kpStory>span{padding:28px 24px 0}.kpStory p{margin:12px 0 18px}.kpStory img{height:300px}.kpThree{grid-template-columns:1fr;gap:20px}.kpThree a{display:grid;grid-template-columns:132px 1fr;column-gap:16px;align-content:center}.kpThree .kpPic{grid-row:1/3}.kpThree img{padding:5px}.kpThree strong{margin:0;align-self:end;font-size:19px}.kpThree a>span:last-child{align-self:start;font-size:15.5px}.kpKhac{margin-inline:auto}}
+ 
+-.kpTinh :is(.kpTop,.kpAngle,.kpMode){display:none!important}.kpTinh .kpLoad{opacity:1;z-index:1;transition:none}.kpTinh .kpLoad i{display:none}.kpTinh .kpLoad img{opacity:1;max-width:96%;max-height:84%}.kpTinh .kpLoad span{position:absolute;left:18px;top:14px;font-size:13.5px;color:#a9bfd6}.kpTinh .kpNua .kpLoad img{clip-path:inset(0 50% 0 0)}.kpTinh .coBieu .kpLoad{display:none}
++.kpTinh :is(.kpTop,.kpAngle,.kpMode){display:none!important}.kpTinh .kpLoad{opacity:1;z-index:1;transition:none}.kpTinh .kpLoad i{display:none}.kpTinh .kpLoad img{opacity:1;max-width:96%;max-height:84%}.kpTinh .kpLoad span{position:absolute;left:18px;top:14px;font-size:13.5px;color:#a9bfd6}.kpTinh .kpLoad a{pointer-events:auto;color:#8ff5cf;text-decoration:underline;text-underline-offset:3px}.kpTinh .kpNua .kpLoad img{clip-path:inset(0 50% 0 0)}.kpTinh .coBieu .kpLoad{display:none}
+ 
+ /* main.css đổi chữ mọi nút sang xanh dương khi rê chuột; trên nền tối thì không đọc được, nên giữ màu riêng ở đây */
+ .kpApp .kpGo:hover,.kpNav .main:hover,.kpTop button:hover,.kpAngle button:hover{color:#fff}button.kpKhac:hover{color:#00574f}
+diff --git a/tn03/assets/kham-pha.js b/tn03/assets/kham-pha.js
+index 7c4dfa9..ca7b6b8 100644
+--- a/tn03/assets/kham-pha.js
++++ b/tn03/assets/kham-pha.js
+@@ -151,7 +151,7 @@
+    if(di&&ve&&(di>0?sel===D[name].phan.length-1:sel<0))nho();else if(di)pick(di<0&&sel<=0?-1:sel+di);else if(k===' '&&!e.target.closest('button,summary'))play(!E.playing);else if(k==='Escape')nho();else return;e.preventDefault();e.stopPropagation();},true);
+   async function open(v,ph='',ho=false){
+    if(busy)return;busy=true;stop();ngungDoc();thu=null;const im=load.querySelector('img'),say=load.querySelector('span');load.classList.remove('off');say.textContent='';im.hidden=false;im.src=pic(v,'lon');name=v;root.dataset.vat=v;$('.kpChuoi').innerHTML=(D[v].chuoi||[]).map(([id,ten])=>`<button type="button" data-i="${D[v].phan.findIndex(p=>p.id===id)}">${esc(ten)}</button>`).join(svg('phai'));$('.kpTitle').innerHTML=D[v].tieude;root.querySelectorAll('.kpTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+-   try{if(!E.tinh){truoc(v);await Promise.all(NEED[v].map(script));}await new Promise(r=>setTimeout(r,30));await E.load(v,n=>{say.textContent='Đang tải '+(n/1e6).toFixed(1).replace('.',',')+' MB';});sel=D[v].phan.findIndex(p=>p.id===ph);nhom=sel>=0&&D[v].kieu==='day'?D[v].phan[sel].day.g:'';E.select(sel,true);if(ho&&sel>=0&&D[v].phan[sel].loi)E.setBad(true);draw();if(E.tinh)say.textContent='Máy này chưa bật 3D nên trang dùng hình chụp.';load.classList.add('off');host.classList.add('kpReady');}
++   try{if(!E.tinh){truoc(v);await Promise.all(NEED[v].map(script));}await new Promise(r=>setTimeout(r,30));await E.load(v,n=>{say.textContent='Đang tải '+(n/1e6).toFixed(1).replace('.',',')+' MB';});sel=D[v].phan.findIndex(p=>p.id===ph);nhom=sel>=0&&D[v].kieu==='day'?D[v].phan[sel].day.g:'';E.select(sel,true);if(ho&&sel>=0&&D[v].phan[sel].loi)E.setBad(true);draw();if(E.tinh)say.innerHTML='Máy này chưa bật 3D nên trang dùng hình chụp.'+(v==='nhip'?' <a href="#phong-video">Xem phim</a>':'');load.classList.add('off');host.classList.add('kpReady');}
+    catch(e){im.hidden=true;load.querySelector('i').hidden=true;say.textContent='Không mở được mô hình 3D. Hãy tải lại trang.';console.error(e);}
+    busy=false;
+   }
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index e70655e..59493a6 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -96,6 +96,7 @@ body.m1Start .intro .firstLinks:has([data-use-m1]){display:flex;align-items:cent
+ .keyTimes button .icon{width:14px;height:16px;flex:none;margin-left:auto;color:#00685f}
+ .keyTimes button:hover{color:#00685f;background:#e6f1f2}
+ .videoRoom .overviewFilms{grid-template-columns:1fr 1fr}
++.phimNhip{margin:0 0 38px;scroll-margin-top:12px}.phimNhip .panel{overflow:hidden;padding:0;border-radius:20px}.phimNhip video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 150px);background:radial-gradient(circle at 52% 42%,#234b62,#10263e 46%,#051325)}.phimNhip video.daXem{background:#051325;object-position:100% 50%}.phimMoc{display:flex;gap:4px;padding:9px 12px;overflow-x:auto}.phimMoc button{flex:1 0 auto;padding:7px 10px;border-radius:9px;font-weight:600;font-size:14.5px;line-height:1.3;text-align:center;white-space:nowrap;color:#2b3f5c}.phimMoc small{display:block;font-weight:500;font-size:12.5px;font-variant-numeric:tabular-nums;color:#5b6d85}.phimMoc button:hover{background:#e6f1f2}.phimMoc [aria-pressed=true]{background:#e1f2ee;color:#00594f}.phimNhip>p{margin:11px 2px 0;font-size:14.5px;color:#46587a}.phimNhip>p a{color:#00685f;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+ .videoRoom .flowHead h2{font-size:23px}
+ .roomLinks{border-bottom:0;padding-bottom:0}
+ .videoRoom .coverArt{aspect-ratio:2.35}
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 72ed77d..47707d7 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -229,6 +229,17 @@ window.M1_EXTRA = [
+     refs:[['Luyện 5 nhịp','#luyen-ep'],['Mục 2.4.1 · IIIa','docs/bao-cao.pdf#page=7']],
+     next:['vung78','m19','banhc']
+   },
++  // Chỉ có khi tệp phim đã nằm trên web, lúc dựng trang sẽ đánh dấu ở thẻ html.
++  ...(typeof document!=='undefined'&&document.documentElement?.hasAttribute?.('data-phim-nhip')?[{
++    id:'phimnhip',q:'Có phim nào cho thấy một nhịp ép không?',
++    keys:['phim một nhịp ép','video một nhịp ép'],
++    answer:'Có. Phim “Một nhịp ép hoạt động ra sao?” dài 1 phút 17 giây, đi theo lực từ bàn tay qua bụng, cơ hoành, phổi tới lúc dị vật bật ra. Sau đó phim cho thấy M1 đo riêng hai bên.',
++    why:'Phim không có lời đọc nên chiếu được ngay lúc đang thuyết trình. Muốn tự xoay và dừng ở từng bước thì mở Một nhịp ép 3D.',
++    fact:'Chuyển động trong cơ thể là minh họa. Số đo trong phim lấy từ Bảng 6.',
++    source:['Phim Một nhịp ép · 01:17','#mot-nhip-ep'],
++    refs:[['Một nhịp ép 3D','?xem=nhip#cau-tao'],['Phòng video','#phong-video']],
++    next:['epthat','luyen5','throat']
++  }]:[]),
+   {
+     id:'laplai',q:'Đo lại nhiều lần có ra cùng một số không?',
+     keys:['lặp lại thí nghiệm','độ lặp lại','đo lại nhiều lần'],
+diff --git a/tn03/docs/kiem-tra-loi.html b/tn03/docs/kiem-tra-loi.html
+index b16e03c..11a3b4a 100644
+--- a/tn03/docs/kiem-tra-loi.html
++++ b/tn03/docs/kiem-tra-loi.html
+@@ -117,12 +117,12 @@ details p{margin-block:11px}
+ esptool --chip esp32s3 --port COM5 --baud 460800 read-flash 0 0x1000000 r57.bin</pre>
+ <p>Tệp sao lưu phải nặng đúng 16 MB. Tệp này giữ cả chương trình lẫn hệ số hiệu chuẩn. Chép thêm một bản ra ổ USB.</p></li>
+  <li><p><strong>Nạp chương trình tự dò.</strong> Tải <a href="../firmware/do-day/do-day.ino" download>do-day.ino</a>, mở bằng Arduino IDE. Chọn bo ESP32S3 Dev Module, USB CDC On Boot để Disabled, Flash Size 16MB, rồi bấm Upload.</p></li>
+- <li><p><strong>Dò dây.</strong> Mở <a href="../?xem=day#cau-tao">Dò dây</a>, bấm Đọc lỗi từ máy. Sợi nào hở, trang mở đúng sợi đó.</p></li>
++ <li><p><strong>Dò dây.</strong> Mở <a href="../?xem=day#cau-tao">Dò dây</a>, bấm Đọc lỗi từ máy. Sợi nào hở, trang mở đúng sợi đó. Lay nhẹ từng đầu cắm: sợi lúc chạm lúc không cũng bị báo.</p></li>
+  <li><p><strong>Nạp lại R57.</strong> Đóng trang web để nhả cổng, rồi gõ:</p>
+ <pre>esptool --chip esp32s3 --port COM5 --baud 460800 write-flash 0 r57.bin</pre>
+ <p>Mở Theo dõi, ép thử một nhịp để chắc số đo đã về như cũ.</p></li>
+ </ol>
+-<p class="muted">Chương trình tự dò đã biên dịch được cho ESP32-S3 (lõi Arduino 3.1.1) nhưng chưa chạy thử trên máy thật. Làm cùng người phụ trách mạch và xong trước ngày thi vài hôm.</p>
++<p class="muted">Chương trình đã chạy thử với mạch giả lập trên máy tính: rút lần lượt bảy sợi máy tự chỉ được, sợi nào cũng báo đúng trong khoảng 2 giây, không đổ nhầm sợi khác. Chương trình cũng đã biên dịch được cho ESP32-S3 (lõi Arduino 3.1.1), <strong>nhưng chưa chạy thử trên máy thật</strong>. Làm cùng người phụ trách mạch và xong trước ngày thi vài hôm.</p>
+ </section>
+ <section id="thieu-du-lieu">
+ <h2>M1 vẫn gửi dữ liệu nhưng thiếu một kênh</h2>
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index 0533883..4205c52 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -101,7 +101,7 @@
+  <ul>
+  <li><b>Đặng Gia Khánh</b> hỗ trợ phần giải phẫu và kỹ thuật website, gồm giao diện USB, mô hình 3D và biểu đồ lực. Anh cũng đề nghị chỉnh sửa mô phỏng và phim. Cần đối chiếu phạm vi làm thực tế với học sinh và trường. Dòng tên trên web không xác nhận tư cách người hướng dẫn hay chuyên gia.</li>
+  <li><b>ChatGPT và Codex</b> hỗ trợ lập trình, chỉnh sửa giao diện, dựng lại các cảnh minh họa, tổng hợp quy định, hỏi đáp, biên tập tóm tắt và poster dự thảo. Kiểm tra lại nội dung với báo cáo gốc và biểu mẫu chính thức.</li>
+- <li><b>Claude</b> hỗ trợ bản nâng cấp ngày 25 và 26/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, dựng lại cảnh trong hai phim, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, soạn thêm câu hỏi luyện tập. Số liệu Bảng 6 giữ nguyên.</li>
++ <li><b>Claude</b> hỗ trợ bản nâng cấp từ ngày 25 đến 27/12/2026: dựng <a href="../giai-phau.html">cơ thể 3D và hình giải phẫu</a>, dựng lại cảnh trong hai phim, dựng phần Khám phá 3D và <a href="../?xem=day#cau-tao">bảng dò dây</a>, viết <a href="../firmware/do-day/do-day.ino">chương trình tự dò dây</a>, phần Quét lỗi 3D và Ép sai thì sao?, phần đọc M1 bản R57 qua USB, <a href="../#hieu-chuan">bàn hiệu chuẩn</a>, <a href="../#luyen-ep">Luyện 5 nhịp</a>, phim không lời Một nhịp ép, soạn thêm câu hỏi luyện tập và câu trả lời ở Hỏi về M1. Các phần dùng USB mới thử với máy giả lập. Số liệu Bảng 6 giữ nguyên.</li>
+  <li><b>Three.js, Blender, ModernGL và FFmpeg</b> phục vụ mô phỏng 3D, dựng hình và ghép phim. Cơ quan lấy từ <a href="tai-lieu-tham-khao.html#co-the-3d">dữ liệu BodyParts3D</a>, giấy phép CC BY 4.0. <a href="../media/voice-credit.txt?v=gp2">VieNeu-TTS v3 Turbo</a> tạo lời đọc bằng giọng Anh Khôi. Cảnh thực hành trên nộm là minh họa dựng lại.</li>
+  <li><b>AI trên thiết bị</b> là vấn đề riêng. Thử chạy thuật toán trên bo chưa cung cấp độ chính xác đã kiểm chứng. Cần nhãn độc lập để đánh giá. Trạm kiểm tra máy là phần phát triển thêm.</li>
+  </ul>
+diff --git a/tn03/firmware/do-day/do-day.ino b/tn03/firmware/do-day/do-day.ino
+index 34a3c84..03cd86c 100644
+--- a/tn03/firmware/do-day/do-day.ino
++++ b/tn03/firmware/do-day/do-day.ino
+@@ -1,6 +1,6 @@
+ /*
+-  DÒ DÂY M1 · bản 2, dò liên tục
+-  Rút sợi nào, máy báo đúng sợi đó. Cắm lại, máy báo đã tốt.
++  DÒ DÂY M1 · bản 3, dò liên tục, bắt cả dây chập chờn
++  Rút sợi nào, máy báo đúng sợi đó. Cắm lại, máy báo đã tốt. Lay nhẹ từng đầu cắm, sợi nào lúc chạm lúc không cũng bị báo.
+   Bo: ESP32-S3 DevKitC-1 N16R8. Chân theo sơ đồ V15 (08/12/2026) và bảng chân R57.
+ 
+   TRƯỚC KHI NẠP: chương trình này ghi đè lên R57. Sao lưu R57 theo trang docs/kiem-tra-loi.html, mục Tự dò từng sợi dây.
+@@ -18,7 +18,7 @@
+   Chương trình chỉ đọc và phát xung đọc cho HX711. Không ghi hiệu chuẩn, không đổi dữ liệu đã lưu trong máy.
+ 
+   Mỗi dòng gửi ra: #M1DIAG,1,<trạng thái>,<mã dây>
+-   CLEAR tốt · OPEN hở · NO_ACK không trả lời · PRESS chưa ai ấn · WAIT chưa kết luận được vì dây khác đang hở
++   CLEAR tốt · OPEN hở hoặc chập chờn · NO_ACK không trả lời · PRESS chưa ai ấn · WAIT chưa kết luận được vì dây khác đang hở
+ */
+ #include <Arduino.h>
+ #include <Wire.h>
+@@ -37,14 +37,19 @@ const int NGUONG_MV = 120;          // trên mức này coi là đã ấn
+ const uint32_t CHO_SO_MS = 130;     // HX711 ra số mới mỗi 100 ms (10 lần/giây) hoặc 12,5 ms (80 lần/giây)
+ const uint32_t LUOT_MS = 60;        // mỗi lượt dò kéo dài ít nhất chừng này
+ const uint8_t SO_LUOT = 3;          // số lượt liên tiếp giống nhau thì mới kết luận
++const uint8_t LUOT_YEN = 10;        // dây vừa chập chờn thì phải tốt liền chừng này lượt mới coi là đã yên
++const uint32_t CANH_MS = 40;        // có số mới rồi thì canh thêm chừng này xem đầu cắm DT có nhả ra không
++const uint32_t NHA_US = 3000;       // DT bị nhấc lên cao lâu hơn mức này mà chưa có xung nhịp: đầu cắm vừa nhả
+ const uint32_t THUC_MS = 700;       // HX711 vừa có lại nguồn hoặc nhịp cần khoảng 0,4 giây mới ra số
+ const uint32_t NHAC_MS = 1000;      // cứ mỗi giây gửi lại đủ trạng thái, để trang mở sau vẫn đọc được
+ 
+ enum KQ : uint8_t { TOT, HO_DT, HO_SCK, IM };              // IM: mạch lực còn nối nhưng chưa ra số
+-struct Luot { bool nguon, sda, scl, mpu; KQ can[2]; };   // kết quả một lượt dò
+-bool giong(const Luot &a, const Luot &b) {
+-  return a.nguon == b.nguon && a.sda == b.sda && a.scl == b.scl && a.mpu == b.mpu && a.can[0] == b.can[0] && a.can[1] == b.can[1];
+-}
++
++/* Mỗi sợi có một sổ theo dõi riêng, ghi 16 lượt gần nhất. Bit 0 là lượt mới nhất, bit bằng 1 là lượt đó thấy hở. */
++enum Day : uint8_t { NGUON, D_SDA, D_SCL, D_DT1, D_SCK1, D_DT2, D_SCK2, SO_DAY };
++const char *TEN[SO_DAY] = {"V33_1", "SDA", "SCL", "DT1", "SCK1", "DT2", "SCK2"};
++enum Thay : uint8_t { CHUA_RO, THAY_TOT, THAY_HO };
++struct So { uint16_t su; uint8_t biet; bool ho; } so_[SO_DAY];
+ 
+ void bao(const char *the, const char *day) { Serial.printf("#M1DIAG,1,%s,%s\n", the, day); }
+ void ket(bool tot, const char *day) { bao(tot ? "CLEAR" : "OPEN", day); }
+@@ -81,6 +86,14 @@ KQ doCan(const Can &c) {
+     bool coSo = false;
+     for (uint32_t t0 = millis(); !coSo && millis() - t0 < CHO_SO_MS;) { coSo = !digitalRead(c.dt); docCham(); delayMicroseconds(20); }
+     if (!coSo) return phanCao(c.dt, INPUT_PULLDOWN, 30) < 100 ? HO_DT : IM;
++    // Chưa gửi xung nhịp nào thì DT phải nằm yên ở mức thấp. Nó lên cao một lúc nghĩa là có đầu cắm đang lỏng:
++    // bật kéo xuống mà chân tụt theo thì DT vừa nhả, chân vẫn cao thì mạch vừa ngủ vì SCK vừa nhả.
++    uint32_t caoTu = 0;
++    for (uint32_t t0 = millis(); millis() - t0 < CANH_MS;) {
++      if (!digitalRead(c.dt)) caoTu = 0; else if (!caoTu) caoTu = micros() | 1; else if (micros() - caoTu > NHA_US) return phanCao(c.dt, INPUT_PULLDOWN, 2) > 900 ? HO_SCK : HO_DT;
++      docCham(); delayMicroseconds(20);
++    }
++    while (digitalRead(c.dt) && micros() - caoTu <= NHA_US) delayMicroseconds(20);
+     for (int i = 0; i < 25; i++) {
+       noInterrupts(); digitalWrite(c.sck, HIGH); delayMicroseconds(1); digitalWrite(c.sck, LOW); interrupts();
+       delayMicroseconds(1);
+@@ -106,36 +119,66 @@ bool goiMPU() {
+    Bo không có điện trở kéo lên thì cả hai dây cùng bị báo hở, khi đó phải đo thông mạch. */
+ bool conKeoLen(uint8_t chan) { return phanCao(chan, INPUT_PULLDOWN, 25) > 900; }
+ 
+-/* Dò một lượt. Trả về false khi một mạch lực vừa thức dậy, chưa đủ căn cứ để kết luận. */
+-bool motLuot(Luot &l) {
++/* Dò một lượt, ghi vào t[] thấy gì ở từng sợi. Trả về true khi MPU-6050 có trả lời. */
++bool motLuot(Thay t[SO_DAY]) {
+   static uint32_t ngu[2];
+-  l.mpu = goiMPU();                                       // MPU-6050 trả lời thì cả SDA và SCL đều tốt
+-  l.sda = l.mpu || conKeoLen(SDA_PIN);
+-  l.scl = l.mpu || conKeoLen(SCL_PIN);
+-  bool ro = true;
++  auto thay = [](bool tot) { return tot ? THAY_TOT : THAY_HO; };
++  bool mpu = goiMPU();                                    // MPU-6050 trả lời thì cả SDA và SCL đều tốt
++  t[D_SDA] = thay(mpu || conKeoLen(SDA_PIN));
++  t[D_SCL] = thay(mpu || conKeoLen(SCL_PIN));
++  bool coLuc = false;
+   for (int i = 0; i < 2; i++) {
+-    l.can[i] = doCan(CAN[i]);
+-    if (l.can[i] != IM) { ngu[i] = 0; continue; }
+-    if (!ngu[i]) ngu[i] = millis();
+-    if (millis() - ngu[i] < THUC_MS) ro = false; else l.can[i] = HO_SCK;
++    Thay &dt = t[D_DT1 + 2 * i], &sck = t[D_SCK1 + 2 * i];
++    KQ k = doCan(CAN[i]);
++    if (k == IM) {                                        // chưa ra số: vừa thức dậy, hoặc ngủ mãi vì chân nhịp thả nổi
++      if (!ngu[i]) ngu[i] = millis();
++      if (millis() - ngu[i] >= THUC_MS) k = HO_SCK;
++    } else ngu[i] = 0;
++    dt = thay(k != HO_DT);
++    sck = k == TOT ? THAY_TOT : k == HO_SCK ? THAY_HO : CHUA_RO;
++    coLuc |= k == TOT;
+   }
+   // Mất nguồn chung: SDA, SCL và cả hai mạch lực cùng mất một lúc. Hiếm khi bốn dây hở cùng lúc.
+-  l.nguon = l.sda || l.scl || l.can[0] == TOT || l.can[1] == TOT;
+-  return ro;
++  t[NGUON] = thay(t[D_SDA] == THAY_TOT || t[D_SCL] == THAY_TOT || coLuc);
++  if (t[NGUON] == THAY_HO) for (int i = D_SDA; i < SO_DAY; i++) t[i] = CHUA_RO;
++  return mpu;
+ }
+ 
+-void gui(const Luot &l) {
+-  ket(l.nguon, "V33_1");
+-  if (l.nguon) {
+-    ket(l.sda, "SDA"); ket(l.scl, "SCL");
+-    bao(l.mpu ? "CLEAR" : l.sda && l.scl ? "NO_ACK" : "WAIT", "MPU6050");
+-    for (int i = 0; i < 2; i++) {
+-      ket(l.can[i] != HO_DT, CAN[i].tenDT);
+-      if (l.can[i] == HO_DT) bao("WAIT", CAN[i].tenSCK); else ket(l.can[i] == TOT, CAN[i].tenSCK);
+-    }
+-  } else {
+-    bao("WAIT", "SDA"); bao("WAIT", "SCL"); bao("WAIT", "MPU6050");
+-    for (int i = 0; i < 2; i++) { bao("WAIT", CAN[i].tenDT); bao("WAIT", CAN[i].tenSCK); }
++/* Kết luận cho một sợi. Hở liền 3 lượt là hở hẳn. Trong 16 lượt mà hai lần đang tốt lại hở là dây chập chờn:
++   báo hở luôn, và chỉ rút lời khi đã tốt liền 10 lượt. choChap = false: nguồn vừa mất, chưa đổ lỗi cho sợi khác. */
++void ghiSo(So &s, Thay k, bool choChap) {
++  if (k == CHUA_RO) return;
++  s.su = s.su << 1 | (k == THAY_HO);
++  if (s.biet < SO_LUOT) s.biet++;
++  uint8_t dut = 0;
++  for (int i = 0; i < 15; i++) if ((s.su >> i & 1) && !(s.su >> (i + 1) & 1)) dut++;
++  const uint16_t LIEN = (1 << SO_LUOT) - 1, YEN = (1 << LUOT_YEN) - 1;
++  if (!s.ho) s.ho = (s.su & LIEN) == LIEN || (dut >= 2 && choChap);
++  else if (!(s.su & (dut >= 2 ? YEN : LIEN))) s.ho = false;
++}
++
++/* Nguồn chung chập chờn làm nhiều sợi cùng chập chờn theo, nên phải xét nguồn trước rồi mới xét từng sợi. */
++bool nguonHo() {
++  int coVet = 0, chapChon = 0;
++  for (int i = D_SDA; i < SO_DAY; i += 2) {                 // ba nhóm: góc, lực trái, lực phải
++    const uint16_t a = so_[i].su, b = so_[i + 1].su, LIEN = (1 << SO_LUOT) - 1;
++    coVet += a || b;
++    chapChon += (a && (a & LIEN) != LIEN) || (b && (b & LIEN) != LIEN);
++  }
++  return so_[NGUON].ho || (so_[NGUON].su && coVet >= 2) || chapChon == 3;
++}
++
++/* Trạng thái gửi đi của từng sợi: 0 chưa kết luận, 1 tốt, 2 hở */
++uint8_t trangThai(int i, bool matNguon) {
++  if (i == NGUON) return matNguon ? 2 : 1;
++  if (matNguon || so_[i].biet < SO_LUOT || (i == D_SCK1 && so_[D_DT1].ho) || (i == D_SCK2 && so_[D_DT2].ho)) return 0;
++  return so_[i].ho ? 2 : 1;
++}
++
++void gui(const uint8_t tt[SO_DAY], bool mpu) {
++  for (int i = 0; i < SO_DAY; i++) {
++    if (tt[i]) ket(tt[i] == 1, TEN[i]); else bao("WAIT", TEN[i]);
++    if (i == D_SCL) bao(tt[D_SDA] != 1 || tt[D_SCL] != 1 ? "WAIT" : mpu ? "CLEAR" : "NO_ACK", "MPU6050");
+   }
+   for (int i = 0; i < 5; i++) bao(daAn[i] ? "CLEAR" : "PRESS", CHAM[i].ten);
+   if (daAn[2] || daAn[3] || daAn[4]) bao("CLEAR", "V33_3");      // một vùng lưng đã báo thì nguồn giắc 3 tốt
+@@ -143,21 +186,32 @@ void gui(const Luot &l) {
+   bao("DONE", "ALL");
+ }
+ 
+-void setup() { Serial.begin(921600); delay(400); Serial.println("# do-day M1, ban 2, do lien tuc"); }
++void setup() { Serial.begin(921600); delay(400); Serial.println("# do-day M1, ban 3, do lien tuc"); }
+ 
+ void loop() {
+-  static Luot truoc, chot;
+-  static uint8_t giongMay = 0;
+-  static bool daChot = false;
++  static uint8_t daGui[SO_DAY], soLuot = 0, imMpu = 0;
++  static bool guiRoi = false;
+   static uint32_t lanGui = 0;
+   uint32_t batDau = millis();
+-  Luot l;
+-  bool ro = motLuot(l);
+-  giongMay = !ro ? 0 : giongMay && giong(l, truoc) ? min(giongMay + 1, 200) : 1;
+-  truoc = l;
+-  bool doi = giongMay >= SO_LUOT && (!daChot || !giong(l, chot));
+-  if (doi) { chot = l; daChot = true; }
+-  if (daChot && (doi || anMoi || millis() - lanGui >= NHAC_MS)) { gui(chot); lanGui = millis(); anMoi = false; }
+-  if (Serial.available() && (Serial.read() | 32) == 'd') { for (bool &b : daAn) b = false; giongMay = 0; daChot = false; }
++  Thay t[SO_DAY];
++  imMpu = motLuot(t) ? 0 : min(imMpu + 1, 200);             // MPU-6050 im liền 3 lượt mới gọi là không trả lời
++  ghiSo(so_[NGUON], t[NGUON], true);
++  // Mất nguồn hẳn thì xoá sổ sáu sợi còn lại, để lúc có điện lại không còn vết cũ
++  if (so_[NGUON].ho && t[NGUON] == THAY_HO) for (int i = D_SDA; i < SO_DAY; i++) so_[i] = So{};
++  for (int i = D_SDA; i < SO_DAY; i++) ghiSo(so_[i], t[i], !so_[NGUON].su);
++  if (soLuot < SO_LUOT) soLuot++;
++
++  bool matNguon = nguonHo(), doi = !guiRoi;
++  uint8_t tt[SO_DAY];
++  for (int i = 0; i < SO_DAY; i++) { tt[i] = trangThai(i, matNguon); doi |= tt[i] != daGui[i]; }
++  if (soLuot >= SO_LUOT && (doi || anMoi || millis() - lanGui >= NHAC_MS)) {
++    gui(tt, imMpu < SO_LUOT); lanGui = millis(); anMoi = false; guiRoi = true;
++    for (int i = 0; i < SO_DAY; i++) daGui[i] = tt[i];
++  }
++  if (Serial.available() && (Serial.read() | 32) == 'd') {
++    for (bool &b : daAn) b = false;
++    for (So &s : so_) s = So{};
++    soLuot = 0; guiRoi = false;
++  }
+   while (millis() - batDau < LUOT_MS) { docCham(); delay(2); }
+ }
