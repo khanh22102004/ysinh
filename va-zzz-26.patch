@@ -1,0 +1,167 @@
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index daed7a7..725e8d0 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -184,7 +184,7 @@
+    ()=>{const q=CHO[cho];canh({a:'ket'+(cho+1),v:'nguoi',k:'phe-quan',im:true,kin:true,chay:true,nhan:'Có thể kẹt ở '+q.noi,may:(g,a)=>({yaw:.42,pitch:.04,dist:a<.9?1120:a>1.4?1010:960,x:0,y:a>1.4?1424:1402,z:0}),xong(){const at=q.c.at();datBi(at,10.5);datKhi(at);E.S.touch();},moi(t){if(khi?.g.visible)khi.ve(t);if(bi)bi.scale.setScalar(10.5+.9*Math.sin(t*3.4));}});
+     return '<h1 tabindex="-1">Dị vật kẹt ở đâu?</h1><p>Người sơ cứu <b>không cần đoán</b> dị vật nằm ở đâu. Hãy nhìn xem người đó <b>còn ho và nói được không</b>.</p><p class="bdChonGi">Muốn hiểu thêm, chọn điều đang thấy:</p>'+nut('cho',CHO,cho)+hop('','M1 giúp gì?',q.giup)+'<p class="bdNho">Muốn biết đúng chỗ phải chụp hoặc nội soi. Hình minh họa, M1 không phát hiện dị vật. Theo <a href="https://www.ncbi.nlm.nih.gov/books/NBK553186/" target="_blank" rel="noopener">StatPearls</a>. Bản thử, chờ bác sĩ duyệt.</p>';},
+    ()=>{TIENG.nap(GIDEM);const xong=ep>=5,o=vo<5?0:1;canh(xong?{a:'bat',v:'nhip',k:'bat',chay:true,kin:true,nhan:'Lúc dị vật bật ra',kieu:'tot',may:g=>({dist:g.dist*1.14})}:o?{a:'ep',v:'nhip',k:'ep',kin:true,nhan:'Ép vào trong và lên trên',t:.3}:{a:'vo',v:'lap',k:'lung',im:true,chi:['nom2'],kin:true,nhan:'Vỗ giữa hai xương bả vai',may:(g,a)=>({yaw:2.72,pitch:.1,dist:a<.9?1500:1240,x:0,y:1330,z:-20}),xong(){dau.hidden=false;theo();}});
+-    return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(daDung?'Dị vật ra rồi thì <b>đưa đi khám ngay</b>. Ép bụng có thể làm tổn thương bên trong.':xong?demChu?'<b>Kiểm tra lại người bị hóc.</b> Nhìn miệng, hỏi người đó có nói được không.':'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(demChu?'':xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<div class="bdLamHang"><button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button><button type="button" class="bdDoc" data-doc>${LOA}<span>Đếm giúp<small>đọc to</small></span></button></div>`)+(demChu?`<div class="bdDemTo"><b>${demSo}</b><p>${demChu}</p><button type="button" class="tBtn" data-doc aria-pressed="true">Dừng</button></div>`:'')+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
++    return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(daDung?'Dị vật ra rồi thì <b>đưa đi khám ngay</b>. Ép bụng có thể làm tổn thương bên trong.':xong?demChu?'<b>Kiểm tra lại người bị hóc.</b> Nhìn miệng, hỏi người đó có nói được không.':'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(demChu?'':xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<div class="bdLamHang"><button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button><button type="button" class="bdDoc" data-doc>${LOA}<span>Đếm giúp${TIENG.co()?'<small>đọc to</small>':''}</span></button></div>`)+(demChu?`<div class="bdDemTo"><b>${demSo}</b><p>${demChu}</p><button type="button" class="tBtn" data-doc aria-pressed="true">Dừng</button></div>`:'')+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
+    ()=>{const q=SAI[sai];canh({a:'sai'+(sai+1),v:'sai',k:q.ma,chay:true,kin:true,hai:q.ten,may:(g,a)=>a<=1.4?{}:g.y>1300?{dist:g.dist*(.6+Math.max(0,a-1.84)*.5),y:g.y-46-Math.max(0,a-1.84)*60}:{dist:g.dist*(.7+Math.max(0,a-1.84)*.4),y:g.y-14-Math.max(0,a-1.84)*60}});
+     return '<h1 tabindex="-1">Ép sao cho đúng?</h1><p>Hình trái là ép đúng. Chọn một lỗi để so ở hình phải.</p>'+nut('sai',SAI.map((x,k)=>({ma:k,ten:x.ten})),sai)+hop('nang','','<b>'+q.so+'</b> '+q.cau)+hop('','','<b>Mạnh bao nhiêu là đủ?</b> Chưa có con số niutơn nào được công nhận cho người thật. Ép dứt khoát, đúng chỗ, vào trong và lên trên. Dị vật ra là dừng. Ép xong phải đi khám.');},
+    ()=>{canh({a:'do',v:'nhip',k:'do',thu:{f1:0,f2:0,total:0},nhan:'Số minh họa'});
+@@ -219,7 +219,8 @@
+  /* --- đọc to và đếm giúp: hai tay rảnh để cứu người. Lặp 5 vỗ lưng, 5 ép bụng tới khi bấm Dừng */
+  let demSo='',demChu='',luotDem=0,coEp=false,daDung=false,sang=null,loaBip=null;const TIENG=window.M1Doc;
+  // [câu đọc vòng đầu, câu hiện trên màn hình, câu đọc các vòng sau: ngắn lại để không mất thời gian]. Tệp ghi sẵn: goi.mp3, vo.mp3, vo2.mp3...
+- const LOI={goi:['Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.','Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.'],vo:['Cho người đó cúi ra trước. Dùng gót bàn tay, vỗ thật mạnh vào giữa hai xương bả vai.','Cúi ra trước, vỗ giữa hai xương bả vai.','Vỗ lưng.'],ep:['Dị vật ra thì dừng. Chưa ra thì ép bụng. Đứng phía sau, đặt nắm tay giữa rốn và mũi ức. Ép dứt khoát, vào trong và lên trên. Dưới 1 tuổi, hoặc mang thai lớn, thì ép ngực.','Chưa ra: ép bụng. Dưới 1 tuổi, mang thai lớn: ép ngực.','Dị vật ra thì dừng. Chưa ra thì ép bụng.'],lai:['Nhìn xem dị vật ra chưa. Ra rồi thì dừng, đưa đi khám. Chưa ra thì làm lại. Người đó ngã, không phản ứng thì ép tim ngay.','Ra rồi thì dừng. Chưa ra thì làm lại. Ngã, không phản ứng: ép tim ngay.','Dị vật ra thì dừng. Người đó ngã, không phản ứng thì ép tim ngay.']};
++ const LOI={goi:['Không ho, không nói được thì gọi 115 ngay, hoặc nhờ người bên cạnh gọi.','Không ho, không nói được: gọi 115 ngay, hoặc nhờ người bên cạnh.'],vo:['Cho người đó cúi ra trước. Dùng gót bàn tay, vỗ thật mạnh vào giữa hai xương bả vai.','Cúi ra trước, vỗ giữa hai xương bả vai.','Vỗ lưng.'],ep:['Dị vật ra thì dừng. Chưa ra thì ép bụng. Đứng phía sau, đặt nắm tay giữa rốn và mũi ức. Ép dứt khoát, vào trong và lên trên. Dưới 1 tuổi, hoặc mang thai lớn, thì ép ngực.','Chưa ra: ép bụng. Dưới 1 tuổi, mang thai lớn: ép ngực.','Dị vật ra thì dừng. Chưa ra thì ép bụng.'],lai:['Nhìn xem dị vật ra chưa. Ra rồi thì dừng, đưa đi khám. Chưa ra thì làm lại. Người đó ngã, không phản ứng thì ép tim ngay.','Ra rồi thì dừng. Chưa ra thì làm lại. Ngã, không phản ứng: ép tim ngay.','Dị vật ra thì dừng. Người đó ngã, không phản ứng thì ép tim ngay.']};
++ TIENG.khiBiet(()=>{if(TIENG.co())return;const b=than.querySelector('.bdGap [data-gap]');if(b)b.lastChild.textContent='Đếm giúp từng bước';than.querySelector('.bdDoc small')?.remove();});
+  const bip=()=>{try{loaBip??=new AudioContext();const o=loaBip.createOscillator(),g=loaBip.createGain(),t=loaBip.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(loaBip.destination);o.start(t);o.stop(t+.18);}catch{}};
+  const hienDem=(n,c)=>{demSo=n;demChu=c;const o=than.querySelector('.bdDemTo');if(o){o.firstChild.textContent=n;o.children[1].textContent=c;}};
+  const nghi=(ms,m)=>new Promise(r=>setTimeout(()=>r(m===luotDem),ms));
+diff --git a/tn03/assets/doc-to.js b/tn03/assets/doc-to.js
+index 4a62fae..ac8d66a 100644
+--- a/tn03/assets/doc-to.js
++++ b/tn03/assets/doc-to.js
+@@ -23,5 +23,7 @@ window.M1Doc=(()=>{
+  const im=()=>{loa.pause();try{if(TTS.speaking||TTS.pending)TTS.cancel()}catch{}};
+  // Tải trước để đọc đúng nhịp. Mở bằng tệp trong bản mang đi thi thì không cần.
+  const nap=L=>{if(!ghi||location.protocol==='file:')return;for(const k of L)if(!(k in nho)){nho[k]='';fetch('media/dem/'+k+'.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b)nho[k]=URL.createObjectURL(b)}).catch(()=>{})}};
+- return {doc,im,nap,ghi:()=>ghi,co:()=>ghi||!!TTS&&giong()!==null};
++ // Chrome kể tên giọng sau khi trang đã hiện, lúc đó mới biết máy có tiếng Việt hay không
++ const khiBiet=f=>{try{TTS.addEventListener('voiceschanged',()=>f())}catch{}};
++ return {doc,im,nap,khiBiet,ghi:()=>ghi,co:()=>ghi||!!TTS&&giong()!==null};
+ })();
+diff --git a/tn03/assets/first-aid.js b/tn03/assets/first-aid.js
+index d7535f0..d958e87 100644
+--- a/tn03/assets/first-aid.js
++++ b/tn03/assets/first-aid.js
+@@ -8,7 +8,8 @@
+  const art={
+   ho:draw('<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>'),
+   goi:draw('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+-  tim:draw('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/>')
++  tim:draw('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/>'),
++  loa:draw('<path d="M4.5 9.6v4.8h3.3L12 18V6L7.8 9.6zM15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>')
+  };
+  const steps=[
+   ['calm',art.ho,'Còn ho được','Bảo người đó <b>ho tiếp</b>. Đứng cạnh theo dõi, chưa vỗ lưng, chưa ép bụng.'],
+@@ -23,7 +24,7 @@
+  ];
+  function open(back){
+   modal('Gặp người hóc thật',`<div class="fa">
+-   <p class="faLead">Người lớn đang hóc dị vật. Nhìn xem <b>còn ho được không</b> rồi làm theo thứ tự 1 đến 4.</p>
++   <div class="faDau"><p class="faLead">Người lớn đang hóc dị vật. Nhìn xem <b>còn ho được không</b> rồi làm theo thứ tự 1 đến 4.</p><a class="faDem" href="bat-dau.html#hoc-3">${art.loa}Đếm giúp, đọc to</a></div>
+    <ol class="faSteps">${steps.map(([kind,pic,head,text],i)=>`<li class="${kind}"><div><i>${i+1}</i>${pic}</div><strong>${head}</strong><p>${text}</p></li>`).join('')}</ol>
+    <div class="faNotes">
+     <p class="stop"><b>Đừng móc tay mù</b>Thò ngón tay khi không thấy dị vật có thể đẩy nó vào sâu hơn.</p>
+diff --git a/tn03/assets/luyen-ep.js b/tn03/assets/luyen-ep.js
+index 805f1a7..8610ccc 100644
+--- a/tn03/assets/luyen-ep.js
++++ b/tn03/assets/luyen-ep.js
+@@ -93,6 +93,7 @@ window.M1Luyen=(()=>{
+  // ---------- đọc to sau mỗi nhịp: lúc ép hai tay bận, mắt nhìn nộm ----------
+  const TIENG=window.M1Doc,coDoc=()=>!!TIENG?.co(),bat=()=>K.doc!==false;let luotDoc=0;
+  const im=()=>{luotDoc++;TIENG?.im()};
++ TIENG?.khiBiet(()=>{if(!coDoc())goc?.querySelector('.leDoc')?.remove()});
+  async function noi(M){if(!coDoc()||!bat())return;im();const m=luotDoc;for(const k of M){const q=TIENG.doc(k,L.DOC[k]);if(!q)return;await q;if(m!==luotDoc||!goc?.isConnected)return}}
+  // ---------- nhịp mới ----------
+  let am=null;function bip(cao=880,tre=0){try{am??=new AudioContext();if(am.state==='suspended')am.resume();const o=am.createOscillator(),g=am.createGain(),t=am.currentTime+tre;o.frequency.value=cao;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(am.destination);o.start(t);o.stop(t+.18)}catch{}}
+diff --git a/tn03/assets/overview.css b/tn03/assets/overview.css
+index 44954ba..9165fdc 100644
+--- a/tn03/assets/overview.css
++++ b/tn03/assets/overview.css
+@@ -311,3 +311,4 @@ body:not(.inspecting):not(.beam) #stage:not(.large):not(.epActive):not(.solo) .t
+ .scene::before{content:"";position:absolute;left:calc(50% - 33px);top:52%;height:61%;aspect-ratio:2.5;transform:translate(-50%,-50%);background:url(../media/kham-pha/m1-cho.webp) center/contain no-repeat;opacity:0;pointer-events:none}
+ .m1Start #stage:not(.daVe):not(.flatMode) .scene::before{opacity:1}.m1Start #stage:not(.daVe) #webgl{opacity:0}
+ @media(max-width:1000px){.scene::before{left:calc(50% - 22px);height:auto;width:calc(91.5% - 40px);aspect-ratio:2.17;background-image:url(../media/kham-pha/m1-cho-dung.webp)}}
++.faDau{margin-top:7px;display:flex;align-items:center;justify-content:space-between;gap:10px 18px}.faModal .faDem{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:42px;padding:6px 15px;border-radius:12px;background:#b3261e;color:#fff;font-weight:700;font-size:15px;text-decoration:none}.faModal .faDem:hover{background:#97201a}.faDem .icon{width:21px;height:21px}@media(max-width:700px){.faDau{display:block}.faModal .faDem{display:flex;justify-content:center;min-height:46px;margin-top:9px}}
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 7822e5a..002ec19 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -209,9 +209,45 @@ window.M1_EXTRA = [
+     refs:[['Bắt đầu từ đây','bat-dau.html'],['Mở khi không có mạng','docs/van-hanh.html#khong-mang']],
+     next:['khongmang','dienthoai','khong3d']
+   },
++  {
++    id:'phutnguy',q:'Bị hóc bao lâu thì nguy hiểm?',
++    keys:['bao lâu thì nguy hiểm','hóc mấy phút thì nguy hiểm','ngạt thở bao lâu','có kịp chờ xe cấp cứu không'],
++    answer:'Thiếu oxy khoảng 4 phút là não có thể bắt đầu tổn thương. Vì vậy không ho, không nói được thì gọi 115 rồi vỗ lưng, ép bụng ngay, không đứng chờ xe.',
++    why:'Người đứng cạnh là người giúp được sớm nhất, nên cần tập trước trên nộm.',
++    source:['Có người bị hóc','bat-dau.html#hoc'],
++    refs:[['Có người bị hóc','bat-dau.html#hoc'],['MedlinePlus, hóc dị vật','https://medlineplus.gov/ency/article/000049.htm']],
++    next:['hocthat','demgiup','motminh']
++  },
++  {
++    id:'uongnuoc',q:'Uống nước hay nuốt cơm cho trôi dị vật được không?',
++    keys:['uống nước cho trôi','nuốt cơm cho trôi','ăn chuối cho trôi','cho uống nước khi hóc'],
++    answer:'Không. Nước hay cơm không đẩy được dị vật ở đường thở ra, còn có thể làm bịt thêm. Còn ho được thì để người đó ho tiếp. Không ho, không nói được thì gọi 115, vỗ lưng rồi ép bụng.',
++    why:'Nước và cơm đi xuống thực quản, còn dị vật đang kẹt ở đường thở nằm phía trước.',
++    source:['Có người bị hóc','bat-dau.html#hoc'],
++    refs:[['Hội Chữ thập đỏ Anh, trẻ bị hóc','https://redcross.org.uk/What-we-do/First-aid/Baby-and-Child-First-Aid/Choking-child'],['Xem ba chỗ kẹt trên 3D','bat-dau.html#hoc-2']],
++    next:['xuongca','mochong','hocthat']
++  },
++  {
++    id:'dangho',q:'Đang ho có nên vỗ lưng không?',
++    keys:['vỗ lưng khi đang ho','đang ho có vỗ lưng không','ho được có cần giúp không'],
++    answer:'Còn ho mạnh, còn nói được thì chưa vỗ lưng, chưa ép bụng. Bảo người đó ho tiếp và đứng cạnh theo dõi. Ho yếu dần hoặc không ra tiếng thì gọi 115 và giúp ngay.',
++    why:'Lúc còn ho mạnh thì cơn ho có thể tự đẩy dị vật ra.',
++    source:['Có người bị hóc','bat-dau.html#hoc-1'],
++    refs:[['Có người bị hóc','bat-dau.html#hoc-1'],['MedlinePlus, hóc dị vật','https://medlineplus.gov/ency/article/000049.htm'],['Resuscitation Council UK, 2025','https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines']],
++    next:['khongep','hocthat','y5']
++  },
++  {
++    id:'giongdoc',q:'Giọng đọc trên web là của ai?',
++    keys:['giọng đọc của ai','giọng đọc trong phim','giọng máy hay giọng người'],
++    answer:'Đều là giọng máy. Phim dùng giọng Anh Khôi của VieNeu-TTS. Nút Đếm giúp và Luyện 5 nhịp dùng Supertonic 3, hoặc giọng tiếng Việt có sẵn trong máy của người xem.',
++    why:'Cả hai là mô hình mở. Dự án ghi rõ ở phần khai báo công cụ.',
++    source:['Giọng đọc và âm nhạc','media/voice-credit.txt'],
++    refs:[['Giọng đọc và âm nhạc','media/voice-credit.txt'],['Khai báo hỗ trợ','docs/the-le.html#khai-bao']],
++    next:['demgiup','declaration','support']
++  },
+   {
+     id:'demgiup',q:'Trang có đọc to và đếm giúp được không?',
+-    keys:['đếm giúp','đọc to','trang có nói được không','hai tay bận thì sao'],
++    keys:['đếm giúp','đọc to','trang có nói được không','hai tay bận thì sao','cấp cứu mà hai tay bận','không nghe thấy tiếng','máy tính không có tiếng'],
+     answer:'Có. Vào Có người bị hóc, tới màn Phải làm gì, bấm “Đếm giúp”. Trang nhắc gọi 115, đọc to và đếm 5 cái vỗ lưng, 5 cái ép bụng, lặp lại tới khi bấm Dừng.',
+     why:'Lúc vỗ và ép thì hai tay bận, không bấm được điện thoại. Khi tập với M1 ở Luyện 5 nhịp, trang cũng đọc to chỗ cần chỉnh sau mỗi nhịp.',
+     fact:'Lời sơ cứu theo Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ năm 2025, đang chờ bác sĩ duyệt. Máy không có giọng tiếng Việt thì trang kêu bíp và hiện chữ to.',
+diff --git a/tn03/data/ask-press.js b/tn03/data/ask-press.js
+index bbe3daf..c713aff 100644
+--- a/tn03/data/ask-press.js
++++ b/tn03/data/ask-press.js
+@@ -877,7 +877,7 @@ window.M1_EXTRA.push(...[
+  },
+  // Câu người xem hay gõ tự nhiên
+  {"id": "haiben", "q": "Cả 17 nhịp, bên nào chịu nhiều lực hơn?", "keys": ["trung bình mỗi bên", "lực trung bình bên trái", "lực trung bình bên phải", "độ lệch trung bình"], "answer": "Gối trái. 14 trong 17 nhịp dồn về gối trái. Trung bình gối trái 49,69 N, gối phải 30,43 N, lệch trái 3,19 mm.", "why": "Chưa biết do tay ép hay do hai gối chưa hiệu chuẩn. Phải đặt cùng một quả cân lên từng bên mới tách được hai nguyên nhân.", "refs": [["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"], ["Bảng 6 · IIIa", "docs/bao-cao.pdf#page=11"], ["Biểu đồ 17 nhịp", "#du-lieu"]], "next": ["m8", "saiso", "pair"], "source": ["Bảng 7 · IIIa", "docs/bao-cao.pdf#page=12"]},
+- {"id": "datay", "q": "Đặt tay ở đâu khi ép bụng?", "keys": ["vị trí đặt tay", "đặt tay chỗ nào", "ép vào chỗ nào", "ép ở đâu trên bụng"], "answer": "Đặt nắm tay trên rốn, dưới mũi ức, ngay đường giữa bụng. Tay kia nắm lấy nắm tay đó, kéo vào trong và lên trên. Không đè lên xương.", "why": "M1 không biết mình nằm ở đâu trên bụng, nên người hướng dẫn phải tìm rốn và mũi ức trước khi cài đai.", "refs": [["Xem 3D · Đặt tay đúng chỗ", "?xem=nhip&phan=tay#cau-tao"], ["StatPearls, Abdominal Thrust Maneuver", "https://www.ncbi.nlm.nih.gov/books/NBK531467/"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["datcao", "coche", "hocthat"], "source": ["Xem 3D · Đặt tay đúng chỗ", "?xem=nhip&phan=tay#cau-tao"]},
++ {"id": "datay", "q": "Đặt tay ở đâu khi ép bụng?", "keys": ["vị trí đặt tay", "đặt tay chỗ nào", "ép vào chỗ nào", "ép ở đâu trên bụng", "ép bụng ở đâu"], "answer": "Đặt nắm tay trên rốn, dưới mũi ức, ngay đường giữa bụng. Tay kia nắm lấy nắm tay đó, kéo vào trong và lên trên. Không đè lên xương.", "why": "M1 không biết mình nằm ở đâu trên bụng, nên người hướng dẫn phải tìm rốn và mũi ức trước khi cài đai.", "refs": [["Xem 3D · Đặt tay đúng chỗ", "?xem=nhip&phan=tay#cau-tao"], ["StatPearls, Abdominal Thrust Maneuver", "https://www.ncbi.nlm.nih.gov/books/NBK531467/"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["datcao", "coche", "hocthat"], "source": ["Xem 3D · Đặt tay đúng chỗ", "?xem=nhip&phan=tay#cau-tao"]},
+  {"id": "datcao", "q": "Đặt tay quá cao hoặc lên xương sườn thì sao?", "keys": ["đặt tay quá cao", "đè lên xương sườn", "đè lên mũi ức", "đặt tay sai chỗ"], "answer": "Tay đè lên mũi ức và bờ sườn nên dễ gãy xương, tổn thương gan. Cơ hoành ít được đẩy lên vì tay không vào chỗ bụng mềm.", "why": "Số trên M1 vẫn đẹp dù đặt sai chỗ, vì máy không biết mình nằm ở đâu. Tìm rốn và mũi ức trước, rồi đặt nắm tay vào giữa hai mốc đó.", "refs": [["Xem 3D · Đặt quá cao", "?xem=sai&phan=cho#cau-tao"], ["Cẩm nang MSD, bản tiếng Việt", "https://www.msdmanuals.com/vi/professional/y-học-chăm-sóc-trọng-tâm/ngừng-thở/thiết-lập-và-kiểm-soát-đường-thở"], ["Tổng quan 37 ca biến chứng, 2022", "https://doi.org/10.5847/wjem.j.1920-8642.2022.038"]], "next": ["datay", "y5", "y2"], "source": ["Xem 3D · Đặt quá cao", "?xem=sai&phan=cho#cau-tao"]},
+  {"id": "mochong", "q": "Có nên móc họng để lấy dị vật không?", "keys": ["móc họng", "thò tay vào miệng", "dùng tay lấy dị vật"], "answer": "Không móc khi chưa nhìn thấy dị vật, vì ngón tay có thể đẩy nó vào sâu hơn. Chỉ lấy khi thấy rõ trong miệng.", "why": "Không ho, không nói được thì gọi 115, vỗ lưng tối đa 5 cái rồi ép bụng tối đa 5 lần, lặp lại.", "refs": [["Mở thẻ bốn bước", "?115=1#tong-quan"], ["Resuscitation Council UK, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"], ["American Heart Association, 2025", "https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf"]], "next": ["hocthat", "datay", "y6"], "source": ["Mở thẻ bốn bước", "?115=1#tong-quan"]},
+  {"id": "nguondien", "q": "M1 lấy điện từ đâu, có bị giật không?", "keys": ["nguồn điện", "điện áp", "có pin không", "chạy bằng pin"], "answer": "M1 lấy điện qua cổng USB-C, điện áp thấp từ 3,3 đến 5 V một chiều. Hồ sơ không ghi dùng pin.", "why": "Có khói, mùi khét hoặc nóng bất thường thì không chạm vào máy, chỉ ngắt nguồn khi an toàn.", "refs": [["Mục 3.1.2 · BC-TN03", "docs/bc-tn03.pdf#page=6"], ["Dấu hiệu nguy hiểm", "docs/kiem-tra-loi.html#an-toan"]], "next": ["u1", "hardware", "e1"], "source": ["Mục 3.1.2 · BC-TN03", "docs/bc-tn03.pdf#page=6"]},
+@@ -957,7 +957,7 @@ window.M1_EXTRA.push(...[
+  {"id": "raplai", "q": "Ráp máy M1 theo thứ tự nào?", "keys": ["cách ráp m1", "lắp lại máy", "thứ tự ráp"], "answer": "Bảy phần: đế mica và hai đai, hai dầm đo lực, ngàm và bu lông chặn, tấm ép, mạch đọc lực, cáp dẹt, rồi hộp điều khiển. Mở phần Máy ráp thế nào, bấm Ráp phần tiếp theo để xem từng phần bay vào chỗ.", "why": "Thứ tự này đi từ phần áp vào bụng nộm ra tới phần có màn hình.", "refs": [["Xem ráp từng phần trên 3D", "bat-dau.html#may-1"], ["Ảnh lắp ráp", "docs/lap-rap.pdf#page=1"]], "next": ["hardware", "dayho", "tusua"], "source": ["Xem ráp từng phần trên 3D", "bat-dau.html#may-1"]},
+  {"id": "tusua", "q": "Người không biết kỹ thuật có tự sửa máy được không?", "keys": ["tự sửa máy", "máy hỏng thì ai sửa", "không biết gì có sửa được không"], "answer": "Cắm lại dây thì được. Mở Máy M1 có lỗi, trả lời ba câu, hình 3D chỉ chỗ cần cắm lại. Có khói, mùi khét, hoặc cắm lại mà vẫn lỗi thì báo kỹ thuật.", "why": "Trang quét lỗi theo quy tắc có sẵn, chỉ chỗ cần kiểm tra, không biết linh kiện nào cháy.", "refs": [["Máy M1 có lỗi", "bat-dau.html#may"], ["Dò từng sợi dây", "?xem=day#cau-tao"]], "next": ["dayho", "mualk", "manden"], "source": ["Máy M1 có lỗi", "bat-dau.html#may"]},
+  {"id": "trinhngan", "q": "Bản trình bày ngắn ở đâu?", "keys": ["trình bày ngắn", "bản thuyết trình ngắn", "thuyết trình 6 bước"], "answer": "Mở Trình bày ngắn: 6 bước, chữ to, không tên, không logo, chạy được khi mất mạng. Bấm T để giám khảo tự thử đúng phần đang nói, Esc để quay lại. Lời nói gợi ý nằm trong trang Vận hành.", "why": "Đi hết khoảng hai phút rưỡi.", "refs": [["Trình bày ngắn", "trinh-bay.html"], ["Lời nói gợi ý", "docs/van-hanh.html#ban-ngan"]], "next": ["kichban", "batdau", "anonymity"], "source": ["Trình bày ngắn", "trinh-bay.html"]},
+- {"id": "bsduyet", "q": "Bác sĩ đã duyệt phần sơ cứu chưa?", "keys": ["bác sĩ duyệt chưa", "ai duyệt nội dung y khoa", "ai kiểm tra phần sơ cứu"], "answer": "Chưa. Các bước theo hướng dẫn năm 2025 của Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ. Trang đang ghi rõ là bản thử, chờ bác sĩ duyệt.", "why": "Đã có phiếu liệt kê từng câu để gửi giảng viên y khoa đọc và ghi ý kiến.", "refs": [["Phiếu duyệt y khoa", "docs/phieu-duyet.html"], ["Hội đồng Hồi sức Anh, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["hocthat", "chohoc", "limits"], "source": ["Phiếu duyệt y khoa", "docs/phieu-duyet.html"]},
++ {"id": "bsduyet", "q": "Bác sĩ đã duyệt phần sơ cứu chưa?", "keys": ["bác sĩ duyệt chưa", "ai duyệt nội dung y khoa", "ai kiểm tra phần sơ cứu", "web hướng dẫn sai", "ai chịu trách nhiệm phần sơ cứu"], "answer": "Chưa. Các bước theo hướng dẫn năm 2025 của Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ. Trang đang ghi rõ là bản thử, chờ bác sĩ duyệt.", "why": "Đã có phiếu liệt kê từng câu để gửi giảng viên y khoa đọc và ghi ý kiến.", "refs": [["Phiếu duyệt y khoa", "docs/phieu-duyet.html"], ["Hội đồng Hồi sức Anh, 2025", "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines"]], "next": ["hocthat", "chohoc", "limits"], "source": ["Phiếu duyệt y khoa", "docs/phieu-duyet.html"]},
+  {"id": "camon", "q": "Cảm ơn", "keys": ["cảm ơn bạn", "cám ơn", "thank you"], "answer": "Cảm ơn bạn đã xem dự án. Bạn có thể hỏi tiếp về lực, giải phẫu hay dây nối của M1.", "why": "", "refs": [["Trang chính", "#tong-quan"]], "next": ["start", "coche", "dayho"], "source": ["Trang chính", "#tong-quan"]}
+ ]
+ );
+diff --git a/tn03/media/voice-credit.txt b/tn03/media/voice-credit.txt
+index 3c7a3f3..c364971 100644
+--- a/tn03/media/voice-credit.txt
++++ b/tn03/media/voice-credit.txt
+@@ -11,6 +11,9 @@ https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano
+ Giấy phép Apache 2.0
+ https://www.apache.org/licenses/LICENSE-2.0
+ 
++Nút Đếm giúp ở trang Bắt đầu từ đây và phần Luyện 5 nhịp dùng giọng nữ do Supertonic 3 đọc. Mô hình mở của Supertone, giấy phép OpenRAIL-M.
++https://huggingface.co/Supertone/supertonic-3
++
+ Nhạc nền không lời và hiệu ứng âm thanh được tổng hợp riêng cho dự án TN03. Cảnh quay nguyên mẫu sử dụng lời thuyết minh và nhạc nền thay cho âm thanh hiện trường.
+ 
+ Cơ chế thở, nuốt và ho, và mặt cắt họng trong phim Gắn máy, trừ bì và đo lực · Hình giải phẫu dựng từ BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Dự án đã cắt, tô màu, vẽ thêm niêm mạc, khẩu cái mềm, mỡ, tủy sống và làm chuyển động, có hỗ trợ AI. Lời đọc dùng giọng Anh Khôi của VieNeu-TTS. Đối chiếu tài liệu y khoa tại docs/giai-phau-m1.html.
