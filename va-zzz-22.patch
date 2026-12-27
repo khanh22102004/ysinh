@@ -1,0 +1,410 @@
+diff --git a/tn03/404.html b/tn03/404.html
+index 6f3a75b..cb7902a 100644
+--- a/tn03/404.html
++++ b/tn03/404.html
+@@ -22,7 +22,7 @@
+ <main class="tWrap k4">
+ <div><h1>Đường dẫn này <em>bị hở</em></h1>
+ <p>Trang bạn tìm không có ở đây. Có thể liên kết đã cũ hoặc gõ thiếu chữ.</p>
+-<nav aria-label="Đi tiếp"><a class="tBtn main" href="/">Về trang chính</a><a class="tBtn" href="/?xem=nhip#cau-tao">Một nhịp ép 3D</a><a class="tBtn" href="/#tai-lieu">Tài liệu</a></nav></div>
++<nav aria-label="Đi tiếp"><a class="tBtn main" href="/">Về trang chính</a><a class="tBtn" href="/bat-dau.html">Bắt đầu từ đây</a><a class="tBtn" href="/?xem=nhip#cau-tao">Một nhịp ép 3D</a></nav></div>
+ <figure><img src="/media/kham-pha/day-ho.webp?v=gp2" alt="Bảng nối dây M1 với một sợi bị hở"><b>Hở ở đây</b></figure>
+ </main>
+ </body>
+diff --git a/tn03/assets/bat-dau.css b/tn03/assets/bat-dau.css
+index 7403639..5bd0bc1 100644
+--- a/tn03/assets/bat-dau.css
++++ b/tn03/assets/bat-dau.css
+@@ -106,3 +106,8 @@
+ @media(max-width:900px),(max-height:480px){.bdHaiTen{inset:auto 0 9px}.bdHaiTen b{padding:4px 11px;border-radius:9px;font-size:14.5px}}@media(min-width:1700px) and (min-height:900px){.bdHaiTen b{font-size:22px;padding:10px 20px}}
+ /* trình bày, màn ba: lực ép là bao nhiêu thì chưa ai biết, màn sau M1 mới cho số */
+ .bdHinh .kin .kpTag.hien{visibility:visible;color:#ffb27a;border-color:#e0762f;font-size:clamp(24px,2.3vw,50px);padding:.18em .55em}
++/* đếm giúp: nút cạnh nút vỗ, lúc chạy thì thay bằng số lớn và câu đang đọc */
++.bdLamHang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.bdDoc{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:6px 18px;border:2px solid var(--blue);border-radius:18px;background:#fff;color:var(--blue);font-weight:700;font-size:17.5px;line-height:1.2;text-align:left;touch-action:manipulation}.bdDoc svg{width:27px;height:27px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bdDoc small{display:block;font-weight:600;font-size:14px;color:var(--mute)}.bdTrong .bdDoc{margin-top:10px;border-radius:16px}
++.bdDemTo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:92px;margin-top:10px;padding:12px 16px;border-radius:18px;background:#c2410c;color:#fff}.bdDemTo b{color:#fff;min-width:.62em;font-size:62px;line-height:1;font-variant-numeric:tabular-nums;text-align:center}.bdDemTo b:empty{display:none}.bdDemTo b:empty+p{grid-column:1/3}.bdDemTo p{margin:0;font-weight:600;font-size:18.5px;line-height:1.4;color:#fff}.bdDemTo b:not(:empty)+p{font-size:26px}.bdDemTo .tBtn{border:0}
++@media(max-width:480px){.bdDoc{padding:6px 13px;font-size:16.5px;gap:8px}.bdDoc small{font-size:13.5px}.bdDemTo{padding:10px 14px;gap:11px}.bdDemTo p{font-size:17px}}
++@media(max-width:480px) and (max-height:600px){.bdTrong .bdDemTo{min-height:68px;padding:7px 13px}.bdDemTo b{font-size:48px}.bdDemTo p{font-size:15.5px;line-height:1.3}.bdDemTo b:not(:empty)+p{font-size:23px}}
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index b49f70a..af20da8 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -136,6 +136,7 @@
+  let loi='',i=0,chon=-1,cum=0,cho=0,sai=0,vo=0,ep=0,lan=[],kho='',den='',so1='',do1=null;
+  const xa=(k)=>(g,a)=>({dist:g.dist*k*(a<.9?1.14:1)});
+  const theo=()=>{if(dau.hidden)return;if(E?.S.project){const [x,y]=E.S.project(new T.Vector3(0,1388,-120));dau.style.left=x+'px';dau.style.top=y+'px';}requestAnimationFrame(theo);};
++ const LOA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.6v4.8h3.3L12 18V6L7.8 9.6zM15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  const cham=n=>'<span>'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'co':'')+'"></i>').join('')+'</span><b>'+n+'/5</b>';
+  const mucLech=e=>Math.abs(e)<=GIUA?'ở gần giữa':(e<0?'lệch trái ':'lệch phải ')+N1(Math.abs(e))+' mm';
+  const NG='<a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener">Hội đồng Hồi sức Anh 2025</a> và <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf" target="_blank" rel="noopener">Hội Tim mạch Hoa Kỳ 2025</a>';
+@@ -179,7 +180,7 @@
+    ()=>{const q=CHO[cho];canh({a:'ket'+(cho+1),v:'nguoi',k:'phe-quan',im:true,kin:true,chay:true,nhan:'Có thể kẹt ở '+q.noi,may:(g,a)=>({yaw:.42,pitch:.04,dist:a<.9?1120:a>1.4?1010:960,x:0,y:a>1.4?1424:1402,z:0}),xong(){const at=q.c.at();datBi(at,10.5);datKhi(at);E.S.touch();},moi(t){if(khi?.g.visible)khi.ve(t);if(bi)bi.scale.setScalar(10.5+.9*Math.sin(t*3.4));}});
+     return '<h1 tabindex="-1">Dị vật kẹt ở đâu?</h1><p>Người sơ cứu <b>không cần đoán</b> dị vật nằm ở đâu. Hãy nhìn xem người đó <b>còn ho và nói được không</b>.</p><p class="bdChonGi">Muốn hiểu thêm, chọn điều đang thấy:</p>'+nut('cho',CHO,cho)+hop('','M1 giúp gì?',q.giup)+'<p class="bdNho">Muốn biết đúng chỗ phải chụp hoặc nội soi. Hình minh họa, M1 không phát hiện dị vật. Theo <a href="https://www.ncbi.nlm.nih.gov/books/NBK553186/" target="_blank" rel="noopener">StatPearls</a>. Bản thử, chờ bác sĩ duyệt.</p>';},
+    ()=>{const xong=ep>=5,o=vo<5?0:1;canh(xong?{a:'bat',v:'nhip',k:'bat',chay:true,kin:true,nhan:'Lúc dị vật bật ra',kieu:'tot',may:g=>({dist:g.dist*1.14})}:o?{a:'ep',v:'nhip',k:'ep',kin:true,nhan:'Ép vào trong và lên trên',t:.3}:{a:'vo',v:'lap',k:'lung',im:true,chi:['nom2'],kin:true,nhan:'Vỗ giữa hai xương bả vai',may:(g,a)=>({yaw:2.72,pitch:.1,dist:a<.9?1500:1240,x:0,y:1330,z:-20}),xong(){dau.hidden=false;theo();}});
+-    return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(xong?'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button>`)+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
++    return '<h1 tabindex="-1">Phải làm gì?</h1><p>'+(daDung?'Dị vật ra rồi thì <b>đưa đi khám ngay</b>. Ép bụng có thể làm tổn thương bên trong.':xong?demChu?'<b>Kiểm tra lại người bị hóc.</b> Nhìn miệng, hỏi người đó có nói được không.':'':o?'Đứng sau, đặt nắm tay <b>giữa rốn và mũi ức</b>. Ép vào trong và lên trên.':'Cho người đó cúi ra trước. Vỗ mạnh <b>giữa hai xương bả vai</b>.')+`</p><div class="bdDem"><div class="${vo<5?'nay':'xong'}" data-o="vo">Vỗ lưng${cham(vo)}</div><div class="${vo<5?'':ep<5?'nay':'xong'}" data-o="ep">Ép bụng${cham(ep)}</div></div>`+(demChu?'':xong?hop('','','<b>Đủ 5 lần. Kiểm tra lại người bị hóc.</b> Dị vật ra thì dừng, đưa đi khám. Chưa ra thì lặp lại 5 vỗ, 5 ép, tới khi dị vật ra hoặc người đó bất tỉnh.')+'<button type="button" class="tBtn" data-lai style="margin-top:14px">Làm lại một vòng</button>':`<div class="bdLamHang"><button type="button" class="bdTo" data-lam>${o?'Ép bụng':'Vỗ lưng'}</button><button type="button" class="bdDoc" data-doc>${LOA}<span>Đếm giúp<small>đọc to</small></span></button></div>`)+(demChu?`<div class="bdDemTo"><b>${demSo}</b><p>${demChu}</p><button type="button" class="tBtn" data-doc aria-pressed="true">Dừng</button></div>`:'')+'<details><summary>Khi nào không ép bụng?</summary><p><b>Trẻ dưới 1 tuổi:</b> xen kẽ 5 vỗ lưng và 5 ấn ngực.</p><p><b>Có thai tháng cuối, hoặc bụng quá lớn:</b> ép ngực thay cho ép bụng.</p><p>M1 chỉ dùng cho phần ép bụng trên nộm người lớn.</p></details>'+nguon();},
+    ()=>{const q=SAI[sai];canh({a:'sai'+(sai+1),v:'sai',k:q.ma,chay:true,kin:true,hai:q.ten,may:(g,a)=>({dist:g.dist*(a>1.4?.74:1)})});
+     return '<h1 tabindex="-1">Ép sao cho đúng?</h1><p>Hình trái là ép đúng. Chọn một lỗi để so ở hình phải.</p>'+nut('sai',SAI.map((x,k)=>({ma:k,ten:x.ten})),sai)+hop('nang','','<b>'+q.so+'</b> '+q.cau)+hop('','','<b>Mạnh bao nhiêu là đủ?</b> Chưa có con số niutơn nào được công nhận cho người thật. Ép dứt khoát, đúng chỗ, vào trong và lên trên. Dị vật ra là dừng. Ép xong phải đi khám.');},
+    ()=>{canh({a:'do',v:'nhip',k:'do',thu:{f1:0,f2:0,total:0},nhan:'Số minh họa'});
+@@ -199,17 +200,37 @@
+    ()=>{const h=HONG[den==='khong'?'toi':so1]||HONG.on;canh({a:den==='khong'?'toi':so1||'on',...h.c});
+     return '<h1 tabindex="-1">'+(h.tot?'Máy ổn':'Xem chỗ này')+'</h1>'+hop(h.tot?'':'nang','','<b>'+h.ten+'.</b>')+(h.c.ho?'<div class="bdSoi" role="group" aria-label="So chỗ lỗi với lúc cắm đúng"><button type="button" data-ho="1" aria-pressed="true">Đang lỗi</button><button type="button" data-ho="0" aria-pressed="false">Cắm đúng</button></div>':'')+h.lam+(h.mua?'<details><summary>Mua linh kiện nào?</summary><p>Chỉ mua khi đã cắm lại mà vẫn lỗi. '+h.mua+'</p><p><a href="./docs/chi-phi.html#don-hang">Xem 23 đơn hàng</a></p></details>':'')+'<p class="bdHang">'+(h.tot?'<a class="tBtn" href="./#luyen-ep">Luyện 5 nhịp</a>':'<a class="tBtn" href="./?xem=day'+(h.c.v==='day'?'&phan='+h.c.k+'&ho=1':'')+'#cau-tao">Dò từng sợi trên 3D</a><a class="tBtn" href="./?kiemtra=r57#theo-doi">Quét lỗi qua USB</a>')+'</p>'+(h.tot?'':'<p class="bdNho">Quét lỗi tự động theo quy tắc có sẵn, chỉ chỗ cần xem. Máy không tự biết linh kiện nào cháy.</p>');}]}
+  };
+- function mo(n,giu){const L=MAN[loi].man;i=Math.min(L.length-1,Math.max(0,n));tapThoi();if(loi!=='hoc'||i!==5)do1=null;
++ function mo(n,giu){if(!giu||n!==2||loi!=='hoc'){dungDem();daDung=false;}const L=MAN[loi].man;i=Math.min(L.length-1,Math.max(0,n));tapThoi();if(loi!=='hoc'||i!==5)do1=null;
+   buoc.hidden=!loi;goc.dataset.man=loi?loi+(i+1):'';document.body.classList.toggle('bdTrong',!!loi);buoc.innerHTML=MAN[loi].ten.map((t,k)=>`<button type="button" data-man="${k}" class="${k<i?'qua':''}"${k===i?' aria-current="step"':''} aria-label="Màn ${k+1}: ${t}">${t}</button>`).join('');
+   const y=than.scrollTop;than.innerHTML=gon(L[i]());lui.parentNode.hidden=!loi;lui.textContent=i?'Quay lại':'Chọn lối khác';toi.textContent=i===L.length-1?'Về đầu':'Tiếp theo';
+   if(giu)than.scrollTop=y;else{than.scrollTop=0;if(innerWidth<=900)scrollTo({top:0});than.querySelector('h1')?.focus({preventScroll:true});}
+   if(loi==='hoc'&&i===4)noi();luuMay();try{history.replaceState(null,'','#'+(loi?loi+'-'+(i+1):''));}catch{}}
+  /* --- đếm vỗ và ép */
+  function lam(){
++  if(daDung){daDung=false;mo(2,true);}
+   if(vo<5){vo++;dau.classList.remove('vo');void dau.offsetWidth;dau.classList.add('vo');if(vo===5){dem();sau(620,()=>mo(2,true));return;}}
+   else if(ep<5){ep++;if(E&&E.vat){thoi();E.clock=.52;E.play(true);sau(800,()=>{E.clock=2.4;});sau(1500,()=>{E.play(false);if(ep>=5)mo(2,true);});}else if(ep>=5)return mo(2,true);}
+   dem();
+  }
++ /* --- đọc to và đếm giúp: hai tay rảnh để cứu người. Lặp 5 vỗ lưng, 5 ép bụng tới khi bấm Dừng */
++ let demSo='',demChu='',luotDem=0,coEp=false,daDung=false,sang=null,loaBip=null,cauDoc=null;const TTS=window.speechSynthesis,GIONG=()=>{try{const L=TTS.getVoices(),v=L.filter(x=>/^vi/i.test(x.lang));return v.find(x=>/natural|neural|google|linh/i.test(x.name))||v[0]||(L.length?null:undefined);}catch{return null;}};try{TTS.getVoices();}catch{}
++ // [câu đọc vòng đầu, câu hiện trên màn hình, câu đọc các vòng sau: ngắn lại để không mất thời gian]
++ const LOI={goi:['Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.','Gọi 115 ngay, hoặc nhờ người bên cạnh gọi.'],vo:['Cho người đó cúi ra trước. Vỗ mạnh giữa hai xương bả vai.','Cúi ra trước, vỗ giữa hai xương bả vai.','Vỗ lưng.'],ep:['Dị vật ra thì dừng. Chưa ra thì ép bụng. Đứng phía sau, đặt nắm tay giữa rốn và mũi ức. Ép mạnh vào trong và lên trên. Trẻ dưới 1 tuổi và người mang thai lớn thì ép ngực, không ép bụng.','Chưa ra: ép bụng. Dưới 1 tuổi, mang thai lớn: ép ngực.','Dị vật ra thì dừng. Chưa ra thì ép bụng.'],lai:['Nhìn xem dị vật ra chưa. Ra rồi thì dừng, đưa đi khám. Chưa ra thì làm lại. Người đó ngã, không phản ứng thì ép tim ngay.','Ra rồi thì dừng. Chưa ra thì làm lại. Ngã, không phản ứng: ép tim ngay.','Dị vật ra thì dừng. Người đó ngã, không phản ứng thì ép tim ngay.']};
++ const bip=()=>{try{loaBip??=new AudioContext();const o=loaBip.createOscillator(),g=loaBip.createGain(),t=loaBip.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(loaBip.destination);o.start(t);o.stop(t+.18);}catch{}};
++ // undefined: máy chưa kể tên giọng nào (Android hay vậy) thì cứ đọc thử. null: có giọng nhưng không có tiếng Việt, đổi sang tiếng bíp
++ function docTo(chu){const v=GIONG();if(v===null||!TTS)return false;const u=new SpeechSynthesisUtterance(chu.replace(/115/g,'một một năm'));u.lang='vi-VN';if(v)u.voice=v;u.rate=1.08;cauDoc=u;TTS.speak(u);return u;}
++ const hienDem=(n,c)=>{demSo=n;demChu=c;const o=than.querySelector('.bdDemTo');if(o){o.firstChild.textContent=n;o.children[1].textContent=c;}};
++ const nghi=(ms,m)=>new Promise(r=>setTimeout(()=>r(m===luotDem),ms));
++ const imDi=()=>{try{if(TTS.speaking||TTS.pending)TTS.cancel();}catch{}};
++ const noiCau=([c,hien,ngan],m,sau)=>{if(sau&&ngan)c=ngan;hienDem('',hien);const u=docTo(c);return Promise.race([new Promise(r=>{if(u)u.onend=u.onerror=()=>setTimeout(()=>r(m===luotDem),180);}),nghi(u?1800+c.length*88:1600+hien.length*55,m)]);};
++ function dungDem(){if(!demChu)return;luotDem++;demSo=demChu='';imDi();sang?.release?.().catch(()=>{});sang=null;}
++ async function demGiup(){
++  const m=++luotDem,dem5=async(ten,ms)=>{for(let k=1;k<=5;k++){hienDem(k,ten);docTo(['Một','Hai','Ba','Bốn','Năm'][k-1])||bip();lam();coEp||=ep>0;if(!await nghi(ms,m))return false;}return true;};
++  vo=ep=0;coEp=daDung=false;demSo='';demChu=LOI.goi[1];mo(2,true);imDi();navigator.wakeLock?.request('screen').then(w=>{if(m===luotDem)sang=w;else w.release();}).catch(()=>{});
++  if(!await noiCau(LOI.goi,m))return;
++  for(let v=0;;v++){if(!await noiCau(LOI.vo,m,v)||!await dem5('Vỗ lưng',1300)||!await noiCau(LOI.ep,m,v)||!await dem5('Ép bụng',1900)||!await noiCau(LOI.lai,m,v))return;vo=ep=0;mo(2,true);}
++ }
++ for(const t of ['visibilitychange','pagehide'])(t==='pagehide'?window:document).addEventListener(t,()=>{if((document.hidden||t==='pagehide')&&demChu){dungDem();if(loi==='hoc'&&i===2)mo(2,true);}});
+  const dem=()=>{for(const [k,n] of [['vo',vo],['ep',ep]]){const o=than.querySelector('[data-o='+k+']');if(o)o.innerHTML=(k==='vo'?'Vỗ lưng':'Ép bụng')+cham(n);}const b=than.querySelector('[data-lam]');if(b)b.disabled=vo>=5&&ep>=5;};
+  /* --- màn 4: nhấn giữ lên tấm ép. Chỗ nhấn là chỗ đặt tay, giữ lâu thì lực tăng */
+  let dong=0,tu=0,lech=0,dinh=0,F=0;
+@@ -239,7 +260,7 @@
+   else if('den' in d){den=d.den;mo(den==='co'?3:4);}
+   else if('so' in d){so1=d.so;den='co';mo(4);}
+   else if('cai' in d){moiCai?.prompt();moiCai?.userChoice.then(()=>{moiCai=null;luuMay();});}
+-  else if('man' in d)mo(+d.man);else if('lam' in d)lam();else if('lai' in d){vo=ep=0;mo(2,true);}else if('tap' in d){lan=[];mo(4);}
++  else if('man' in d)mo(+d.man);else if('lam' in d)lam();else if('doc' in d){if(demChu){dungDem();daDung=coEp;vo=ep=0;mo(2,true);than.querySelector('[data-doc]')?.focus({preventScroll:true});}else{demGiup();than.querySelector('[data-doc]')?.focus({preventScroll:true});}}else if('lai' in d){vo=ep=0;mo(2,true);}else if('tap' in d){lan=[];mo(4);}
+   else if('lui' in d){if(i)mo(loi==='may'&&i===4&&den==='khong'?2:i-1);else{loi='';mo(0);}}
+   else if('toi' in d){if(i===MAN[loi].man.length-1){loi='';chon=-1;cum=cho=sai=vo=ep=0;lan=[];kho=den=so1='';mo(0);}else{if(loi==='hoc'&&i===4&&lan.length&&lan.length<5){noi('Còn '+(5-lan.length)+' lần nữa là đủ 5.','lech');than.querySelector('.bdTam')?.focus();return;}mo(i+1);}}});
+  const h=/^#(hoc|may)(?:-(\d))?(?:-(\d))?/.exec(location.hash);if(h)loi=h[1];if(h&&h[3]&&loi==='hoc'&&h[2]==='2')cho=Math.min(2,Math.max(0,h[3]-1));mo(h&&h[2]?+h[2]-1:0);
+diff --git a/tn03/assets/finder.js b/tn03/assets/finder.js
+index 831ecff..31f0383 100644
+--- a/tn03/assets/finder.js
++++ b/tn03/assets/finder.js
+@@ -29,7 +29,7 @@
+  }
+  const entries=[
+    ['Giới thiệu dự án M1','Dự án','House','#tong-quan','trang chủ TN03 đo lực ép bụng sơ cứu hóc dị vật tổng quan'],
+-   ['Bắt đầu từ đây','Hai lối đi','ListChecks','bat-dau.html','người mới có người bị hóc dị vật kẹt ở đâu máy có lỗi cấp cứu làm gì từng bước'],
++   ['Bắt đầu từ đây','Hai lối đi','ListChecks','bat-dau.html','người mới có người bị hóc dị vật kẹt ở đâu máy có lỗi cấp cứu làm gì từng bước đếm giúp đọc to'],
+    ['Trình bày ngắn, 6 bước','Trình chiếu','Monitor','trinh-bay.html','thuyết trình ngắn giám khảo không mạng ẩn danh slide'],
+    ['Phiếu duyệt y khoa và phiếu thử ba người','Để in','ClipboardList','docs/phieu-duyet.html','bác sĩ duyệt trường cao đẳng y tế phiếu in ý kiến thử người chưa biết dự án'],
+    ['Lời nói cho bản trình bày ngắn','2 phút rưỡi','NotebookPen','docs/van-hanh.html#ban-ngan','kịch bản lời nói thuyết trình ngắn sáu bước nói gì'],
+diff --git a/tn03/data/ask-extra.js b/tn03/data/ask-extra.js
+index 539851a..3ff018b 100644
+--- a/tn03/data/ask-extra.js
++++ b/tn03/data/ask-extra.js
+@@ -209,6 +209,16 @@ window.M1_EXTRA = [
+     refs:[['Bắt đầu từ đây','bat-dau.html'],['Mở khi không có mạng','docs/van-hanh.html#khong-mang']],
+     next:['khongmang','dienthoai','khong3d']
+   },
++  {
++    id:'demgiup',q:'Trang có đọc to và đếm giúp được không?',
++    keys:['đếm giúp','đọc to','trang có nói được không','hai tay bận thì sao'],
++    answer:'Có. Vào Có người bị hóc, tới màn Phải làm gì, bấm “Đếm giúp”. Trang nhắc gọi 115, đọc to và đếm 5 cái vỗ lưng, 5 cái ép bụng, lặp lại tới khi bấm Dừng.',
++    why:'Lúc vỗ và ép thì hai tay bận, không bấm được điện thoại. Máy không có giọng tiếng Việt thì trang kêu bíp theo nhịp và hiện chữ to.',
++    fact:'Lời đọc theo Hội đồng Hồi sức Anh và Hội Tim mạch Hoa Kỳ năm 2025, đang chờ bác sĩ duyệt.',
++    source:['Phải làm gì?','bat-dau.html#hoc-3'],
++    refs:[['Phải làm gì?','bat-dau.html#hoc-3'],['Phiếu duyệt y khoa','docs/phieu-duyet.html']],
++    next:['capcuu','hocthat','luumay']
++  },
+   {
+     id:'vungtap',q:'Khi nào trang báo ép nhẹ, đúng hay mạnh?',
+     keys:['vùng tập','ép mẫu','mục tiêu lực của bài tập','trang có báo đúng sai không'],
+diff --git a/tn03/docs/cap-nhat.html b/tn03/docs/cap-nhat.html
+index 2b249ac..009b826 100644
+--- a/tn03/docs/cap-nhat.html
++++ b/tn03/docs/cap-nhat.html
+@@ -7,6 +7,7 @@
+ <meta name="description" content="Từ thử nghiệm một cảm biến đến 17 nhịp ép trên nộm. Xem ảnh nguyên mẫu, cách phát hiện lỗi và số đo gốc của hai gối chịu lực.">
+ <link rel="icon" href="../assets/logo.svg">
+ <link rel="canonical" href="https://ysinh.vercel.app/docs/cap-nhat.html">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <style>
+ @font-face{font-family:Be;src:url(../assets/fonts/400.woff2)format('woff2');font-weight:400;font-display:swap}
+ @font-face{font-family:Be;src:url(../assets/fonts/600.woff2)format('woff2');font-weight:600;font-display:swap}
+diff --git a/tn03/docs/chi-phi.html b/tn03/docs/chi-phi.html
+index 0471d9c..66687ee 100644
+--- a/tn03/docs/chi-phi.html
++++ b/tn03/docs/chi-phi.html
+@@ -1,6 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Chi phí dự án M1 · TN03</title><link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="ho-so.css"></head>
+ <body class="guide records"><header><nav aria-label="Hồ sơ M1">
+ <a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a>
+diff --git a/tn03/docs/de-do-mach.html b/tn03/docs/de-do-mach.html
+index da293f0..959565e 100644
+--- a/tn03/docs/de-do-mach.html
++++ b/tn03/docs/de-do-mach.html
+@@ -5,6 +5,7 @@
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Đế đỡ hai bo mạch M1 · TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css">
+ <style>
+ :root{--navy:#102b44;--ocean:#00695e;--sea:#007d70;--line:#d1e0ea;--ice:#e7f6f3;--muted:#4c6478}
+diff --git a/tn03/docs/doi-chieu-tho-nuot.html b/tn03/docs/doi-chieu-tho-nuot.html
+index 6bf53f0..f3502d4 100644
+--- a/tn03/docs/doi-chieu-tho-nuot.html
++++ b/tn03/docs/doi-chieu-tho-nuot.html
+@@ -4,6 +4,7 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>TN03 · Đối chiếu khi thở và nuốt</title>
+ <link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/trang.css?v=gp2">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <style>
+ .dDau{padding:26px 0 16px}.dDau h1{font-size:clamp(26px,3vw,40px)}.dDau em{font-style:normal;color:var(--blue)}
+ .dVung{display:flex;gap:8px;flex-wrap:wrap}.dVung button{min-height:42px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:14.5px}
+diff --git a/tn03/docs/du-lieu-kiem-tra.html b/tn03/docs/du-lieu-kiem-tra.html
+index e1b7c5c..c11305e 100644
+--- a/tn03/docs/du-lieu-kiem-tra.html
++++ b/tn03/docs/du-lieu-kiem-tra.html
+@@ -6,6 +6,7 @@
+ <title>M1 gặp lỗi, tôi nên làm gì? | TN03</title>
+ <meta name="description" content="Cách kiểm tra cáp USB bên ngoài, chuyển phiếu cho kỹ thuật viên và đọc kết quả kiểm thử của M1 trên nộm.">
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=m1nam">
+ <style>
+ .danger{background:#fff4ef;border:1px solid #f4c7ae;border-left:4px solid #b3360c;border-radius:12px;padding:16px 20px;color:#643120;margin:20px 0}
+diff --git a/tn03/docs/giai-phau-m1.html b/tn03/docs/giai-phau-m1.html
+index d6888ab..8b33971 100644
+--- a/tn03/docs/giai-phau-m1.html
++++ b/tn03/docs/giai-phau-m1.html
+@@ -179,6 +179,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,video:focus-visibl
+ @media print{.viewer,.jumpLink::before{display:none}.jumpLink{font-size:.92rem;font-weight:700;padding:0;color:inherit}}
+ 
+ </style>
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="../assets/pharynx.css?v=nap45">
+ <link rel="stylesheet" href="../assets/anatomy.css?v=nap45">
+ </head>
+diff --git a/tn03/docs/gpt-usb.html b/tn03/docs/gpt-usb.html
+index 8de6b67..bfb7bf1 100644
+--- a/tn03/docs/gpt-usb.html
++++ b/tn03/docs/gpt-usb.html
+@@ -4,6 +4,7 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Kết nối M1 và hỏi GPT | TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=oc6">
+ </head>
+ <body>
+diff --git a/tn03/docs/hanh-trinh.html b/tn03/docs/hanh-trinh.html
+index 3109f9e..f85d80f 100644
+--- a/tn03/docs/hanh-trinh.html
++++ b/tn03/docs/hanh-trinh.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Hành trình phát triển TN03 · TN03</title>
+-<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
++<link rel="icon" href="../assets/logo.svg"><link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+ <link rel="canonical" href="https://ysinh.vercel.app/docs/hanh-trinh.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html" aria-current="true">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu">Tài liệu</a></nav></div></header>
+diff --git a/tn03/docs/huong-dan.html b/tn03/docs/huong-dan.html
+index 8234134..a70a407 100644
+--- a/tn03/docs/huong-dan.html
++++ b/tn03/docs/huong-dan.html
+@@ -4,6 +4,7 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Hướng dẫn M1 · Từ ý tưởng đến 17 nhịp ép trên nộm | TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=m1nam">
+ </head>
+ <body class="guide">
+@@ -25,7 +26,7 @@
+  <a class="photo" href="../docs/bao-cao.pdf#page=4"><img src="../assets/photos/setup.webp" alt="Đai giữ cụm đo trên bụng nộm, dây cáp nối đến hộp hiển thị."><span>Ảnh thật · Xem Hình 2 ↗</span></a>
+ </section>
+ <p>Để xem đủ bảy bước, mở <a href="../?v=lung46#quy-trinh">phim thực hành dài 1 phút</a>. Nút <b>Tìm kiếm</b> trên thanh đầu trang nhận cả từ không dấu. Có thể nhấn <b>Ctrl + K</b> hoặc <b>⌘ + K</b> rồi gõ “gan”, “giắc 1” hoặc cả một câu hỏi.</p>
+-<div class="namCho"><a href="../?xem=nhip#cau-tao"><b>Một nhịp ép</b><span>Chín bước, từ lúc hóc đến lúc dị vật bật ra.</span></a><a href="../?xem=sai#cau-tao"><b>Ép sai</b><span>Sáu lỗi, mỗi lỗi đặt cạnh một nhịp đúng.</span></a><a href="../?xem=m1#cau-tao"><b>Máy M1</b><span>14 bộ phận, xem từng phần chuyển động.</span></a><a href="../?xem=day#cau-tao"><b>Dò dây</b><span>32 sợi. Sợi nào hở, hình chỉ đúng sợi đó.</span></a><a href="../#theo-doi"><b>Theo dõi</b><span>Cắm USB là thấy lực hai bên trên hình.</span></a></div>
++<div class="namCho"><a class="dau" href="../bat-dau.html"><b>Bắt đầu từ đây</b><span>Có người bị hóc thì làm gì, máy M1 lỗi thì xem ở đâu.</span></a><a href="../?xem=nhip#cau-tao"><b>Một nhịp ép</b><span>Chín bước, từ lúc hóc đến lúc dị vật bật ra.</span></a><a href="../?xem=sai#cau-tao"><b>Ép sai</b><span>Sáu lỗi, mỗi lỗi đặt cạnh một nhịp đúng.</span></a><a href="../?xem=m1#cau-tao"><b>Máy M1</b><span>14 bộ phận, xem từng phần chuyển động.</span></a><a href="../?xem=day#cau-tao"><b>Dò dây</b><span>32 sợi. Sợi nào hở, hình chỉ đúng sợi đó.</span></a><a href="../#theo-doi"><b>Theo dõi</b><span>Cắm USB là thấy lực hai bên trên hình.</span></a></div>
+ <div class="guideGrid">
+ <section id="phan-3">
+  <h2>M1 được thử và sửa như thế nào?</h2>
+@@ -112,6 +113,7 @@
+  <p><a href="#phan-3">Các mốc chính</a> · <a href="hanh-trinh.html">Quá trình thử và sửa</a> · <a href="../#nhat-ky">Nhật ký</a> · <a href="../#tien-do">Tiến độ dự thi</a></p>
+ </details>
+ <details><summary>Làm một bộ M1 hết bao nhiêu tiền?</summary>
++ <p><b>Mua lẻ linh kiện cho một máy khoảng 850.000 đồng.</b> Đây là ước tính, <a href="../docs/chi-phi.html">chưa chốt</a>.</p>
+  <p><b>Dự toán tháng 11 là 780.000 đồng</b>, chưa gồm thân nộm. <a href="../docs/bc-tn03.pdf#page=8">Bảng 4</a> chia <a href="../data/du-toan.csv">chín khoản dự toán</a> thành 330.000 đồng cho cơ khí và cảm biến, 450.000 đồng cho điều khiển và hiển thị.</p>
+  <p><a href="chi-phi.html#don-hang">23 đơn hàng</a> có tổng cộng <b>1.569.362 đồng</b>, gồm cả dụng cụ dùng lại và vật tư mua theo gói. Cần đếm số linh kiện đã lắp và <a href="chi-phi.html#can-bo-sung">bổ sung chi phí còn thiếu</a> như cắt mica và in 3D mới tính được giá một bộ.</p>
+  <p><a href="don-hang.pdf">15 ảnh lịch sử mua hàng</a> chỉ dùng để đối chiếu, không thay thế hóa đơn thuế. <a href="../data/chi-phi.xlsx" download>Tải bảng kê Excel ↓</a></p>
+@@ -123,7 +125,7 @@
+ </details>
+ <details><summary>Trình chiếu hoặc kết nối M1 qua USB</summary>
+  <div id="phan-4">
+- <p><b>Khi chưa có máy</b> · Mở <a href="../#thuyet-trinh">14 trang trình chiếu</a>. Nút sáng ở thanh dưới là công cụ hợp với trang đó. Bấm để mở 3D, xem xong bấm nút <b>Slide</b> để về đúng trang. Tại trạm đo, chọn <b>Phát 17 nhịp</b>. Khoảng cách thời gian khi phát được đặt riêng để trình diễn.</p>
++ <p><b>Khi chưa có máy</b> · Cần nói nhanh trong 3 phút thì mở <a href="../trinh-bay.html">bài trình bày ngắn, 6 bước</a>. Muốn đủ ý thì mở <a href="../#thuyet-trinh">14 trang trình chiếu</a>. Nút sáng ở thanh dưới là công cụ hợp với trang đó. Bấm để mở 3D, xem xong bấm nút <b>Slide</b> để về đúng trang. Tại trạm đo, chọn <b>Phát 17 nhịp</b>. Khoảng cách thời gian khi phát được đặt riêng để trình diễn.</p>
+  <ol>
+   <li>Trên máy tính, đóng Serial Monitor rồi cắm cáp dữ liệu vào cổng USB-C UART/COM. Dùng Chrome hoặc Edge mở <a href="../#theo-doi">Theo dõi</a>.</li>
+   <li>Chọn <b>Kết nối USB</b> rồi chọn cổng <b>USB Single Serial</b>. Trang dùng sẵn 921600 baud, tự gọi M1 bản R57 và bật số đo. Máy chạy chương trình khác thì mở <b>Cách kết nối</b> để chọn tốc độ và định dạng.</li>
+diff --git a/tn03/docs/kiem-tra-loi.html b/tn03/docs/kiem-tra-loi.html
+index 11a3b4a..9eaaa19 100644
+--- a/tn03/docs/kiem-tra-loi.html
++++ b/tn03/docs/kiem-tra-loi.html
+@@ -6,6 +6,7 @@
+ <title>Kiểm tra lỗi M1 · Dấu hiệu, đầu nối và bằng chứng | TN03</title>
+ <meta name="description" content="Đối chiếu dữ liệu USB của M1 với đầu nối thật, quy trình TN03 và tài liệu linh kiện. Cách xử lý an toàn khi thấy dấu hiệu quá nhiệt.">
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=m1nam">
+ <style>
+ .danger{padding:16px 20px;background:#fff4ef;border:1px solid #f4c7ae;border-left:4px solid #b3360c;border-radius:12px;color:#643120;margin:24px 0;font-size:15px}
+@@ -66,6 +67,7 @@ details p{margin-block:11px}
+ </section>
+ <div class="jump">
+  <a class="play" href="../?kiemtra=1#theo-doi">Mở kiểm tra M1 <span>USB</span></a>
++ <a href="../bat-dau.html#may-2"><b>Chưa rành máy? Trả lời ba câu hỏi</b></a>
+  <a href="#r57">Dùng với R57</a>
+  <a href="#tu-do">Tự dò từng sợi dây</a>
+  <a href="#nguon-dien">Dấu hiệu sụt áp</a>
+diff --git a/tn03/docs/minh-chung.html b/tn03/docs/minh-chung.html
+index 5348211..df02513 100644
+--- a/tn03/docs/minh-chung.html
++++ b/tn03/docs/minh-chung.html
+@@ -4,6 +4,7 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Kiểm tra số liệu M1 | TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=oc6">
+ </head>
+ <body>
+diff --git a/tn03/docs/phieu-duyet.html b/tn03/docs/phieu-duyet.html
+index 88a4292..aa1b59e 100644
+--- a/tn03/docs/phieu-duyet.html
++++ b/tn03/docs/phieu-duyet.html
+@@ -1,6 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+ <title>Ba phiếu cần in · TN03</title><link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="ho-so.css">
+ <style>
+ .to{margin:26px 0;padding:clamp(20px,3vw,40px);border:1px solid var(--rule);border-radius:20px;background:#fff}
+@@ -11,7 +12,7 @@
+ .ky{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;margin-top:18px}.ky span{display:block;padding:20px 0 5px;border-bottom:1px dotted #6d8496;font-size:15px}.ky .rong{grid-column:1/3}
+ .inPhieu{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.inPhieu button{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--teal);color:#fff;font:600 16px Be,Arial,sans-serif;cursor:pointer}
+ @media(max-width:700px){.to .sua{display:none}.to table{font-size:14.5px}}
+-@media print{@page{size:A4;margin:13mm 12mm}body{background:#fff;font-size:11pt;line-height:1.4;color:#000}header,.khongIn{display:none!important}.guide main,main{width:auto;max-width:none;margin:0;padding:0}.to{margin:0;padding:0;border:0;border-radius:0;break-after:page}.to:last-of-type{break-after:auto}body.in1 #thu,body.in1 #may,body.in2 #duyet,body.in2 #may,body.in3 #duyet,body.in3 #thu{display:none}.to h2{font-size:16pt}.to>p{margin:.25em 0 .6em}.to table{font-size:10pt;line-height:1.3}.to .o span{line-height:1.55}.to td,.to th{padding:4px 6px;border:1px solid #8fa3b2}.to th{background:#eef3f6!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.to .sua{display:table-cell}.to small{font-size:9pt;color:#333}.ky{margin-top:4px;gap:2px 30px}.ky span{padding:15px 0 3px;font-size:10.5pt}a{color:inherit;text-decoration:none}}
++@media print{@page{size:A4;margin:13mm 12mm}body{background:#fff;font-size:11pt;line-height:1.4;color:#000}header,.khongIn{display:none!important}.guide main,main{width:auto;max-width:none;margin:0;padding:0}.to{margin:0;padding:0;border:0;border-radius:0;break-after:page}.to:last-of-type{break-after:auto}body.in1 #thu,body.in1 #may,body.in2 #duyet,body.in2 #may,body.in3 #duyet,body.in3 #thu{display:none}.to h2{font-size:16pt}.to>p{margin:.25em 0 .6em}.to table{font-size:10pt;line-height:1.3}.to .o span{line-height:1.55}.to td,.to th{padding:3px 6px;border:1px solid #8fa3b2}.to th{background:#eef3f6!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.to .sua{display:table-cell;width:21%}.to small{font-size:9pt;color:#333}.ky{margin-top:4px;gap:2px 30px}.ky span{padding:15px 0 3px;font-size:10.5pt}a{color:inherit;text-decoration:none}}
+ </style></head>
+ <body class="guide records"><header><nav aria-label="Hồ sơ M1">
+ <a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a>
+@@ -35,6 +36,7 @@
+ <tr><td>10</td><td><b>Ép sai:</b> yếu thì dị vật còn kẹt. Quá mạnh, đặt quá cao hoặc lệch bên thì dễ gãy xương sườn, tổn thương gan, lách, dạ dày. Ép xong phải đi khám. <span class="ng">(A, D)</span></td><td class="o"></td><td class="sua"></td></tr>
+ <tr><td>11</td><td><b>Lực:</b> chưa có con số niutơn nào được công nhận cho người thật. Trang chỉ ghi lực đo khi tập trên nộm.</td><td class="o"></td><td class="sua"></td></tr>
+ <tr><td>12</td><td><b>Hình 3D:</b> ba chỗ kẹt và chuyển động khi ép bụng. Phổi tô đỏ là chỗ không nhận được khí nếu bịt kín: thanh quản, khí quản thì cả hai phổi, phế quản phải thì thùy giữa và thùy dưới. <span class="ng">(hình minh họa)</span></td><td class="o"></td><td class="sua"></td></tr>
++<tr><td>13</td><td><b>Nút “Đếm giúp”</b> đọc to ý chính các câu 2, 3, 4, 5 và đếm giúp: mỗi cái vỗ cách nhau 1,3 giây, mỗi cái ép cách nhau 1,9 giây, lặp lại tới khi bấm Dừng. <span class="ng">(nhịp đếm do nhóm chọn)</span></td><td class="o"></td><td class="sua"></td></tr>
+ </tbody></table>
+ <p><small>A: Hội đồng Hồi sức Anh, 2025. B: Hội Tim mạch Hoa Kỳ, 2025. C: StatPearls, Foreign Body Airway Obstruction (NBK553186) và bài tổng hợp của Nhà thuốc Long Châu. D: Cẩm nang MSD.</small></p>
+ <div class="ky"><span>Họ tên người duyệt:</span><span>Chức danh, đơn vị:</span><span>Ngày:</span><span>Chữ ký:</span><span class="rong">Đồng ý ghi trên trang “đã được đọc và duyệt”:&nbsp;&nbsp; ☐ Có &nbsp;&nbsp; ☐ Không</span></div></section>
+diff --git a/tn03/docs/phuong-phap.html b/tn03/docs/phuong-phap.html
+index 4428b72..823e597 100644
+--- a/tn03/docs/phuong-phap.html
++++ b/tn03/docs/phuong-phap.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Phương pháp đo và kiểm chứng · TN03</title>
+-<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
++<link rel="icon" href="../assets/logo.svg"><link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+ <link rel="canonical" href="https://ysinh.vercel.app/docs/phuong-phap.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu" aria-current="true">Tài liệu</a></nav></div></header>
+diff --git a/tn03/docs/reader.css b/tn03/docs/reader.css
+index 75a6ab8..d838b1b 100644
+--- a/tn03/docs/reader.css
++++ b/tn03/docs/reader.css
+@@ -124,4 +124,4 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px;font-si
+  h1,h2,h3,summary{break-after:avoid}
+  tr,li,figure,.finding,.intro{break-inside:avoid}
+ }
+-.namCho{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin:24px 0 8px}.namCho a{display:block;padding:16px 18px;border:1px solid var(--rule);border-radius:14px;background:#fff;text-decoration:none;font-weight:400;font-size:15px;line-height:1.5;color:var(--ink)}.namCho b{display:block;margin-bottom:4px;font-size:17px;color:var(--teal)}.namCho a:hover{border-color:var(--teal);color:var(--deep);text-decoration:none}
++.namCho a.dau{background:#c2410c;border-color:#c2410c;color:#fff}.namCho a.dau b{color:#fff}.namCho{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:24px 0 8px}.namCho a{display:block;padding:16px 18px;border:1px solid var(--rule);border-radius:14px;background:#fff;text-decoration:none;font-weight:400;font-size:15px;line-height:1.5;color:var(--ink)}.namCho b{display:block;margin-bottom:4px;font-size:17px;color:var(--teal)}.namCho a:hover{border-color:var(--teal);color:var(--deep);text-decoration:none}.namCho a.dau:hover{background:#a83508;border-color:#a83508;color:#fff}
+diff --git a/tn03/docs/tai-lieu-tham-khao.html b/tn03/docs/tai-lieu-tham-khao.html
+index 05b14a4..701885b 100644
+--- a/tn03/docs/tai-lieu-tham-khao.html
++++ b/tn03/docs/tai-lieu-tham-khao.html
+@@ -1,7 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Tài liệu tham khảo của TN03 · TN03</title>
+-<link rel="icon" href="../assets/logo.svg"><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
++<link rel="icon" href="../assets/logo.svg"><link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="docs.css?v=gp2">
+ <link rel="canonical" href="https://ysinh.vercel.app/docs/tai-lieu-tham-khao.html"></head>
+ <body style="background:white">
+ <header><div class="wrap bar"><a class="brand" href="../"><img src="../assets/logo.svg" alt="">TN03</a><nav class="docNav" aria-label="Tài liệu dự án"><a href="huong-dan.html">Hướng dẫn</a><a href="cap-nhat.html">Quá trình</a><a href="minh-chung.html">Minh chứng</a><a href="../#hoi-dap">Hỏi về M1</a><a href="../#tai-lieu" aria-current="true">Tài liệu</a></nav></div></header>
+diff --git a/tn03/docs/the-le.html b/tn03/docs/the-le.html
+index 1e0c10d..edd2050 100644
+--- a/tn03/docs/the-le.html
++++ b/tn03/docs/the-le.html
+@@ -6,6 +6,7 @@
+ <meta name="robots" content="noindex,nofollow">
+ <title>Hồ sơ dự thi M1 · TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=m1nam">
+ <link rel="stylesheet" href="the-le.css?v=tn03-film24">
+ <script defer src="the-le.js?v=m1credits"></script>
+diff --git a/tn03/docs/thiet-bi.html b/tn03/docs/thiet-bi.html
+index c1d9e8a..8d9a32f 100644
+--- a/tn03/docs/thiet-bi.html
++++ b/tn03/docs/thiet-bi.html
+@@ -1,6 +1,7 @@
+ <!doctype html>
+ <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Ảnh thiết bị và kích thước M1 · TN03</title><link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="ho-so.css">
+ <style>
+ #gan .album,#lung .album{grid-template-columns:repeat(2,minmax(0,1fr))}
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index 0150b68..d9b5844 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -4,6 +4,7 @@
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Vận hành và trình chiếu M1 | TN03</title>
+ <link rel="icon" href="../assets/logo.svg">
++<link rel="preload" href="../assets/fonts/400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="stylesheet" href="reader.css?v=m1nam">
+ <style>
+ .kb{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px}
+diff --git a/tn03/giai-phau.html b/tn03/giai-phau.html
+index d964372..f894079 100644
+--- a/tn03/giai-phau.html
++++ b/tn03/giai-phau.html
+@@ -24,7 +24,7 @@
+ <section class="tWrap gpAid" aria-label="Khi gặp người hóc dị vật"><div class="tCard">
+  <h2>Khi gặp người hóc dị vật</h2>
+  <ul><li><b>Còn ho, còn nói được</b>Khuyến khích ho mạnh, ở cạnh theo dõi.</li><li><b>Không ho, không nói được</b>Gọi 115. Vỗ lưng tối đa 5 cái, ép bụng tối đa 5 lần, lặp lại xen kẽ.</li><li><b>Ngã, bất tỉnh</b>Báo lại 115, đặt nằm ngửa và ép tim ngay.</li><li><b>Có thai tháng cuối, bụng quá lớn</b>Ép ngực thay cho ép bụng.</li><li><b>Trẻ dưới 1 tuổi</b>Không ép bụng. Xen kẽ 5 lần vỗ lưng và 5 lần ấn ngực.</li><li><b>Đã được ép bụng</b>Đi khám, kể cả khi đã thở lại bình thường.</li></ul>
+- <p class="tNote">Theo hướng dẫn năm 2025 của <a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener">Hội đồng Hồi sức Anh</a> và <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf" target="_blank" rel="noopener">Hội Tim mạch Hoa Kỳ</a>. M1 chỉ dùng để tập trên nộm.</p>
++ <p class="tNote">Theo hướng dẫn năm 2025 của <a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener">Hội đồng Hồi sức Anh</a> và <a href="https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-BLS-Adult-FBAO-250630.pdf" target="_blank" rel="noopener">Hội Tim mạch Hoa Kỳ</a>. M1 chỉ dùng để tập trên nộm. <a href="bat-dau.html#hoc-1"><b>Xem từng bước bằng 3D</b></a></p>
+ </div></section>
+ 
+ <section id="lop" class="tSec"><div class="tWrap">
