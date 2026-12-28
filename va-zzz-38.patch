@@ -1,0 +1,39 @@
+diff --git a/tn03/assets/bat-dau.js b/tn03/assets/bat-dau.js
+index 7254e4a..de47fe6 100644
+--- a/tn03/assets/bat-dau.js
++++ b/tn03/assets/bat-dau.js
+@@ -86,6 +86,8 @@
+  // lúc máy rảnh thì dựng sẵn hai cảnh có người đủ tay chân, để bấm vào là thấy ngay
+  let daSan=TRINH;const san2=()=>{if(daSan)return;daSan=true;setTimeout(()=>(window.requestIdleCallback||setTimeout)(async()=>{try{for(const v of ['om','vo']){await window.KPtai.can(v);await E.san(v);}}catch{}}),1300);};
+  // máy không bật được 3D, hoặc mạng đứt trước khi tải xong: dùng hình chụp của đúng màn đó, mọi nút vẫn bấm được
++ // chuyển động gốc của từng cảnh. Nhớ theo chính cảnh đó, vì vài cảnh dựng chung một thân người và chép lại mọi thứ của thân ấy
++ const GOC=new WeakMap();let HAT=[];   // HAT: hạt khí đang tạm giấu, sang cảnh nào cũng hiện lại
+  let TINH=false,CANH=null;
+  function hinhTinh(c,n,ma){
+   tai.dataset.v=c.v;tai.classList.remove('off','rieng');tai.classList.add('tinh');tai.firstElementChild.textContent=TINH?'Máy này chưa bật 3D, đang dùng hình chụp':'Chưa tải được 3D, đang dùng hình chụp';
+@@ -101,10 +103,10 @@
+   if(TINH)return hinhTinh(c,n);
+   try{
+    await window.KPtai.can(c.v);if(n!==luot)return;if(!E){E=window.KP.engine(san,{});window.BD_E=E;}
+-   await E.load(c.v);if(n!==luot)return;const V=E.vat;if(!V.frame0)V.frame0=V.frame;V.frame=V.frame0;for(const x of V.nodes){if(x.want)x.want.h=0;if(x.group&&x.anTam){x.group.visible=true;x.anTam=false;}}for(const o of V.hat||[])o.visible=true;V.hat=null;
++   await E.load(c.v);if(n!==luot)return;const V=E.vat;if(!GOC.has(V))GOC.set(V,V.frame);V.frame=V.frame0=GOC.get(V);for(const x of V.nodes){if(x.want)x.want.h=0;if(x.group&&x.anTam){x.group.visible=true;x.anTam=false;}}for(const o of HAT)o.visible=true;HAT=[];
+    window.KP.thu=c.thu||null;E.tag('hoi');datBi(null);datKhi(null);if(them.length)datBa(null);E.select(c.k?window.KP_DATA[c.v].phan.findIndex(p=>p.id===c.k):-1,true);if(c.ho)E.setBad(true);if(c.che)E.setMode(c.che);
+    if(c.may)E.S.go(c.may(E.S.goal,san.clientWidth/Math.max(1,san.clientHeight)),true);if(TRINH){const a=san.clientWidth/Math.max(1,san.clientHeight);if(a>1&&a<1.77&&innerWidth>innerHeight)E.S.go({dist:E.S.goal.dist*1.77/a},true);}E.S.shift(c.dx&&(innerWidth>900||innerWidth>innerHeight)?c.dx:0,0);san.classList.toggle('kin',!!c.kin);san.classList.toggle('coTen',!!c.che);E.clock=c.t||0;E.play(!!c.chay);
+-   if(c.im){const an=V.nodes.filter(x=>c.chi?!c.chi.includes(x.key):x.key==='di-vat'||x.key==='tay');let da=0;V.frame=(...a)=>{if(da<3){V.frame0.apply(V,a);da++;}E.kit.off();V.kit?.off?.();E.untag();for(const x of an){x.group.visible=false;x.anTam=true;}if(!V.hat){V.hat=[];V.root.traverse(o=>{if(o.isInstancedMesh&&o.visible)V.hat.push(o);});}for(const o of V.hat)o.visible=false;c.moi?.(a[0]);};}
++   if(c.im){const an=V.nodes.filter(x=>c.chi?!c.chi.includes(x.key):x.key==='di-vat'||x.key==='tay');let da=0,gom=false;V.frame=(...a)=>{if(da<3){V.frame0.apply(V,a);da++;}E.kit.off();V.kit?.off?.();E.untag();for(const x of an){x.group.visible=false;x.anTam=true;}if(!gom){gom=true;V.root.traverse(o=>{if(o.isInstancedMesh&&o.visible)HAT.push(o);});}for(const o of HAT)o.visible=false;c.moi?.(a[0]);};}
+    else if(c.moi)V.frame=(...a)=>{if(c.moi(a[0],a)!==true)V.frame0.apply(V,a);};   // moi trả về true: khung này vừa đổi trạng thái, để khung sau vẽ
+    if(c.rap!==undefined){V.frame=rap(V,c.rap);E.S.user=true;E.play(true);}
+    E.S.touch();
+diff --git a/tn03/docs/van-hanh.html b/tn03/docs/van-hanh.html
+index cdf00fd..a44b6e6 100644
+--- a/tn03/docs/van-hanh.html
++++ b/tn03/docs/van-hanh.html
+@@ -199,7 +199,7 @@
+ <details>
+ <summary id="khong-mang">Mở khi không có mạng</summary>
+ 
+-<p><strong>Trên máy tính đi thi:</strong> giải nén tệp <strong>TN03-di-thi.zip</strong> ra máy tính hoặc USB, bấm chuột phải vào <strong>00-MO-DAY-TRUOC.html</strong> rồi mở bằng Chrome hoặc Edge.</p>
++<p><strong>Trên máy tính đi thi:</strong> giải nén tệp <strong>TN03-di-thi.zip</strong> ra máy tính hoặc USB, bấm chuột phải vào <strong>00-MO-DAY-TRUOC.html</strong> rồi mở bằng Chrome hoặc Edge. Hình 3D chạy giật thì bấm <strong>Video dự phòng</strong> ở trang đó: phim dài 4 phút 45 giây như bài nói, vừa chiếu vừa nói.</p>
+ <p><strong>Trên điện thoại:</strong> mở <a href="../bat-dau.html">Bắt đầu từ đây</a> một lần khi có mạng, chờ khoảng nửa phút. Lần sau mất mạng vẫn mở lại được.</p>
+ <p>3D, video, tài liệu và đọc USB vẫn chạy. Mỗi lần mở lại trang, trình duyệt hỏi chọn cổng một lần. Mở thử trên đúng máy sẽ mang đi thi.</p>
+ 
