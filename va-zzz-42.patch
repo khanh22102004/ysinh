@@ -1,0 +1,131 @@
+diff --git a/tn03/assets/directory.css b/tn03/assets/directory.css
+index b635ce7..c6253d6 100644
+--- a/tn03/assets/directory.css
++++ b/tn03/assets/directory.css
+@@ -96,6 +96,8 @@ header .bar .gkMat:is(:hover,:focus-visible) b{opacity:1;transform:translate(-50
+ @media(max-width:900px){.gkBio{width:calc(100% - 40px);margin:2px auto 36px}.gkKhung{height:auto}.gkAnh{position:relative;display:block;aspect-ratio:9/4;background-size:150% auto;background-position:45% 49%}.gkLoi{position:static;gap:18px;padding:18px 22px 24px;background:#eceef0}.gkKhung:before{top:12%}.gkLoi h2 br{display:none}}
+ @media(max-width:560px){.gkBio{width:calc(100% - 32px)}.gkKhung{border-radius:22px}.gkAnh{aspect-ratio:350/258;background-size:238% auto;background-position:33% 40%}.gkLoi{padding:16px 18px 20px}.gkLoi p a{flex:1 1 130px;height:54px;font-size:16.5px}.gkLoi .gkXem{flex-basis:100%}
+  header .bar .gkMat{width:34px;height:34px;margin:0 2px 0 3px;background-size:486px auto,100%;background-position:-242px -57px,0 0;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f49d1}header .bar .gkMat b{display:none}}
++/* gkVuong: tấm bio mới bố cục khác, ảnh ở góc đầu trang lấy tấm chân dung vuông trên trang của Khánh */
++header .bar .gkMat.gkVuong{--gkAnh:url("https://giakhanh22102004abcd-cmyk.github.io/assets/avatar.webp");background-size:150% auto,100%;background-position:52% 14%,0 0}
+ /* gkCo: tới được trang bio, dành sẵn đủ chỗ cho cả trang. gkXong: trang bio đã hiện, bỏ dải ảnh chờ */
+ .gkCo .gkTua{display:block}
+ .gkCo .gkKhung{height:clamp(600px,calc(100vh - 136px),860px);max-height:calc(100vw/1.12);background:#e9ebec}
+diff --git a/tn03/assets/directory.js b/tn03/assets/directory.js
+index ef5224d..6061bc5 100644
+--- a/tn03/assets/directory.js
++++ b/tn03/assets/directory.js
+@@ -23,20 +23,58 @@
+    }
+  })
+ })();
+-// Bio của người hỗ trợ website, cuối mọi mục: mở thẳng trang bio trong khung, nên bio đổi gì thì ở đây đổi theo.
++// Bio của người hỗ trợ website, cuối mọi mục: mở thẳng trang bio trong khung. Bio đổi gì thì ở đây tự đổi theo, không phải sửa web:
++// nội dung lấy từ chính trang đó, ảnh ở góc đầu trang lấy đúng tấm bio đang dùng, chiều cao khung đo lại theo bio mới.
+ // Chưa tải được thì vẫn còn dải ảnh có sẵn trong trang. Khung chỉ tải khi người xem kéo gần tới.
+ (() => {
+  const muc=document.getElementById('gkBio'),khung=muc?.querySelector('.gkKhung');
+  if(!khung)return;
+  const BIO='https://giakhanh22102004abcd-cmyk.github.io/bio/',em=matchMedia('(prefers-reduced-motion:reduce)');
+- // chiều cao trọn trang bio trên điện thoại [rộng, cao], để khung không có thanh cuộn riêng
++ const thuc=new Map();   // chiều cao đã đo, theo bề rộng và chiều cao sẵn có của khung
++ let dia=BIO,trang=null,banIn=null,goc=700,luot=0;
++ // chiều cao trọn trang bio trên điện thoại [rộng, cao], đo ngày 28/12/2026: dùng tạm trong lúc chưa đo được bản mới
+  const MOC=[[320,999],[344,1019],[360,1045],[375,1066],[390,1088],[412,1133],[430,1170],[480,1281],[540,1419],[600,1558],[700,1723],[759,1801]];
++ // máy tính: khung cao theo tệp kiểu, bio dài hơn thì nới ra cho đủ. Điện thoại: khung cao đúng bằng cả trang bio
+  const cao=()=>{
+-   const w=khung.clientWidth;if(w>=760){khung.style.height='';return}
++   const w=khung.clientWidth,may=w>=760,dat=h=>{khung.style.height=h+'px';khung.style.maxHeight='none'};
++   khung.style.height=khung.style.maxHeight='';goc=may?khung.clientHeight:700;
++   const n=thuc.get(w+'x'+goc);if(n){if(!may||n>goc+1)dat(n+(may?2:6));return}
++   if(may)return;
+    let i=1;while(i<MOC.length-1&&MOC[i][0]<w)i++;
+-   const [a,x]=MOC[i-1],[b,y]=MOC[i];khung.style.height=Math.ceil(x+(y-x)*Math.max(0,(w-a)/(b-a)))+6+'px'
++   const [a,x]=MOC[i-1],[b,y]=MOC[i];dat(Math.ceil(x+(y-x)*Math.max(0,(w-a)/(b-a)))+6)
++ };
++ // dựng một bản ẩn của trang bio, không có mã, đúng bề rộng này rồi đo. Đo không được thì giữ chiều cao đang có
++ const doCao=async()=>{
++   const w=khung.clientWidth,khoa=w+'x'+goc,lan=++luot;if(!banIn||thuc.has(khoa))return;
++   const f=document.createElement('iframe');f.setAttribute('sandbox','allow-same-origin');f.setAttribute('aria-hidden','true');f.title='Bản đo của trang bio';f.tabIndex=-1;
++   f.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;border:0;width:'+w+'px;height:'+goc+'px';f.srcdoc=banIn;
++   try{
++     let h=goc,dau=0,vua=false;
++     await new Promise((ok,sai)=>{f.onload=ok;setTimeout(sai,9000);document.body.append(f)});
++     const d=f.contentDocument;await d.fonts.ready;
++     // hình trong bio co giãn theo chiều cao khung, nên nới dần tới khi khung vừa đủ nội dung
++     for(let i=0;i<24&&!vua;i++){f.style.height=h+'px';const n=d.documentElement.scrollHeight;dau||=n;if(n<=h)vua=true;else h=Math.max(n,h+10)}
++     if(!vua)h=w<760?dau:goc;
++     if(d.querySelector('main')&&h<4000&&(w>=760||h>760)){thuc.set(khoa,h);if(lan===luot)cao()}
++   }catch{}
++   f.remove()
++ };
++ // ảnh ở góc đầu trang cắt quanh gương mặt trong tấm bio. NET là chỗ cắt đó thu còn 8 × 8 điểm sáng tối của tấm đang dùng:
++ // tấm mới mà người ngồi chỗ khác thì cắt trúng bức tường, khi đó lấy ảnh chân dung vuông trên trang của Khánh
++ const NET='ccaaabccc854538ca751115cb521114bcb87659ccb9977bccc9763abccb8534a';
++ const soiAnh=src=>{
++   const i=new Image();i.crossOrigin='anonymous';
++   i.onload=()=>{
++     let r=0;
++     try{
++       const k=i.naturalWidth/600,c=Object.assign(document.createElement('canvas'),{width:8,height:8}).getContext('2d');c.imageSmoothingQuality='high';c.drawImage(i,299*k,70*k,42*k,42*k,0,0,8,8);
++       const p=c.getImageData(0,0,8,8).data,a=[...NET].map(x=>parseInt(x,16)),b=a.map((_,j)=>p[j*4]*.3+p[j*4+1]*.59+p[j*4+2]*.11),tb=L=>L.reduce((s,x)=>s+x,0)/L.length,ma=tb(a),mb=tb(b);
++       let t=0,u=0,v=0;a.forEach((x,j)=>{t+=(x-ma)*(b[j]-mb);u+=(x-ma)**2;v+=(b[j]-mb)**2});r=v>800?t/Math.sqrt(u*v):0
++     }catch{}
++     document.querySelector('.gkMat')?.classList.toggle('gkVuong',r<.5)
++   };
++   i.src=src
+  };
+- let trang=null;
+  const mo=()=>{
+    if(trang)return;
+    trang=document.createElement('iframe');trang.className='gkTrang';trang.title='Bio của Đặng Gia Khánh';
+@@ -44,13 +82,21 @@
+    const ve=document.createElement('button');ve.type='button';ve.className='gkVe';ve.textContent='‹ Về bio';ve.hidden=true;
+    let nha=true;   // khung đang ở trang bio, hay người xem đã bấm sang trang khác ngay trong khung
+    trang.addEventListener('load',()=>{muc.classList.add('gkXong');ve.hidden=nha;nha=false});
+-   ve.addEventListener('click',()=>{nha=true;ve.hidden=true;trang.src=BIO});
+-   trang.src=BIO;khung.append(trang,ve)
++   ve.addEventListener('click',()=>{nha=true;ve.hidden=true;trang.src=dia});
++   trang.src=dia;khung.append(trang,ve);doCao()
+  };
++ let hen=0;for(const e of ['wheel','touchmove','keydown'])addEventListener(e,()=>clearTimeout(hen),{passive:true});   // người xem tự cuộn thì thôi, không kéo về
+  const den=()=>{
+-   const toi=muot=>muc.scrollIntoView({block:'start',behavior:muot&&!em.matches?'smooth':'instant'});
++   const toi=muot=>muc.scrollIntoView({block:'start',behavior:muot&&!em.matches?'smooth':'instant'}),dau=scrollY;let cu=dau,dem=0;
+    if(muc.classList.contains('gkCo'))mo();
+-   toi(true);setTimeout(()=>{if(Math.abs(muc.getBoundingClientRect().top-90)>40&&scrollY+innerHeight<document.documentElement.scrollHeight-4)toi(false)},1100)
++   clearTimeout(hen);toi(true);
++   // chờ trang cuộn êm dừng hẳn rồi mới xem lại: phần phía trên có thể vừa đổi chiều cao nên dừng lệch chỗ
++   const xem=()=>{
++     const y=scrollY,lech=Math.abs(muc.getBoundingClientRect().top-90)>40&&y+innerHeight<document.documentElement.scrollHeight-4;
++     if((y!==cu||y===dau&&lech)&&++dem<14){cu=y;hen=setTimeout(xem,200);return}
++     if(lech)toi(false)
++   };
++   hen=setTimeout(xem,400)
+  };
+  document.addEventListener('click',event=>{
+    if(!event.target.closest?.('.gkMat,a[href="#bio"]')||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button)return;
+@@ -58,11 +104,19 @@
+  });
+  const theoDuongDan=()=>{if(location.hash==='#bio')setTimeout(den,450)};
+  addEventListener('hashchange',theoDuongDan);theoDuongDan();
+- const thu=new Image();
+- thu.onload=()=>{
+-   muc.classList.add('gkCo');cao();addEventListener('resize',cao);
++ const san=()=>{
++   muc.classList.add('gkCo');cao();
++   let cho=0;addEventListener('resize',()=>{cao();if(trang){clearTimeout(cho);cho=setTimeout(doCao,350)}});
+    const canh=()=>{if(!('IntersectionObserver' in window))return mo();const o=new IntersectionObserver(L=>{if(L.some(x=>x.isIntersecting)){o.disconnect();mo()}},{rootMargin:'700px 0px'});o.observe(muc)};
+    if(document.readyState==='complete')setTimeout(canh,900);else addEventListener('load',()=>setTimeout(canh,900))
+  };
+- thu.src=BIO+'bac-ngang.webp?v=6'
++ fetch(BIO,{cache:'no-cache',priority:'low'}).then(r=>r.ok?r.text():Promise.reject()).then(chu=>{
++   // địa chỉ kèm dấu của đúng bản vừa đọc: bio vừa đổi thì khung mở bản mới ngay, không mở lại bản máy còn nhớ
++   let v=2166136261;for(let i=0;i<chu.length;i++)v=Math.imul(v^chu.charCodeAt(i),16777619)>>>0;dia=BIO+'?v='+v.toString(16);
++   const d=new DOMParser().parseFromString(chu,'text/html'),anh=d.querySelector('img.things')?.getAttribute('src'),neo=d.createElement('base');
++   d.querySelectorAll('script,noscript').forEach(x=>x.remove());d.querySelectorAll('[autofocus]').forEach(x=>x.removeAttribute('autofocus'));
++   neo.href=BIO;d.head.prepend(neo);d.head.insertAdjacentHTML('beforeend','<style>html{overflow:hidden!important}</style>');d.documentElement.className='ready';banIn='<!doctype html>'+d.documentElement.outerHTML;
++   if(anh){const u=new URL(anh,BIO).href;document.documentElement.style.setProperty('--gkAnh','url("'+u+'")');soiAnh(u)}
++   san()
++ }).catch(()=>{const thu=new Image();thu.onload=san;thu.src=BIO+'bac-ngang.webp'})
+ })();
