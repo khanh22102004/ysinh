@@ -1,0 +1,24 @@
+diff --git a/tn03/assets/directory.css b/tn03/assets/directory.css
+index c6253d6..0136193 100644
+--- a/tn03/assets/directory.css
++++ b/tn03/assets/directory.css
+@@ -98,15 +98,15 @@ header .bar .gkMat:is(:hover,:focus-visible) b{opacity:1;transform:translate(-50
+  header .bar .gkMat{width:34px;height:34px;margin:0 2px 0 3px;background-size:486px auto,100%;background-position:-242px -57px,0 0;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f49d1}header .bar .gkMat b{display:none}}
+ /* gkVuong: tấm bio mới bố cục khác, ảnh ở góc đầu trang lấy tấm chân dung vuông trên trang của Khánh */
+ header .bar .gkMat.gkVuong{--gkAnh:url("https://giakhanh22102004abcd-cmyk.github.io/assets/avatar.webp");background-size:150% auto,100%;background-position:52% 14%,0 0}
+-/* gkCo: tới được trang bio, dành sẵn đủ chỗ cho cả trang. gkXong: trang bio đã hiện, bỏ dải ảnh chờ */
++/* gkCo: tới được trang bio, dành sẵn đủ chỗ cho cả trang. gkXong: trang bio đã hiện, bỏ dải ảnh chờ ngay, để hai tấm ảnh không chồng lên nhau */
+ .gkCo .gkTua{display:block}
+ .gkCo .gkKhung{height:clamp(600px,calc(100vh - 136px),860px);max-height:calc(100vw/1.12);background:#e9ebec}
+-.gkCo .gkCho{display:block;position:absolute;inset:0;transition:opacity .45s,visibility .45s}
++.gkCo .gkCho{display:block;position:absolute;inset:0}
+ .gkCo .gkKhung:before{opacity:0}
+ .gkTrang{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .45s}
+-.gkXong .gkTrang{opacity:1}.gkXong .gkCho{opacity:0;visibility:hidden}
++.gkXong .gkTrang{opacity:1}.gkXong .gkCho{visibility:hidden}
+ .gkVe{position:absolute;left:14px;top:14px;height:44px;padding:0 17px;border:0;border-radius:13px;background:#0d2236;color:#fff;font:600 15px Be,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px #0b213740}.gkVe[hidden]{display:none}.gkVe:focus-visible{outline:3px solid #2f49d1;outline-offset:3px}
+ @media(max-width:900px){.gkBio.gkCo{width:100%;margin-bottom:0}.gkCo .gkTua{margin:0 20px 12px}.gkCo .gkKhung{border-radius:0;box-shadow:none}}
+ @media(max-width:759px){.gkCo .gkKhung{max-height:none}.gkCo .gkTua{font-size:15.5px}}
+-@media(prefers-reduced-motion:reduce){.gkMat:before,.gkXem:after{animation:none!important}.gkAnh,.gkCo .gkCho,.gkTrang{transition:none}}
++@media(prefers-reduced-motion:reduce){.gkMat:before,.gkXem:after{animation:none!important}.gkAnh,.gkTrang{transition:none}}
+ @media print{#m1Directory,.gkBio,.gkMat{display:none!important}}
