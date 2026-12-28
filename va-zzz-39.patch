@@ -1,0 +1,15 @@
+diff --git a/tn03/assets/stage3d.js b/tn03/assets/stage3d.js
+index f3392c2..8da5240 100644
+--- a/tn03/assets/stage3d.js
++++ b/tn03/assets/stage3d.js
+@@ -42,8 +42,8 @@
+    }
+    if(narrow){window.Stage3D.apart(pts,29);for(const [l,x,y] of pts)l.el.style.transform=`translate(-50%,-50%) translate(${clamp(x,14,W-14).toFixed(1)}px,${clamp(y,14,H-14).toFixed(1)}px)`;}
+   }
+-  // Máy yếu: đo nhịp vẽ trong lúc hình đang chạy. Dưới 24 hình mỗi giây thì vẽ đúng độ phân giải màn hình, chưa đủ thì thôi vẽ lại bóng đổ, vẫn chậm thì vẽ ba phần tư độ phân giải.
+-  let nac=0,cham=0,chay=false;const NET=[9,1,1,.75],doNhip=ms=>{if(!chay||ms>1500||navigator.webdriver)return;cham=ms>42?cham+(ms>150?2:1):Math.max(0,cham-2);if(cham<22||nac>2)return;cham=0;nac++;if(nac===2)r.shadowMap.autoUpdate=false;else size();};
++  // Máy yếu: đo nhịp vẽ trong lúc hình đang chạy. Dưới 24 hình mỗi giây thì vẽ đúng độ phân giải màn hình, chưa đủ thì thôi vẽ lại bóng đổ, vẫn chậm thì vẽ ba phần tư độ phân giải (chỉ ở hình lớn, hình nhỏ trên điện thoại giữ nét).
++  let nac=0,cham=0,chay=false;const NET=[9,1,1,.75],doNhip=ms=>{if(!chay||ms>1500||navigator.webdriver)return;cham=ms>42?cham+(ms>150?2:1):Math.max(0,cham-2);if(cham<22||nac>2||nac===2&&W<700)return;cham=0;nac++;if(nac===2)r.shadowMap.autoUpdate=false;else size();};
+   function frame(t){
+    raf=0;if(!alive)return;doNhip(t-last);const dt=Math.min(.05,(t-last)/1000||.016);last=t;let move=false;
+    for(const k in goal){const d=goal[k]-view[k];if(Math.abs(d)>(k==='yaw'||k==='pitch'?1e-4:.02)){view[k]+=d*(1-Math.exp(-dt*9));move=true;}else view[k]=goal[k];}
