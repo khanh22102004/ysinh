@@ -1,0 +1,25 @@
+diff --git a/tn03/assets/kham-pha-cuu.js b/tn03/assets/kham-pha-cuu.js
+index 0114f30..84b2c29 100644
+--- a/tn03/assets/kham-pha-cuu.js
++++ b/tn03/assets/kham-pha-cuu.js
+@@ -17,8 +17,8 @@
+    const c=v>=0&&v%2?-.52:.5;for(let i=0;i<n;i++)if(vai[i]&&D[i]&&!nut[i])for(let k=0;k<3;k++)Q[i*3+k]+=(S[i*3+k]/D[i]-Q[i*3+k])*c*vai[i]*(c<0?.96:1);}
+   g.setAttribute('position',new T.BufferAttribute(Q,3));g.computeVertexNormals();const N=g.attributes.normal.array;for(let i=0;i<n;i++){if(nut[i]){N[i*3]=Math.sign(P[i*3]);N[i*3+1]=N[i*3+2]=0;}for(let k=0;k<3;k++)Q[i*3+k]+=N[i*3+k]*(4.5+them*.11)*vai[i];if(P[i*3+1]<913)Q[i*3+1]=905;}return g;};
+  // một người cứu dùng chung cho cảnh Một nhịp ép và cảnh Ép sai thì sao
+- KP.layCuu=function(T,B){const t=B.tools;if(t.cuu)return t.cuu;const n=KP.node(T,-1,[.012,.2,2]);n.key='cuu';n.nopick=true;B.root.add(n.group);return t.cuu=KP.nguoiCuu(T,n,{da:t.all.da.geometry,goc:t.phang(0),HG:t.HG,stubs:t.nodes.tay.meshes.slice(-6)});};
+- KP.nguoiCuu=function(T,node,{da,goc,HG,stubs}){
++ KP.layCuu=function(T,B){const t=B.tools;if(t.cuu)return t.cuu;const n=KP.node(T,-1,[.012,.2,2]);n.key='cuu';n.nopick=true;B.root.add(n.group);return t.cuu=KP.nguoiCuu(T,n,{da:t.all.da.geometry,goc:t.phang(0),HG:t.HG,stubs:t.nodes.tay.meshes.slice(-6),tay:t.nodes.tay});};
++ KP.nguoiCuu=function(T,node,{da,goc,HG,stubs,tay}){
+   const V=T.Vector3,v3=(x,y,z)=>new V(x,y,z),NR=46,NS=20,AO='.012,.036,.060';
+   // đứng sau 25 cm, hơi nghiêng để đầu không khuất sau đầu người bị hóc
+   const M=new T.Matrix4().makeTranslation(16,1018,-252).multiply(new T.Matrix4().makeRotationZ(-.075)).multiply(new T.Matrix4().makeTranslation(0,-1000,0));
+@@ -57,7 +57,8 @@
+     g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true;
+    };
+   },L=arm(1),Rr=arm(-1);let cu=null;
+-  return {node,frame(){const on=node.group.visible&&node.now.a>.35;if(on!==cu){cu=on;for(const o of stubs)o.visible=!on;}if(!node.group.visible)return;HG.updateMatrix();L();Rr();},
++  return {node,frame(){const on=node.group.visible&&node.now.a>.35||!!tay&&tay.now.g>.12;if(on!==cu){cu=on;for(const o of stubs)o.visible=!on;}if(!node.group.visible)return;HG.updateMatrix();L();Rr();},
++   // bàn tay vẽ mờ thì cũng bỏ hai cổ tay áo, vì khúc áo mờ cắt ngang nằm đè lên cơ và ruột như một mảng xám
+    // rời cảnh này thì trả lại hai cổ tay áo, vì cảnh Ép sai và Cơ thể dùng chung đôi tay
+    nghi(){cu=null;for(const o of stubs)o.visible=true;}};
+  };
