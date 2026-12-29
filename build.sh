@@ -48,6 +48,8 @@ cp -R *.html assets data docs media slides firmware d/
 # ví dụ them/media/mot-nhip-ep.mp4 và them/docs/poster.pdf.
 if [ -f "$GOC/mot-nhip-ep.mp4" ]; then cp "$GOC/mot-nhip-ep.mp4" d/media/; fi
 if [ -d "$GOC/them" ]; then cp -R "$GOC/them/." d/; fi
+# Video không trang nào dùng tới thì không đưa lên web.
+(cd d/media && rm -f day-di-vat.mp4 gan-m1.mp4 gan-sau-lung.mp4 ep-nom.mp4 ep-nom-r10.mp4)
 # Có phim thì đánh dấu để Phòng video hiện phim Một nhịp ép.
 if [ -f d/media/mot-nhip-ep.mp4 ]; then sed -i '2s/<html /<html data-phim-nhip /' d/du-an.html; fi
 

@@ -1,0 +1,82 @@
+diff --git a/tn03/assets/ep-nom.js b/tn03/assets/ep-nom.js
+index 8f4e289..78f7bf6 100644
+--- a/tn03/assets/ep-nom.js
++++ b/tn03/assets/ep-nom.js
+@@ -36,7 +36,7 @@
+    <video hidden playsinline muted preload="metadata" aria-label="Ép nộm với M1. Khối thức ăn màu tím ra khỏi miệng nộm trong lúc ép."></video>
+    <div class="epTools">${tool('focus','Góc nhìn ban đầu','Focus')}${tool('zoom','Phóng to','ZoomIn')}${tool('out','Thu nhỏ','ZoomOut')}</div>
+    <button class="epOrbit" data-ep="orbit" hidden>${icon('Orbit')} Xoay 3D</button>
+-   <p class="epError" hidden>Chưa tải được mô phỏng. <a href="media/ep-nom.mp4">Mở đoạn phim</a></p>
++   <p class="epError" hidden>Chưa tải được mô phỏng. <a href="kham-pha.html?vat=nhip&amp;phan=do">Mở khung 3D</a></p>
+   </div>
+   <div class="epSection"></div>
+   <div class="epPanel">
+@@ -115,10 +115,7 @@
+    else begin()
+   }
+   function loadFilm(){
+-   const src='media/ep-nom'+(index?'-r10':'')+'.mp4?v=mouthsync';
+-   if(film.getAttribute('src')===src)return;
+-   error.querySelector('a').href=src;error.hidden=true;
+-   film.muted=true;film.src=src;
++   error.hidden=false;
+   }
+   function useMovie(allow3D=false){
+    pause();cv.hidden=q('.epTools').hidden=true;
+diff --git a/tn03/assets/nom-view.js b/tn03/assets/nom-view.js
+index 1d21a3a..081c6c8 100644
+--- a/tn03/assets/nom-view.js
++++ b/tn03/assets/nom-view.js
+@@ -74,11 +74,11 @@
+   {id:'all',title:'Toàn cảnh',icon:'Boxes',at:8.25,view:[-.51,.22,53,119,-5,967],
+    photo:'media/3d/m1-tren-nom.webp',hint:'Kéo để xoay nộm'},
+   {id:'gan',title:'Gắn M1',icon:'Layers',at:0,start:0,end:9.4+extra,steps:mountSteps,
+-   photo:'assets/photos/a05.jpeg',movie:'media/gan-m1.mp4?v=lung46'},
++   photo:'assets/photos/a05.jpeg'},
+   {id:'press',title:'Ép bụng',icon:'Hand',at:pressStart,start:pressStart,end:pressEnd,
+    photo:'media/3d/gan-va-do.webp'},
+   {id:'lung',title:'Sau lưng',icon:'ScanLine',at:rearDuration,start:0,end:rearDuration,steps:rearSteps,
+-   photo:'media/3d/m1-lung.webp',movie:'media/gan-sau-lung.mp4?v=lung46'},
++   photo:'media/3d/m1-lung.webp'},
+   {id:'lcd',title:'Hộp hiển thị',icon:'Monitor',at:16.9,view:[.33,.79,132,-93,247,186],
+    photo:'assets/photos/a03.jpeg',hint:'Đỉnh lực R03 · Bảng 6'}
+  ];
+@@ -108,7 +108,7 @@
+    '<button type="button" class="nvMore" '+throatLink+'>Giải phẫu họng '+icon('ArrowUpRight')+'</button></div>'+
+    '<div class="nvModes" role="group" aria-label="Chọn cảnh">'+modes.map(button).join('')+'</div>'+
+    '</div></div>'+
+-   '<div class="nvFooter"><span>Minh họa 3D trên nộm · M1 ghi lực và vùng chạm.</span><a href="media/gan-m1.mp4?v=lung46" target="_blank" rel="noopener">Phim gắn M1 · 00:10</a><a href="media/gan-sau-lung.mp4?v=lung46" target="_blank" rel="noopener">Cận cảnh sau lưng</a><a href="docs/thiet-bi.html" target="_blank" rel="noopener">Ảnh nguyên mẫu ↗</a><a href="docs/de-do-mach.html" target="_blank" rel="noopener">Xem đế đỡ</a><a href="docs/giai-phau-m1.html" target="_blank" rel="noopener">Cơ chế thở, nuốt và ho</a></div>'
++   '<div class="nvFooter"><span>Minh họa 3D trên nộm · M1 ghi lực và vùng chạm.</span><a href="kham-pha.html?vat=lap" target="_blank" rel="noopener">Gắn máy lên nộm, 3D</a><a href="kham-pha.html?vat=lap&amp;phan=lung" target="_blank" rel="noopener">Cảm biến sau lưng, 3D</a><a href="docs/thiet-bi.html" target="_blank" rel="noopener">Ảnh nguyên mẫu ↗</a><a href="docs/de-do-mach.html" target="_blank" rel="noopener">Xem đế đỡ</a><a href="docs/giai-phau-m1.html" target="_blank" rel="noopener">Cơ chế thở, nuốt và ho</a></div>'
+  }
+  function openStudio(initial){
+   if(dialog.open&&dialog.querySelector('.nv'))return;
+@@ -275,14 +275,13 @@
+    film.pause();film.hidden=true;
+    playing=started=false;at=mode.at;
+    root.querySelectorAll('[data-nv-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nvMode===mode.id)));
+-   still.hidden=!!model||mode.id==='press';
++   still.hidden=!!model;
+    if(!still.hidden){still.src=mode.photo;still.alt=mode.title}
+    cut.hidden=mode.id!=='press'||!airway;
+    root.classList.toggle('nvPaired',!cut.hidden);
+-   pressFilm.hidden=!!model||mode.id!=='press';
++   pressFilm.hidden=true;
+    error.hidden=true;
+    if(!pressFilm.hidden){
+-    if(!pressFilm.src)pressFilm.src='media/ep-nom.mp4?v=mouthsync';
+     error.href=pressFilm.src;
+     syncPressFilm()
+    }
+diff --git a/tn03/docs/thiet-bi.html b/tn03/docs/thiet-bi.html
+index 97d8493..139fa97 100644
+--- a/tn03/docs/thiet-bi.html
++++ b/tn03/docs/thiet-bi.html
+@@ -39,7 +39,7 @@
+ <section id="lung" aria-labelledby="lung-title">
+ <h2 id="lung-title">Ba điểm chạm sau lưng</h2>
+ <p>Khi chạm một điểm, vùng bên cạnh cũng có thể báo tín hiệu. Các cảm biến này giúp nhận biết <strong>vùng tiếp xúc</strong>. Số đọc chưa cho biết lực vỗ mạnh hay nhẹ.</p>
+-<div class="links"><a href="../du-an.html?xem=lap&amp;phan=lung#cau-tao">Xoay nộm để xem mặt lưng 3D</a><a href="../media/gan-sau-lung.mp4?v=lung46">Xem cách gắn ba cảm biến · 13,5 giây</a><a href="#lung-r56">Xem số đo của ba vùng</a></div>
++<div class="links"><a href="../du-an.html?xem=lap&amp;phan=lung#cau-tao">Xoay nộm để xem mặt lưng 3D</a><a href="#lung-r56">Xem số đo của ba vùng</a></div>
+ <div class="album">
+ <a class="shot" id="A08" href="anh-thiet-bi.pdf#page=9" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a08.jpeg" alt="Ba miếng nền đen xếp dọc giữa lưng nộm, phía trên hai đai ngang. Dây từ mỗi miếng đi về phía vai."><div><b>A08 · Ba điểm chạm sau lưng ↗</b><span>Ba màng cảm biến (FSR) dán trên nền đen, xếp dọc lưng nộm. Mỗi màng có một dây riêng đi lên vai.</span></div></a>
+ <a class="shot" id="A06" href="anh-thiet-bi.pdf#page=7" target="_blank" rel="noopener"><img loading="lazy" src="../assets/photos/a06.jpeg" alt="Nhìn từ bên hông, bó dây quấn băng vàng đi từ vai nộm xuống phía trước."><div><b>A06 · Đường dây qua vai ↗</b><span>Băng vàng giữ bó dây dọc cổ và qua vai về hộp hiển thị. Dây có thể bị kéo căng khi xoay nộm.</span></div></a>
