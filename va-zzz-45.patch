@@ -1,0 +1,32 @@
+diff --git a/tn03/data/loi-dem.json b/tn03/data/loi-dem.json
+new file mode 100644
+index 0000000..baf52ef
+--- /dev/null
++++ b/tn03/data/loi-dem.json
+@@ -0,0 +1,26 @@
++{
++"ghi": "Lời đọc của nút Đếm giúp (LOI trong assets/bat-dau.js) và Luyện 5 nhịp (DOC trong assets/luyen-ep-tinh.js). giong.mjs đọc tệp này lúc đóng gói web. Khóa là tên tệp trong media/dem. Mỗi câu là [lời, tốc độ, hạt giống]; dau, nghi là khoảng lặng đầu và giữa hai câu, tính bằng giây; to là độ to. so đọc một hơi rồi tách thành năm tệp.",
++"giong": 2,
++"buoc": 20,
++"cau": {
++ "so": {"to": -14, "tach": ["1", "2", "3", "4", "5"], "cau": [["Một... Hai... Ba... Bốn... Năm...", 1.0, 10]]},
++ "goi": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Không ho, không nói được, thì gọi một một năm ngay, hoặc nhờ người bên cạnh gọi.", 1.3, 8]]},
++ "vo": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Cho người đó cúi ra trước.", 1.3, 2], ["Dùng gót bàn tay, vỗ thật mạnh vào giữa hai xương bả vai.", 1.16, 8]]},
++ "vo2": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Vỗ lưng.", 1.1, 7]]},
++ "ep": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Dị vật ra thì dừng.", 1.3, 6], ["Chưa ra thì ép bụng.", 1.16, 4], ["Đứng phía sau, đặt nắm tay giữa rốn và mũi ức.", 1.3, 11], ["Ép dứt khoát, vào trong và lên trên.", 1.28, 3], ["Dưới một tuổi, hoặc mang thai lớn, thì ép ngực.", 1.22, 4]]},
++ "ep2": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Dị vật ra thì dừng.", 1.3, 6], ["Chưa ra thì ép bụng.", 1.16, 4]]},
++ "lai": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Nhìn xem dị vật ra chưa.", 1.28, 3], ["Ra rồi thì dừng, đưa đi khám.", 1.28, 12], ["Chưa ra thì làm lại.", 1.28, 5], ["Người đó ngã, không phản ứng thì ép tim ngay.", 1.28, 3]]},
++ "lai2": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Dị vật ra thì dừng.", 1.3, 6], ["Người đó ngã, không phản ứng thì ép tim ngay.", 1.28, 3]]},
++ "moi": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Mời ép nhịp một.", 1.05, 5]]},
++ "giua": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Gần giữa, giữ nguyên tay.", 1.2, 11]]},
++ "trai": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Lệch trái, dời tay sang phải.", 1.2, 12]]},
++ "phai": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Lệch phải, dời tay sang trái.", 1.2, 1]]},
++ "trai2": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Lệch nhiều sang trái, dời hẳn sang phải.", 1.14, 8]]},
++ "phai2": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Lệch nhiều sang phải, dời hẳn sang trái.", 1.2, 3]]},
++ "loi": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Chưa đo đúng. Nhấc tay, trừ bì lại.", 1.1, 1]]},
++ "nhe": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Còn nhẹ so với mục tiêu.", 1.2, 2]]},
++ "dung": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Đúng mục tiêu bài tập.", 1.2, 6]]},
++ "manh": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Mạnh hơn mục tiêu, giảm lực.", 1.2, 12]]},
++ "du": {"to": -14, "dau": 0.04, "nghi": 0.24, "cau": [["Đủ năm nhịp. Xem kết quả trên màn hình.", 1.2, 7]]}
++}
++}
