@@ -4,6 +4,7 @@
 # 2. Chép các tệp của bản nâng cấp 26/12/2026 đè lên.
 # 3. Vá những chỗ sửa thêm sau đó: vá 1 nằm ngay dưới đây, các bản vá sau là tệp va-2.patch, va-3.patch trong kho này.
 # 4. Gom các tệp cần đưa lên web vào thư mục r/tn03/d.
+# 5. Dựng giọng đọc trang chủ (giong.mjs).  6. Gộp tệp cho nhanh (gop.mjs).
 set -e
 
 PHIEN_BAN=b91c318c32d8f120e8f2adffc16684db33c0e497
@@ -48,12 +49,19 @@ cp -R *.html assets data docs media slides firmware d/
 if [ -f "$GOC/mot-nhip-ep.mp4" ]; then cp "$GOC/mot-nhip-ep.mp4" d/media/; fi
 if [ -d "$GOC/them" ]; then cp -R "$GOC/them/." d/; fi
 # Có phim thì đánh dấu để Phòng video hiện phim Một nhịp ép.
-if [ -f d/media/mot-nhip-ep.mp4 ]; then sed -i '2s/<html /<html data-phim-nhip /' d/index.html; fi
+if [ -f d/media/mot-nhip-ep.mp4 ]; then sed -i '2s/<html /<html data-phim-nhip /' d/du-an.html; fi
 # Có giọng đọc ghi sẵn thì nút Đếm giúp và Luyện 5 nhịp dùng giọng đó, máy nào cũng nghe như nhau.
-if [ -f d/media/dem/goi.mp3 ]; then sed -i '2s/<html /<html data-giong-dem /' d/bat-dau.html d/index.html; fi
+if [ -f d/media/dem/goi.mp3 ]; then sed -i '2s/<html /<html data-giong-dem /' d/bat-dau.html d/du-an.html; fi
 
-# 5. Gộp tệp của trang chính cho nhanh. Không gộp được thì vẫn dùng trang chưa gộp.
+# 5. Giọng đọc tám cảnh của trang chủ: dựng ngay ở đây từ data/loi-ke.json, dựng một lần rồi cất lại cho các lần sau.
+#    Không dựng được, hoặc thiếu tệp nào, thì trang chủ tự ẩn nút tiếng. Đặt sẵn tệp trong them/media/ke thì dùng tệp đó.
+if command -v node >/dev/null 2>&1; then
+  node "$GOC/giong.mjs" d "$GOC/node_modules/.cache/tn03-giong" || echo "Bỏ qua bước giọng đọc."
+fi
+if [ "$(ls d/media/ke 2>/dev/null | grep -c '[.]mp3$')" != 8 ]; then sed -i '2s/ data-giong-ke//' d/index.html; fi
+
+# 6. Gộp tệp của trang chủ và trang chi tiết cho nhanh. Không gộp được thì vẫn dùng trang chưa gộp.
 if command -v node >/dev/null 2>&1; then
   node "$GOC/gop.mjs" d || echo "Bỏ qua bước gộp tệp."
 fi
-echo "Đã dựng xong trang TN03, bản nâng cấp 26/12/2026."
+echo "Đã dựng xong trang TN03."
